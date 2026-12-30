@@ -67,6 +67,15 @@ def locked(part: Part, other: Neighbor) -> bool:
     return bool(part.locks) and part.locks == getattr(other.part, "locks", "")
 
 
+def one_group(a: Part, b: Part) -> bool:
+    """Whether two parts that touch share a pair of end brackets: modules that lock together, and
+    parts of one kind, such as breakers in a row. Each group of terminals has a pair of its own.
+    """
+    if not isinstance(a, RailPart) or not isinstance(b, RailPart) or a.terminal or b.terminal:
+        return False
+    return (a.kind or a.part) == (b.kind or b.part) or bool(a.locks and a.locks == b.locks)
+
+
 def needs_of(part: Part) -> Needs:
     return part.needs if isinstance(part, RailPart) else Needs()
 
