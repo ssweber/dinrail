@@ -26,6 +26,7 @@ STYLES = {
     "duct": Style("#555", 0.5, "#d9dbdf"),
     "rail": Style("#776", 0.4, "#e6dcb8"),
     "device": Style("#000", 0.7, "#fff"),
+    "outline": Style("#000", 0.7),
     "unit": Style("#000", 0.2),
     "center": Style("#c00", 0.3, dash=(10, 2, 2, 2)),
     "hole": Style("#04a", 0.6),
@@ -86,7 +87,8 @@ class Text:
     size: float
     anchor: Literal["start", "middle", "end"] = "middle"
     turned: bool = False  # a quarter turn, to read from the bottom up
-    halo: bool = False  # white around the letters, over lines
+    halo: bool = False  # hides the lines around the letters
+    over: str = "paper"  # the style whose fill the halo has
 
 
 Shape = Rect | Line | Circle | Text

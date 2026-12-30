@@ -115,6 +115,9 @@ class _Sheet:
         for p in placed:  # after all of them, so that none covers the tag of its neighbor
             if isinstance(p.item, Device) and p.item.tag:
                 self.name(p, p.item)
+                if _lined(p):  # over the white around its letters
+                    mark = self.marks.get(p.item, "")
+                    self.out.append(Rect("outline", p.x, p.y, p.width, p.height, mark=mark))
         for x, y in panel.bolts:
             # Without the size of the hole, the space that is kept free for it.
             style, radius = ("bolt", panel.hole / 2) if panel.hole else ("keep", BOLT_ROOM)
@@ -153,7 +156,7 @@ class _Sheet:
             y = p.y + spot
         else:
             x = p.x + spot
-        self.out.append(Text("detail", x, y, text, size, turned=p.vertical, halo=True))
+        self.out.append(Text("detail", x, y, text, size, turned=p.vertical, halo=True, over="duct"))
 
     def clear_spot(self, p: Placed, room: float, half: float) -> tuple[float, float]:
         """The spot along a duct that is nearest to its middle and that no number or leader takes.
@@ -257,7 +260,7 @@ class _Sheet:
         else:
             turn = turned > 1.3 * flat
             size = max(flat, turned) if turn else flat
-            self.out.append(Text("tag", x, y, text, size, turned=turn, halo=True))
+            self.out.append(Text("tag", x, y, text, size, turned=turn, halo=_lined(p)))
 
     def outside(self) -> None:
         """Tint what is past the edge of the panel."""
@@ -564,6 +567,7 @@ class _Sheet:
         em = self.em
         if not label:
             return False
+        halo = _lined(p)
         x, y, small = p.x + p.width / 2, p.y + p.height / 2, 0.62 * em
         size = min(1.1 * em, 0.92 * p.width / (CAPITAL * len(tag)))
         lines = _wrap(label, 0.94 * p.width / (LETTER * small))
@@ -571,19 +575,19 @@ class _Sheet:
         high = size + 0.75 * em * len(lines)
         if size >= 0.6 * em and wide <= 0.96 * p.width and high <= 0.9 * p.height:
             top = y if high / 2 + 0.375 * em * len(lines) < 0.45 * p.height else y - high / 4
-            self.out.append(Text("tag", x, top, tag, size, halo=True))
+            self.out.append(Text("tag", x, top, tag, size, halo=halo))
             for i, line in enumerate(lines):
                 at = top + 0.5 * size + (0.55 + 0.75 * i) * em
-                self.out.append(Text("detail", x, at, line, small, halo=True))
+                self.out.append(Text("detail", x, at, line, small, halo=halo))
             return True
         size = min(1.1 * em, 0.5 * p.width, 0.92 * p.height / (CAPITAL * len(tag)))
         small = min(0.62 * em, 0.36 * p.width, 0.96 * p.height / (LETTER * len(label)))
         if size < 0.6 * em or small < 0.55 * em:
             return False
         left = x - (size + 1.15 * small) / 2
-        self.out.append(Text("tag", left + size / 2, y, tag, size, turned=True, halo=True))
+        self.out.append(Text("tag", left + size / 2, y, tag, size, turned=True, halo=halo))
         at = left + size + 0.65 * small
-        self.out.append(Text("detail", at, y, label, small, turned=True, halo=True))
+        self.out.append(Text("detail", at, y, label, small, turned=True, halo=halo))
         return True
 
     def labels(self) -> None:
@@ -978,8 +982,9 @@ def _box(t: Text) -> tuple[float, float, float, float]:
     return t.x - before, t.y - high / 2, t.x - before + long, t.y + high / 2
 
 
-def _inside(t: Text, p: Placed) -> bool:
-    return p.x <= t.x <= p.x + p.width and p.y <= t.y <= p.y + p.height
+def _lined(p: Placed) -> bool:
+    """Whether a device has lines behind its tag: those between its terminals, or its holes."""
+    return isinstance(p.item, Device) and (p.item.count > 1 or bool(holes_of(p)))
 
 
 _FLAT = {"above": "top", "below": "bottom", "left": "left", "right": "right"}
