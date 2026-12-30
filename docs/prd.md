@@ -117,7 +117,7 @@ panel.save("panel.svg")
 
 - `BackPanel` and `Door` are the outer blocks. They are capitalized, as `Sheet` is in ferrule. The blocks and calls inside them are lower case. The name isn't `Panel`, because that is the HMI's screen in pycmore, and because its size is the size of the back panel, not of the enclosure.
 - A back panel stacks its items from top to bottom. `row` and `column` nest as in pycmore.
-- `duct` is one word for both directions. The block that it sits in decides: it runs across in a panel or a column, and down in a row. The nesting decides which duct runs the full length and which one butts against it.
+- `duct` is one word for both directions. The block that it sits in decides: it runs across in a panel or a column, and down in a row. The nesting decides which duct runs the full length and which one butts against it. In most of the reference layouts, the vertical ducts run through and the horizontal ones butt between them, so the examples do the same.
 - `dinrail(type, length=...)` is a rail. The type is its size in mm, because that is how rail is sold, and it is `"35x7.5"` unless you give one. The name isn't `rail`, because `Rail` is a supply line in ferrule.
 - **A rail with no `length` fills the space that it has.** With one, it is cut to that length and starts at the left, or at the top when it is vertical. A length that is too short for its devices is a finding.
 - `dinrail(vertical=True)` runs down, whatever block it is in. It holds the field terminals at the side of the panel, with a duct on each side of it: one for the field wires, one for the panel's own. Its parts make a quarter turn clockwise with it, so the first one is at the top.
@@ -141,8 +141,8 @@ The margin and the 0.5 in are the shop's defaults, to be tuned with use. A small
 ## In scope
 
 1. **Back panel**: rails, wire duct and devices, with their tags.
-2. **Dimensions**: rail centerlines, duct edges, cut lengths and hole positions.
-3. **Cut list**: rail and duct by type and length, the parts, and the holes, as CSV files.
+2. **Dimensions**: the centerlines of rails and ducts, cut lengths, and the holes of the parts that are screwed to the panel. All are measured from the top left corner of the panel.
+3. **Cut list**: rail and duct by type and length, the parts, and the holes, as CSV files. `panel.save_lists("tumbler")` writes them.
 4. **Door layout**: pushbuttons, lamps and the HMI, with their cutouts.
 5. **Files**: SVG, with export to PDF and DXF. The DXF is full size.
 6. **Link to ferrule**, which is optional. `BackPanel(..., project="pump.py")` reads the devices of a ferrule project, and `device("CB1")` finds the part number by its tag.
@@ -252,10 +252,8 @@ A trial on 2026-12-30 showed that this can work, and that it isn't ready:
 
 [OpenECraft](https://github.com/nilres/OpenECraft) is an electrical CAE editor in Rust with a 3D panel layout, under the MIT and Apache 2.0 licenses. Its part data is close to ours: a rail offset from the middle of the device, a clip-on depth, and separate clearances above, below, left, right and in front. It draws a part as a plain box when it has no model. We found no code in it that detects the rail in a model.
 
-## Open questions
+## Decided
 
-Each has a suggested answer.
-
-1. **Units.** Parts in mm, as makers print them, and the panel in inches or mm? *Suggested: a part is always in mm. `BackPanel(..., units="in")` sets the unit of every other number in the file and of the drawing.*
-2. **Where dimensions start.** The AMC sheet measures down from the top edge, and Precision Digital up from the bottom. *Suggested: the top left corner of the panel, to the centerline of each rail and duct.*
-3. **Holes in rail and duct.** Do you want each screw position, or only the centerline and the length? *Suggested: only the centerline and the length at first. Devices that are screwed to the panel get their holes.*
+1. **Units.** A part is always in mm, as makers print it. `BackPanel(..., units="in")` sets the unit of every other number in the file, the drawing and the lists.
+2. **Where dimensions start.** At the top left corner of the panel, to the centerline of each rail and duct.
+3. **Holes.** Parts that are screwed to the panel get their holes. A rail or a duct has its centerline and its length, and no screw positions at first.

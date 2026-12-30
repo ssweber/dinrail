@@ -75,6 +75,7 @@ class Placed:
     height: float
     line: float | None = None
     vertical: bool = False
+    shortened: bool = False  # a duct that stops short of a bolt
 
 
 @dataclass(frozen=True)
@@ -653,7 +654,7 @@ class _Solver:
                 body[axis] -= cut
                 if from_start <= from_end:
                     spot[axis] += cut
-                return Placed(placed.item, *spot, *body, vertical=placed.vertical)
+                return Placed(placed.item, *spot, *body, vertical=placed.vertical, shortened=True)
         if any(self.over):
             return placed  # Everything has to move first, so where it lies now says nothing.
         name = {Duct: "The duct", Rail: "The rail"}.get(type(placed.item))

@@ -213,6 +213,18 @@ class BackPanel(_Block):
             print(finding, file=sys.stderr)
         return layout
 
+    def save_lists(self, path: str | Path) -> None:
+        """Write the cut list, the parts and the holes as CSV.
+
+        `save_lists("tumbler")` writes tumbler-cuts.csv, tumbler-parts.csv and tumbler-holes.csv.
+        """
+        from ._lists import as_csv, cuts, holes, parts
+
+        layout, base = self.layout(), Path(path)
+        for name, rows in (("cuts", cuts), ("parts", parts), ("holes", holes)):
+            file = base.with_name(f"{base.name}-{name}.csv")
+            file.write_text(as_csv(rows(layout)), encoding="utf-8", newline="\n")
+
 
 def row(*, grow: float = 0) -> Box:
     """Place the items inside from left to right."""
