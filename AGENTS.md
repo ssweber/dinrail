@@ -12,7 +12,7 @@ Control panel layouts as code. ferrule draws the schematic, and dinrail draws th
 - `BackPanel` and `Door` are capitalized. The blocks and calls inside them are lower case.
 - Gaps follow each maker's recommendation by default. A tighter gap is allowed, with a warning.
 - The panel has a fixed size. What doesn't fit is a finding.
-- The output is SVG, with export to PDF and DXF.
+- The output is SVG, PDF or DXF, all from one scene.
 - dinrail works without ferrule. The link to it is optional.
 
 ## Prior art to read first
@@ -27,7 +27,7 @@ A layout goes through these steps, and each one only reads what the steps before
 1. `_tree.py` collects the `with` blocks. A value with no meaning raises `LayoutError` here, and nothing after this step raises.
 2. `_arrange.py` works out the positions, with the gap rules of `_gaps.py`. It judges nothing.
 3. `_check.py` returns the findings. Each one names the items and the clearances that it is about. A layout with errors is still drawn, so that the user can see them.
-4. `_draw.py` turns the layout into the plain shapes of `_scene.py`, and `_svg.py` writes them. A new format is a new writer. `_looks.py` has the light lines that show what kind of part a box is. `_lists.py` makes the CSV files.
+4. `_draw.py` turns the layout into the plain shapes of `_scene.py`, and `_svg.py`, `_pdf.py` or `_dxf.py` writes them. A new format is a new writer. `_looks.py` has the light lines that show what kind of part a box is. `_lists.py` makes the CSV files.
 
 A door goes the same way: `_door.py` has its places, the room behind each device and the findings, and `_draw_door.py` draws it. `_paper.py` has what both sheets share.
 

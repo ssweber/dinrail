@@ -185,7 +185,7 @@ The margin and the 0.5 in are the shop's defaults, to be tuned with use. A small
 2. **Dimensions**: the centerlines of rails and ducts, cut lengths, the gaps between devices, and the holes of the parts that are screwed to the panel. Centerlines and holes are measured from the top left corner of the panel.
 3. **Cut list**: rail and duct by type and length, the parts, and the holes, as CSV files. `panel.save_lists("tumbler")` writes them.
 4. **Door layout**: pushbuttons, lamps and the HMI, with their cutouts. The user gives each one its place, `at=(x, y)`: the center of its cutout, from the top left corner of the door. `door.save_lists("door")` writes the cutouts and the parts.
-5. **Files**: SVG, with export to PDF and DXF. The DXF is full size.
+5. **Files**: SVG, PDF and DXF, by the end of the name in `panel.save()`. The PDF is one page of 11 x 17 in, or A3. The DXF is full size, in the unit of the panel, with a layer for each kind of thing.
 
 ## Findings
 
@@ -221,7 +221,7 @@ A mistake becomes a finding with `file:line` and a fix, as in ferrule. The drawi
 
 ## Constraints
 
-- The core has no runtime dependencies. DXF export is an extra, `dinrail[dxf]`, built on ezdxf.
+- The core has no runtime dependencies. DXF export is an extra, `dinrail[dxf]`, built on ezdxf. A DXF that is simple enough to write by hand has no field for its unit, so an inch panel could open in mm.
 - SVG, PDF and DXF come from one scene, so they show the same drawing.
 - The same file always gives the same output.
 

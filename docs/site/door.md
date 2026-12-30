@@ -36,6 +36,10 @@ door.save_lists("door")
 
 A `Lock` with no `cutout` comes with the enclosure: nothing else can be on it, and it isn't in the lists of holes and parts. `body` is the space that its latch turns in behind the door. For a lock that you add, give the `cutout`.
 
+## Send it to be cut
+
+`door.save("door.dxf")` writes it in full size, with the holes alone on the layer `CUTOUTS`. It needs `pip install "dinrail[dxf]"`.
+
 ## When something hits
 
 Change it to `depth=6`, for a shallow enclosure:
