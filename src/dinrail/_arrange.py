@@ -312,7 +312,7 @@ class _Solver:
             self._overflow(axis, -spare)
             corner.append(start[axis] + before + max(0.0, spare) / 2)
         self.placed.append(Placed(node, corner[X], corner[Y], *body))
-        self.screwed.append((self.placed[-1], start, size, sides))
+        self.screwed.append((self.placed[-1], sides))
 
     def _place_box(self, box: Box, start, size, sides) -> None:
         axis, other = box.along, 1 - box.along
@@ -464,12 +464,13 @@ class _Solver:
         """The free space around the parts that are screwed to the panel. It goes to the nearest item
         on each side, past any spacer, so everything has to have its place first.
         """
-        for placed, start, size, sides in self.screwed:
+        for placed, sides in self.screwed:
             device = placed.item
             assert isinstance(device, Device)
             for axis, names in ((X, ENDS), (Y, UPRIGHT)):
                 low, high = _along(placed, axis)
-                before, after = low - start[axis], start[axis] + size[axis] - high
+                margin, end = self.panel.margin, (self.panel.width, self.panel.height)[axis]
+                before, after = low - margin, end - margin - high  # if nothing is on that side
                 beside = [
                     _along(q, axis)
                     for q in self.placed
