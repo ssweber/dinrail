@@ -6,12 +6,14 @@ Control panel layouts as code. ferrule draws the schematic, and dinrail draws th
 
 ## The plan
 
-- A layout file is nested `with` blocks, in the style of bootstack's and pycmore's rows and columns: a panel holds rails and duct, and a rail holds devices.
-- Wire duct runs across the panel (a duct row) or down it (a duct column).
-- `grow` divides the space that is left, as it does in pycmore.
-- The output is a drawing to scale, as SVG and as a CAD file (DWG or DXF, not decided).
+`docs/prd.md` is the plan for the first version. Read it before you write code. The main points:
 
-The names of the blocks are not decided. pycmore capitalizes its outer blocks (`Panel`, `Screen`) and keeps `row` and `column` in lower case.
+- Every position hangs from the rail's centerline. A part states how far it reaches above and below the line where it clips in.
+- `Panel` and `Door` are capitalized. The blocks and calls inside them are lower case.
+- Gaps follow each maker's recommendation by default. A tighter gap is allowed, with a warning.
+- The panel has a fixed size. What doesn't fit is a finding.
+- The output is SVG, with export to PDF and DXF.
+- dinrail works without ferrule. The link to it is optional.
 
 ## Prior art to read first
 
