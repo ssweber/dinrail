@@ -539,7 +539,7 @@ def between(panel, a, b):
 
 def test_a_bracket_fills_the_gap_that_a_maker_asks_for():
     assert between(fitted(BREAKER, SUPPLY), "D0", "D1") == near(8)  # 5 asked
-    assert between(fitted(BREAKER, SUPPLY, end_brackets=False), "D0", "D1") == near(5)
+    assert between(fitted(BREAKER, SUPPLY, brackets=False), "D0", "D1") == near(5)
 
 
 def test_a_bracket_does_not_hide_a_hot_neighbor():
@@ -554,14 +554,14 @@ def test_a_bracket_belongs_on_a_rail():
 
 
 def test_end_brackets_can_be_left_out():
-    with BackPanel(width=20, height=20, end_brackets=False) as panel, dinrail():
+    with BackPanel(width=20, height=20, brackets=False) as panel, dinrail():
         device("TB1", part="KN-T12GRY", count=4)
     assert tags_of(panel) == ["TB1"]
 
 
 def test_a_bracket_asks_for_no_space_above_or_below():
     def height(brackets):
-        with BackPanel(width=20, height=20, end_brackets=brackets) as panel:
+        with BackPanel(width=20, height=20, brackets=brackets) as panel:
             duct("1x3")
             with dinrail():
                 device("TB1", part="KN-T12GRY", count=4)
@@ -656,3 +656,36 @@ def test_a_duct_in_a_row_is_pinned_from_the_left():
     rails = [p for p in layout.placed if p.line is not None]
     assert rails[0].x + rails[0].width == near(15.5 * 25.4)
     assert rails[1].x == near(16.5 * 25.4)
+
+
+def test_a_rail_can_leave_out_its_brackets_or_ask_for_them():
+    for panel_has, rail_has, tags in (
+        (True, False, ["D0"]),
+        (False, True, ["|", "D0", "|"]),
+        (True, None, ["|", "D0", "|"]),
+        (False, None, ["D0"]),
+    ):
+        with BackPanel(width=20, height=20, brackets=panel_has) as panel:
+            with dinrail(brackets=rail_has):
+                device("D0", part=BREAKER)
+        assert tags_of(panel) == tags
+
+
+def test_a_bracket_by_hand_stays_on_a_rail_without_the_others():
+    with BackPanel(width=20, height=20) as panel, dinrail(brackets=False):
+        device("D0", part=BREAKER)
+        bracket()
+    assert tags_of(panel) == ["D0", "|"]
+
+
+def test_spacers_put_groups_at_the_left_in_the_middle_and_at_the_right():
+    with BackPanel(width=20, height=20, grid=0) as panel, dinrail():
+        device("A", part=BREAKER)
+        spacer()
+        device("B", part=BREAKER)
+        spacer()
+        device("C", part=BREAKER)
+    first, middle, last = (placed(panel.layout(), tag) for tag in "ABC")
+    assert first.x == near(MARGIN + BRACKET)
+    assert middle.x + middle.width / 2 == near(254)
+    assert last.x + last.width == near(508 - MARGIN - BRACKET)
