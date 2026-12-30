@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 
+from ._helvetica import width as width_of
 from ._lists import Row
 from ._scene import Circle, Line, Rect, Shape, Text
 
@@ -58,6 +59,14 @@ class Paper:
             y = top + 1.3 * em + 1.3 * size * i
             self.out.append(Text("banner-text", middle, y, line, size))
         return top - em
+
+    def title(self, text: str, x: float, y: float, wide: float) -> float:
+        em, size = self.em, 1.7 * self.em
+        letter = width_of(text.encode("cp1252", "replace"), bold=True) / len(text) * size
+        for line in wrap(text, wide / letter):
+            self.out.append(Text("head", x, y + 0.8 * em, line, size, "start"))
+            y += 1.2 * size
+        return y + 2.6 * em - 1.2 * size
 
     def lines(
         self, name: str, style: str, texts: list[str], x: float, y: float, wide: float, size: float

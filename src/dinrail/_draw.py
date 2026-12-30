@@ -49,6 +49,13 @@ def scene_of(layout: Layout, tables: bool = True) -> Scene:
     return _Sheet(layout).draw(tables)
 
 
+def notes_of(layout: Layout) -> tuple[str, ...]:
+    """The notes that matter without the tables too."""
+    sheet = _Sheet(layout)
+    sheet.draw(tables=True)
+    return tuple(sheet.own_notes())
+
+
 def sizes_of(layout: Layout) -> Scene:
     """The layout beside the same one on the next two common sizes, all to one scale."""
     panel, unit = layout.panel, UNITS[layout.panel.units]
@@ -847,10 +854,7 @@ class _Sheet(Paper):
         tables = [(name, rows, column_widths(rows, small)) for name, rows in lists]
         wide = max(34 * em, *(sum(columns) for _, _, columns in tables))
         y = 0.0
-        self.out.append(
-            Text("head", x, y + 0.8 * em, panel.title or "Back panel", 1.7 * em, "start")
-        )
-        y += 2.6 * em
+        y = self.title(panel.title or "Back panel", x, y, wide)
         size = f"{self.size(panel.width)} x {self.size(panel.height)} {panel.units}"
         about = [("Panel", f"{panel.name}, {size}" if panel.name else size)]
         about.append(("Sizes", "inches" if panel.units == "in" else "mm"))
@@ -944,8 +948,8 @@ class _Sheet(Paper):
                 rows.append((p.item.tag, *first, _from_first(part, holes), slot))
         return rows
 
-    def notes(self) -> list[str]:
-        """What someone has to do, and can't see on the drawing."""
+    def own_notes(self) -> list[str]:
+        """What someone has to do or know about a device, and can't see on the drawing."""
         layout = self.layout
         out = list(layout.panel.notes)
         for device in self.marked_devices():
@@ -954,7 +958,10 @@ class _Sheet(Paper):
             if self.fits and isinstance(device.part, ScrewedDown) and not device.part.holes:
                 out.append(f"Mark the holes of {device.tag} from the part itself.")
         out += self.kept if self.fits else []
-        out += [f"{device.tag}: {device.label}" for device in self.unplaced]
+        return out + [f"{device.tag}: {device.label}" for device in self.unplaced]
+
+    def notes(self) -> list[str]:
+        layout, out = self.layout, self.own_notes()
         if self.fits and any(row[2] for row in self.cut_rows()[1:]):
             out.append(
                 "What has a size under Fits in is cut shorter than its opening. Center it there."

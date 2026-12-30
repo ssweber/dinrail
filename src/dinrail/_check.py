@@ -11,7 +11,7 @@ from pathlib import Path
 from ._arrange import on_bolt
 from ._gaps import ENDS, needs_of, no_makers_gap, shop_gap
 from ._layout import NEAR, Clearance, Finding, Item, Layout, Placed
-from ._lists import between_ends
+from ._lists import between_ends, cut_of
 from ._parts import OnRail, ScrewedDown
 from ._sizes import larger
 from ._tree import UNITS, BackPanel, Box, Device, Door, Duct, Node, Rail, Site, Spacing, X, Y
@@ -192,8 +192,8 @@ def places(layout: Layout) -> Iterator[Finding]:
     if any(layout.over):
         return  # Everything has to move first, so where it lies now says nothing.
     panel = layout.panel
-    said: set[Rail | Duct | Device] = {item for item, _ in layout.clashes}
-    said |= {rail for rail, _ in layout.crowded}
+    clashes: set[Rail | Duct | Device] = {item for item, _ in layout.clashes}
+    said = clashes | {rail for rail, _ in layout.crowded}
     said |= {
         c.rail or c.device
         for c in layout.clearances
@@ -221,7 +221,11 @@ def places(layout: Layout) -> Iterator[Finding]:
     for i, one in enumerate(layout.placed):
         for other in layout.placed[:i]:
             both = whole(other), whole(one)
-            if both[0] is both[1] or said & set(both) or not _over(one, other):
+            if both[0] is both[1] or not _over(one, other):
+                continue
+            # The clearances of a device say nothing about a device on another rail.
+            rails = all(isinstance(item, Rail) for item in both)
+            if (clashes if rails else said) & set(both):
                 continue
             # A device says more than the rail under it, and its tag more than "an end bracket".
             now, best = (other, one), pairs.get(both)
@@ -260,6 +264,21 @@ def _named(item: Item, panel: BackPanel, start: bool = True) -> str:
             name += f" at {item.at / UNITS[panel.units]:g}"
     named = isinstance(item, Device) and item.tag
     return name if start or named else name[0].lower() + name[1:]
+
+
+def lengths(layout: Layout) -> Iterator[Finding]:
+    """A rail or a duct with no length, because nothing gives its row or column a size."""
+    if any(layout.over):
+        return
+    for placed in layout.placed:
+        item = placed.item
+        if isinstance(item, Rail | Duct) and cut_of(layout, placed) <= 0:
+            what = "row" if placed.vertical else "column"
+            text = (
+                f"{_named(item, layout.panel)} has no length, because nothing gives its {what} a "
+                f"size. Use {what}(grow=1) to give it the space that is left."
+            )
+            yield Finding("error", text, item.site, (item,))
 
 
 def less(layout: Layout) -> Iterator[Finding]:
@@ -325,4 +344,4 @@ def bolts(layout: Layout) -> Iterator[Finding]:
                 yield Finding("error", text, item.site, (item,))
 
 
-CHECKS = (devices, centers, shop_gaps, room, pins, places, less, fit, bolts)
+CHECKS = (devices, centers, shop_gaps, room, pins, places, lengths, less, fit, bolts)

@@ -1,6 +1,7 @@
 """The types for parts of your own, and the parts that are written with them."""
 
 import ast
+from fractions import Fraction
 from pathlib import Path
 from typing import Any
 
@@ -315,3 +316,18 @@ def test_a_gap_to_the_edge_counts_the_margin():
         "By the maker's gap, it should have 3.15 in."
     )
     assert "of 3.15" in words(layout)
+
+
+@pytest.mark.parametrize("bad", [float("nan"), "2", -1])
+def test_a_gap_is_a_number(bad):
+    with pytest.raises(LayoutError, match="above"):
+        Relay("R", **SIZE, gaps=Gaps(above=bad))
+    with pytest.raises(LayoutError, match="left"):
+        Relay("R", **SIZE, needs=Needs(left=bad))
+
+
+def test_a_size_is_a_number():
+    with pytest.raises(LayoutError, match="width must be a number"):
+        Relay("R", width="1", height=2)  # ty: ignore[invalid-argument-type]
+    # A number of any kind is in the unit of the part.
+    assert Relay("R", **SIZE, gaps=Gaps(above=Fraction(1, 2))).gaps.above == pytest.approx(12.7)  # ty: ignore[invalid-argument-type]

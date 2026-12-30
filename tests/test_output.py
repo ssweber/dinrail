@@ -610,3 +610,12 @@ def test_an_svg_holds_no_character_that_xml_forbids():
     with BackPanel(width=20, height=20, title="Pump\x07 1") as panel:
         pass
     assert "Pump\ufffd 1" in words(panel.layout())
+
+
+def test_a_long_title_stays_on_the_sheet():
+    with BackPanel(width=20, height=20, title="Pump station number four, north side " * 3) as panel:
+        pass
+    scene = scene_of(panel.layout())
+    lines = [s for s in scene.shapes if isinstance(s, Text) and s.style == "head" and s.size > 10]
+    assert len(lines) > 1
+    assert all(text_box(t)[2] <= scene.x + scene.width for t in lines)
