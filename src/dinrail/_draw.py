@@ -561,20 +561,18 @@ class _Sheet:
         return [("Qty", "Cut to", "Fits in", ""), *rows]
 
     def hole_rows(self) -> list[Row]:
-        rows: list[Row] = [("Tag", "From left", "From top", "Slot, wide x high")]
+        rows: list[Row] = [("Tag", "From left", "From top", "Slot or hole")]
         for p in self.layout.placed:
             holes = holes_of(p)
             if holes and isinstance(p.item, Device) and isinstance(p.item.part, PanelPart):
+                wide, high = p.item.part.slot
+                slot = f"{wide:g} mm round" if wide == high else f"{wide:g} x {high:g} mm"
                 left, top = (sorted({round(h[a], 6) for h in holes}) for a in (0, 1))
-                slot = p.item.part.slot
-                rows.append(
-                    (
-                        p.item.tag,
-                        " and ".join(self.size(v) for v in left),
-                        " and ".join(self.size(v) for v in top),
-                        f"{slot[0]:g} x {slot[1]:g} mm",
-                    )
-                )
+                # A row says "A and B" only if there is a hole at each of the places that it means.
+                grid = len(left) * len(top) == len(holes)
+                for xs, ys in [(left, top)] if grid else [([x], [y]) for x, y in holes]:
+                    across, down = (" and ".join(map(self.size, v)) for v in (xs, ys))
+                    rows.append((p.item.tag, across, down, slot))
         return rows
 
     def notes(self) -> list[str]:

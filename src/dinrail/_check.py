@@ -106,6 +106,10 @@ def room(layout: Layout) -> Iterator[Finding]:
         for clearance in layout.clearances:
             if clearance.rail is rail:
                 yield from _one_side(layout.panel, clearance)
+    if not any(layout.over):  # or else the layout doesn't fit, which has its own finding
+        for clearance in layout.clearances:
+            if clearance.rail is None:
+                yield from _one_side(layout.panel, clearance)
 
 
 def _one_side(panel: BackPanel, c: Clearance) -> Iterator[Finding]:
@@ -126,7 +130,7 @@ def _one_side(panel: BackPanel, c: Clearance) -> Iterator[Finding]:
             f"and {why} can't do with less than {show(panel, c.need)}."
         )
     elif c.free < c.asked - SLACK and c.side not in ENDS:
-        whose = "maker" if c.rail.spacing.makers and c.maker > c.asked - 1e-6 else "shop"
+        whose = "maker" if c.spacing.makers and c.maker > c.asked - 1e-6 else "shop"
         level = "warning"
         text = (
             f"{device.label} has {free} free {c.where} it. "
@@ -156,7 +160,7 @@ def under_makers(layout: Layout) -> Iterator[Finding]:
     under: dict[str, list[Clearance]] = {}
     for c in layout.clearances:
         wrong = c.free < c.need - SLACK or (c.free < c.asked - SLACK and c.side not in ENDS)
-        if not wrong and c.free < c.maker - SLACK and not c.rail.spacing.makers:
+        if not wrong and c.free < c.maker - SLACK and not c.spacing.makers:
             under.setdefault(c.device.tag, []).append(c)
     if under:
         each = "; ".join(

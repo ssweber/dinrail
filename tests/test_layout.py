@@ -689,3 +689,73 @@ def test_spacers_put_groups_at_the_left_in_the_middle_and_at_the_right():
     assert first.x == near(MARGIN + BRACKET)
     assert middle.x + middle.width / 2 == near(254)
     assert last.x + last.width == near(508 - MARGIN - BRACKET)
+
+
+# ---- The parts of the AMC demo ----
+
+DRIVE = "SV2A-2075+SV2-CM-MODTCP"
+
+
+def test_modules_that_lock_together_have_no_gap_and_no_bracket():
+    # The maker asks for 2 in beside them, and means other parts.
+    panel = fitted("P1-RX", "P1-15CDD2", "P1-4ADL2DAL-1", "PS-AMC4")
+    assert tags_of(panel) == ["|", "D0", "D1", "D2", "|", "|", "D3", "|"]
+    assert between(panel, "D0", "D1") == near(0)
+    assert between(panel, "D2", "D3") == near(50.8)
+
+
+def test_a_part_on_the_panel_keeps_its_makers_gaps():
+    with BackPanel(width=40, height=30, grid=0) as panel:
+        duct("1x3")
+        with row():
+            duct("1x3")
+            device("DRV1", part=DRIVE)
+            device("DRV2", part=DRIVE)
+        duct("1x3")
+    layout = panel.layout()
+    left = ducts(layout)[1]
+    first, second = placed(layout, "DRV1"), placed(layout, "DRV2")
+    assert first.x - left.x - left.width == near(50)
+    assert second.x - first.x - first.width == near(20)
+    assert first.y - ducts(layout)[0].y - 25.4 >= 100 - 0.01
+
+
+def test_a_tight_spacing_says_what_a_part_on_the_panel_loses():
+    with BackPanel(width=40, height=30, spacing="tight") as panel:
+        duct("1x3")
+        with row():
+            duct("1x3")
+            device("DRV1", part=DRIVE)
+            spacer(4)
+            device("DRV2", part=DRIVE)
+            spacer()
+        duct("1x3")
+    (warning,) = texts(panel.layout(), "warning")
+    # 4 in above, 3.15 below and 1.97 to a duct. The spacer keeps DRV2 far enough from DRV1.
+    assert "of 3.94 in above it" in warning
+    assert "of 1.97 in to the left of it" in warning
+    assert warning.count("to the") == 1
+
+
+def test_the_end_bracket_can_be_another_one():
+    panel = fitted(BREAKER, "|", BREAKER, brackets="DN-EB35")
+    (rail,) = [p.item for p in panel.layout().placed if p.line is not None]
+    assert [d.name for d in rail.devices if d.bracket] == ["DN-EB35"] * 3
+    with pytest.raises(LayoutError, match="an end bracket"):
+        BackPanel(width=20, height=20, brackets=BREAKER)
+
+
+def test_the_amc_example_has_no_errors():
+    path = Path(__file__).parents[1] / "examples" / "amc.py"
+    layout = runpy.run_path(str(path))["panel"].layout()
+    assert not texts(layout, "error")
+    # Their drawing has 21 end brackets too.
+    assert sum(getattr(p.item, "bracket", False) is True for p in layout.placed) == 21
+    # The bracket between the switch and the safety modules, and the 2.00 in beside MC1.
+    assert between_in(layout, "NET1", "SC1") == near(9)
+    assert between_in(layout, "SC1-N2", "MC1") == near(50.8)
+
+
+def between_in(layout, a, b):
+    first, second = placed(layout, a), placed(layout, b)
+    return second.x - first.x - first.width
