@@ -22,7 +22,7 @@ from ._check import bare, show
 from ._gaps import needs_of
 from ._layout import NEAR, Clearance, Finding, Item, Layout, Placed, Side
 from ._lists import Row, cut_of, cut_span, holes_of, number, parts
-from ._parts import PanelPart
+from ._parts import ScrewedDown
 from ._scene import Circle, Line, Mark, Rect, Scene, Shape, Text
 from ._tree import BOLT_ROOM, RAIL_WIDTH, SPACINGS, UNITS, Device, Duct, Rail, _spacing
 
@@ -532,7 +532,7 @@ class _Sheet:
         panel = self.layout.panel
         found: dict[tuple[bool, float], list[Placed]] = {}
         for p in self.layout.placed:
-            if isinstance(p.item, Device) and isinstance(p.item.part, PanelPart):
+            if isinstance(p.item, Device) and isinstance(p.item.part, ScrewedDown):
                 for vertical, at in ((True, p.x), (False, p.y)):
                     found.setdefault((vertical, round(at, 3)), []).append(p)
         out: list[tuple[float, _Edge, End]] = []
@@ -840,7 +840,8 @@ class _Sheet:
         brackets = {d.name for d in self.marked_devices() if d.bracket and not d.tag}
         rows: list[Row] = []
         for name, count, what, tags in parts(self.layout)[1:]:
-            rows.append((tags or (BRACKET if name in brackets else ""), count, name, what))
+            sign = BRACKET if name in brackets else ""
+            rows.append((tags or sign, count, name or "not chosen yet", what))
         return [("Tag", "Qty", "Part", ""), *rows]
 
     def marked_devices(self) -> list[Device]:
@@ -869,14 +870,15 @@ class _Sheet:
         rows: list[Row] = [("Tag", "First hole", "", "The others, from it", "Hole in the part")]
         for p in self.layout.placed:
             holes = sorted(holes_of(p), key=lambda hole: (hole[1], hole[0]))
-            if holes and isinstance(p.item, Device) and isinstance(p.item.part, PanelPart):
-                wide, high = p.item.part.slot
-                slot = f"{wide:g} mm round"
-                if wide != high:
-                    slot = f"{wide:g} mm wide, {high:g} mm high"
+            if holes and isinstance(p.item, Device) and isinstance(p.item.part, ScrewedDown):
+                part = p.item.part
+                slot = "not given"
+                if part.slot:
+                    wide, high = (_own(part, mm) for mm in part.slot)
+                    slot = f"{wide} round" if wide == high else f"{wide} wide, {high} high"
                 x, y = holes[0]
                 first = (f"{self.size(x)} from left", f"{self.size(y)} from top")
-                rows.append((p.item.tag, *first, _from_first(holes), slot))
+                rows.append((p.item.tag, *first, _from_first(part, holes), slot))
         return rows
 
     def notes(self) -> list[str]:
@@ -886,6 +888,8 @@ class _Sheet:
         for device in self.marked_devices():
             if what := needs_of(device.part).unmeasured:
                 out.append(f"Check {device.tag} by hand: {what}, and its size isn't known.")
+            if self.fits and isinstance(device.part, ScrewedDown) and not device.part.holes:
+                out.append(f"Mark the holes of {device.tag} from the part itself.")
         out += self.kept if self.fits else []
         out += [f"{device.tag}: {device.label}" for device in self.unplaced]
         if self.fits and any(row[2] for row in self.cut_rows()[1:]):
@@ -949,14 +953,19 @@ class _Edge:
     end: float
 
 
-def _from_first(holes: list[tuple[float, float]]) -> str:
-    """Where the other holes of a part are from its first one, in mm, as its maker gives them."""
+def _own(part: ScrewedDown, mm: float) -> str:
+    """A size in the unit that the part gives its sizes in."""
+    return f"{round(mm / part.unit, 1 if part.units == 'mm' else 3):g} {part.units}"
+
+
+def _from_first(part: ScrewedDown, holes: list[tuple[float, float]]) -> str:
+    """Where the other holes of a part are from its first one, in its own unit."""
     x, y = holes[0]
-    steps = [(round(a - x, 1), round(b - y, 1)) for a, b in holes]
+    steps = [(round(a - x, 3), round(b - y, 3)) for a, b in holes]
 
     def say(across: float, down: float) -> str:
-        words = [f"{abs(across):g} mm {'right' if across > 0 else 'left'}"] if across else []
-        return ", ".join([*words, *([f"{down:g} mm down"] if down else [])])
+        words = [f"{_own(part, abs(across))} {'right' if across > 0 else 'left'}"] if across else []
+        return ", ".join([*words, *([f"{_own(part, down)} down"] if down else [])])
 
     columns, lines = ({step[a] for step in steps} for a in (0, 1))
     if len(holes) == 4 and len(columns) == len(lines) == 2:  # the corners of a rectangle

@@ -3,7 +3,8 @@
 `BackPanel`, `row`, `column` and `dinrail` open a block. Every call inside one adds an item to it, in
 order. The result is a plain tree. `_arrange` turns it into positions and `_check` judges them.
 
-Parts are in mm. Every other number is in the panel's unit until it is stored here, in mm.
+Parts keep their own sizes in mm. Every other number is in the panel's unit until it is stored
+here, in mm.
 """
 
 from __future__ import annotations
@@ -16,13 +17,13 @@ from pathlib import Path
 from types import TracebackType
 from typing import TYPE_CHECKING, Self, TypeVar
 
-from ._parts import END_BRACKET, INCH, PARTS, PLATES, PanelPart, RailPart
+from ._parts import INCH, PLATES, UNITS, LayoutError, OnRail, ScrewedDown
+from .hardware import END_BRACKET, PARTS
 
 if TYPE_CHECKING:
     from ._layout import Layout
 
 X, Y = 0, 1
-UNITS = {"in": INCH, "mm": 1.0}
 MARGIN = {"in": 1.0, "mm": 25.0}
 GRID = {"in": 1 / 8, "mm": 1.0}
 CUT_SHORT = {"in": 1 / 8, "mm": 3.0}
@@ -31,10 +32,6 @@ RAIL_WIDTH = 35.0
 BOLT_ROOM = 0.5 * INCH  # kept free around the center of a bolt, for its nut
 
 _PACKAGE = str(Path(__file__).parent)
-
-
-class LayoutError(ValueError):
-    """A value that has no meaning, or a call in a place where it can't be."""
 
 
 @dataclass(frozen=True)
@@ -81,7 +78,7 @@ def _site() -> Site:
 @dataclass(eq=False)
 class Device:
     tag: str
-    part: RailPart | PanelPart | None  # None: the part has no known size
+    part: OnRail | ScrewedDown | None  # None: the part has no known size
     name: str
     count: int
     site: Site
@@ -89,7 +86,7 @@ class Device:
 
     @property
     def bracket(self) -> bool:
-        return isinstance(self.part, RailPart) and self.part.bracket
+        return isinstance(self.part, OnRail) and self.part.bracket
 
     @property
     def called(self) -> str:
@@ -149,7 +146,7 @@ class Rail(_Block):
     at: float | None
     spacing: Spacing  # in mm
     brackets: bool
-    bracket: RailPart  # which end bracket
+    bracket: OnRail  # which end bracket
     grow: float = 0
     items: list[Device | Spacer] = field(default_factory=list)
 
@@ -211,7 +208,7 @@ class BackPanel(_Block):
         spacing: str | Spacing = "normal",
         grid: float | None = None,
         cut_short: float | None = None,
-        brackets: bool | str = True,
+        brackets: bool | str | OnRail = True,
         bolts: float | None = None,
         title: str = "",
         drawing: str = "",
@@ -312,7 +309,7 @@ def dinrail(
     vertical: bool = False,
     at: float | None = None,
     spacing: str | Spacing | None = None,
-    brackets: bool | str | None = None,
+    brackets: bool | str | OnRail | None = None,
     grow: float = 0,
 ) -> Rail:
     """A DIN rail, with the devices inside clipped onto it.
@@ -330,7 +327,7 @@ def dinrail(
         raise LayoutError(f"dinrail only knows rail that is 35 mm wide, not {type!r}.")
     panel = _panel()
     unit = UNITS[panel.units]
-    held, which = _brackets(panel.brackets if brackets is None else brackets, panel.bracket.part)
+    held, which = _brackets(panel.brackets if brackets is None else brackets, panel.bracket)
     return _add(
         Rail(
             _site(),
@@ -361,7 +358,7 @@ def duct(size: str, *, at: float | None = None) -> None:
 
 
 def device(
-    tag: str, *, part: str | RailPart | PanelPart | None = None, count: int = 1, label: str = ""
+    tag: str, *, part: str | OnRail | ScrewedDown | None = None, count: int = 1, label: str = ""
 ) -> None:
     """A device by its tag. It clips onto the rail that it is in. Outside a rail, it is screwed to
     the panel. `count` is for parts that stand side by side under one tag, such as terminals.
@@ -369,6 +366,10 @@ def device(
     """
     if count < 1:
         raise LayoutError(f"count must be 1 or more, not {count!r}.")
+    if part is not None and not isinstance(part, str | OnRail | ScrewedDown):
+        raise LayoutError(
+            f"part must be a part number or a part such as Relay(width=1, height=3), not {part!r}."
+        )
     known = PARTS.get(part) if isinstance(part, str) else part
     name = part if isinstance(part, str) else part.part if part else ""
     _add(Device(tag, known, name, count, _site(), label))
@@ -387,16 +388,16 @@ def bracket() -> None:
     _add(_end_bracket(rail.bracket, _site()))
 
 
-def _brackets(value: bool | str, usual: str) -> tuple[bool, RailPart]:
+def _brackets(value: bool | str | OnRail, usual: str | OnRail) -> tuple[bool, OnRail]:
     """If dinrail adds end brackets, and which one."""
-    name = value if isinstance(value, str) else usual
-    part = PARTS.get(name)
-    if not isinstance(part, RailPart) or not part.bracket:
+    name = usual if isinstance(value, bool) else value
+    part = PARTS.get(name) if isinstance(name, str) else name
+    if not isinstance(part, OnRail) or not part.bracket:
         raise LayoutError(f"brackets must be True, False or an end bracket, not {value!r}.")
     return bool(value), part
 
 
-def _end_bracket(part: RailPart, site: Site) -> Device:
+def _end_bracket(part: OnRail, site: Site) -> Device:
     return Device("", part, part.part, 1, site)
 
 

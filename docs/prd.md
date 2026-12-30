@@ -199,16 +199,19 @@ A mistake becomes a finding with `file:line` and a fix, as in ferrule. The drawi
 
 - Sizes and gaps come from the maker's drawing or instructions, with the source cited beside them. Never type one from memory. A size measured by hand says so.
 - The rail's position is the hard one to find. AutomationDirect has a 2D drawing for most part numbers, at `https://cdn.automationdirect.com/static/drawings/2d/<part>.pdf`. The position comes from one of these, best first, and the part says which:
-  1. **Printed.** PSR-24-120-3: 63.5 mm above and 60.5 mm below. Its instruction sheet leaves this out.
-  2. **Worked out from printed numbers.** SC-E04P-24VAC: 44.5 mm above and 35.5 mm below. The drawing's centerline is halfway between terminals 49 mm apart, the top edge is 20 mm above the upper ones, and the height is 80 mm.
+  1. **Printed.** PSR-24-120-3: 63.5 mm from the top, of 124. Its instruction sheet leaves this out.
+  2. **Worked out from printed numbers.** SC-E04P-24VAC: 44.5 mm from the top, of 80. The drawing's centerline is halfway between terminals 49 mm apart, the top edge is 20 mm above the upper ones, and the height is 80 mm.
   3. **Scaled from the drawing**, when it shows the rail or its slot with no dimension: GMCB-3D-1, C0-10DD2E-D, C0-04THM, KN-T12GRY, KN-EB3, KPR-SCE-24VACDC-1, RS4N-DE and ZL-RTB20. First check the scale against two printed dimensions. The same address with `.zip` holds a DWG of the drawing, which is better to scale from than the PDF.
   4. **Measured on the part.**
 - A centerline on a drawing isn't always the rail's. On the C2-03CPU it is halfway between the screw holes, 1.8 mm above the rail.
-- A part without a rail position is a finding, never a guess at the middle.
+- `center` is from the top of a part down to the middle of the rail, and `height` is the whole part. That is how people measure one. A part without a `center` is drawn with the rail halfway up, and a warning on the sheet names it. The parts that dinrail ships always have one.
 - Duct is only a width and a height, such as `duct("1.5x3")`, in the panel's unit. It needs no part data.
 - Check the part number on the drawing itself. The file for T1E-1530G duct holds the drawing of T1E-1015.
 - A part also says whether it gives off heat, because its neighbors' gaps depend on that.
-- dinrail ships the parts that its examples use. You can declare your own part in a layout file.
+- `dinrail.hardware.generic` has the types: a relay, a contactor, a terminal block, a transformer and so on. A type says how its parts behave, such as giving off heat, and never a size, because a typical size would be built from. Only `width` and `height` are required.
+- `dinrail.hardware.automationdirect` has the parts that the examples use, and a layout names them by part number. It is an example of a file that a shop writes for itself, and uses only the public names.
+- A part gives its sizes in its own unit, inches or `units="mm"`, so that one file of parts works for every panel.
+- A part may have no part number yet, to lay out a panel before its parts are chosen.
 - The sizes live in dinrail, keyed by part number. ferrule needs no change.
 
 ## Constraints
@@ -256,7 +259,7 @@ The AMC panel is a second answer key: its layout, written in dinrail, should giv
 4. The sheet: findings, gaps, title block and lists on the drawing.
 5. A second panel: the AMC demo, against the dimensions that its drawing prints.
 
-That is version 0.1. After it: more parts, the door with its depth check, PDF and DXF, a `dinrail build` command, a way to add your own parts, and the user docs.
+That is version 0.1. After it: more parts, the door with its depth check, PDF and DXF, a `dinrail build` command, and the user docs.
 
 ## Later: check a layout against its schematic
 

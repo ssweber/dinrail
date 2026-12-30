@@ -10,7 +10,7 @@ from fractions import Fraction
 from math import floor
 
 from ._layout import NEAR, Layout, Placed
-from ._parts import PanelPart, RailPart
+from ._parts import OnRail, ScrewedDown
 from ._tree import UNITS, Device, Duct, Rail
 
 Row = tuple[str | int, ...]
@@ -76,7 +76,7 @@ def decimal(layout: Layout, mm: float) -> str:
 def holes_of(placed: Placed) -> list[tuple[float, float]]:
     """The centers of the holes of a part that is screwed to the panel."""
     part = placed.item.part if isinstance(placed.item, Device) else None
-    if not isinstance(part, PanelPart):
+    if not isinstance(part, ScrewedDown):
         return []
     return [(placed.x + x, placed.y + y) for x, y in part.holes]
 
@@ -96,21 +96,20 @@ def cuts(layout: Layout) -> list[Row]:
 
 def parts(layout: Layout) -> list[Row]:
     """Each part number, with how many there are, what it is and the tags."""
-    tags: dict[str, list[str]] = {}
-    count: Counter[str] = Counter()
-    what: dict[str, str] = {}
+    # By part number, and by what it is, because a part may have no number yet.
+    tags: dict[tuple[str, str], list[str]] = {}
+    count: Counter[tuple[str, str]] = Counter()
     for placed in layout.placed:
         if not isinstance(placed.item, Device):
             continue
         device = placed.item
-        tags.setdefault(device.name, []).extend([device.tag] if device.tag else [])
-        count[device.name] += device.count
-        what[device.name] = device.part.what if device.part else ""
-        if isinstance(device.part, RailPart) and (cover := device.part.cover):
-            count[cover.part] += 1
-            what[cover.part] = cover.what
+        key = (device.name, device.part.what if device.part else "")
+        tags.setdefault(key, []).extend([device.tag] if device.tag else [])
+        count[key] += device.count
+        if isinstance(device.part, OnRail) and (cover := device.part.cover):
+            count[cover.part, cover.what] += 1
     rows: list[Row] = [
-        (name, count[name], what[name], " ".join(tags.get(name, []))) for name in sorted(count)
+        (key[0], count[key], key[1], " ".join(tags.get(key, []))) for key in sorted(count)
     ]
     if layout.panel.name:
         rows.insert(0, (layout.panel.name, 1, "Back panel", ""))
@@ -122,9 +121,10 @@ def holes(layout: Layout) -> list[Row]:
     rows: list[Row] = []
     for placed in layout.placed:
         for x, y in holes_of(placed):
-            assert isinstance(placed.item, Device) and isinstance(placed.item.part, PanelPart)
-            wide, high = placed.item.part.slot
-            sizes = [decimal(layout, mm) for mm in (x, y, wide, high)]
+            assert isinstance(placed.item, Device) and isinstance(placed.item.part, ScrewedDown)
+            slot = placed.item.part.slot
+            sizes = [decimal(layout, x), decimal(layout, y)]
+            sizes += [decimal(layout, mm) for mm in slot] if slot else ["", ""]
             rows.append((placed.item.tag, placed.item.name, *sizes, layout.panel.units))
     return [("tag", "part", "from left", "from top", "slot width", "slot height", "unit"), *rows]
 

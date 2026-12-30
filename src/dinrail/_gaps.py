@@ -11,10 +11,10 @@ from dataclasses import dataclass
 from typing import Literal
 
 from ._layout import Side
-from ._parts import INCH, Gaps, Needs, PanelPart, RailPart
+from ._parts import INCH, Gaps, Needs, OnRail, ScrewedDown
 from ._tree import Device, Rail, Spacing, X
 
-Part = RailPart | PanelPart | None
+Part = OnRail | ScrewedDown | None
 
 ENDS: tuple[Side, Side] = ("left", "right")
 UPRIGHT: tuple[Side, Side] = ("above", "below")
@@ -41,14 +41,14 @@ def reach(part: Part, side: Side) -> float:
     """How far a part on a rail reaches from the centerline."""
     if part is None:
         return UNKNOWN
-    if isinstance(part, PanelPart):
+    if isinstance(part, ScrewedDown):
         return part.height / 2
     return part.above if side == "above" else part.below
 
 
 def width_of(device: Device) -> float:
     part = device.part
-    cover = part.cover.width if isinstance(part, RailPart) and part.cover else 0.0
+    cover = part.cover.width if isinstance(part, OnRail) and part.cover else 0.0
     return (part.width if part else UNKNOWN) * device.count + cover
 
 
@@ -62,20 +62,20 @@ def gaps_of(part: Part) -> Gaps:
 
 def locked(part: Part, other: Neighbor) -> bool:
     """Modules that lock onto each other, such as a PLC and its cards."""
-    if not isinstance(part, RailPart) or not isinstance(other, Face):
+    if not isinstance(part, OnRail) or not isinstance(other, Face):
         return False
     return bool(part.locks) and part.locks == getattr(other.part, "locks", "")
 
 
 def needs_of(part: Part) -> Needs:
-    return part.needs if isinstance(part, RailPart) else Needs()
+    return part.needs if isinstance(part, OnRail) else Needs()
 
 
 def shop_gap(part: Part, spacing: Spacing) -> float:
     """The space that the shop keeps above and below a part."""
-    if isinstance(part, RailPart) and part.bracket:
+    if isinstance(part, OnRail) and part.bracket:
         return 0.0
-    terminal = isinstance(part, RailPart) and part.terminal
+    terminal = isinstance(part, OnRail) and part.terminal
     return spacing.terminals if terminal else spacing.duct
 
 
@@ -83,12 +83,12 @@ def shop_beside(part: Part, spacing: Spacing, other: Neighbor) -> float:
     """The space that the shop keeps beside a part: for a screwdriver, between a part that is
     screwed to the panel and a duct.
     """
-    return (spacing.beside or 0.0) if isinstance(part, PanelPart) and other == "duct" else 0.0
+    return (spacing.beside or 0.0) if isinstance(part, ScrewedDown) and other == "duct" else 0.0
 
 
 def no_makers_gap(part: Part) -> bool:
     gaps = gaps_of(part)
-    if part is None or (isinstance(part, RailPart) and part.bracket):
+    if part is None or (isinstance(part, OnRail) and part.bracket):
         return False
     return gaps.above is None and gaps.below is None and gaps.duct is None
 

@@ -12,7 +12,7 @@ from ._arrange import on_bolt
 from ._gaps import ENDS, needs_of, no_makers_gap, shop_gap
 from ._layout import NEAR, Clearance, Finding, Layout
 from ._lists import between_ends
-from ._parts import PanelPart, RailPart
+from ._parts import OnRail, ScrewedDown
 from ._tree import UNITS, BackPanel, Box, Device, Duct, Node, Rail, Site, Spacing, X, Y
 
 SLACK = NEAR + 1e-6  # the grid may round NEAR away, so a finding starts just past it
@@ -59,16 +59,36 @@ def devices(layout: Layout) -> Iterator[Finding]:
             text = f"{tag} is already placed at {Path(first.file).name}:{first.line}."
             yield Finding("error", text, device.site, (device,))
         tags.setdefault(tag, device.site)
+        called = f"{tag} ({name})" if name else tag
         if part is None:
             what = f"the part {name!r}" if name else f"{tag}, because it has no part"
-            text = f"dinrail has no size for {what}. The drawing shows a stand-in."
-        elif rail and isinstance(part, PanelPart):
-            text = f"{tag} ({name}) doesn't clip onto a rail. It is screwed to the panel."
-        elif not rail and isinstance(part, RailPart):
-            text = f"{tag} ({name}) clips onto a rail. Put it inside `with dinrail():`."
+            text = (
+                f"dinrail has no size for {what}. The drawing shows a stand-in. Give the size with a "
+                f"type from dinrail.hardware.generic."
+            )
+        elif rail and isinstance(part, ScrewedDown):
+            text = f"{called} doesn't clip onto a rail. It is screwed to the panel."
+        elif not rail and isinstance(part, OnRail):
+            text = f"{called} clips onto a rail. Put it inside `with dinrail():`."
         else:
             continue
         yield Finding("error", text, device.site, (device,))
+
+
+def centers(layout: Layout) -> Iterator[Finding]:
+    """The parts that nobody gave the place of the rail for."""
+    found = [
+        device
+        for device, _, _ in _devices(layout.panel)
+        if isinstance(device.part, OnRail) and device.part.centered
+    ]
+    if found:
+        tags = ", ".join(dict.fromkeys(device.tag or device.name for device in found))
+        text = (
+            f"Nobody said where the rail is on {tags}, so it is drawn halfway up. Measure from the "
+            f"top of the part down to the middle of the rail. In the layout, that is center=."
+        )
+        yield Finding("warning", text, found[0].site, tuple(found))
 
 
 def shop_gaps(layout: Layout) -> Iterator[Finding]:
@@ -214,4 +234,4 @@ def bolts(layout: Layout) -> Iterator[Finding]:
                 yield Finding("error", text, item.site, (item,))
 
 
-CHECKS = (devices, shop_gaps, room, pins, under_makers, fit, bolts)
+CHECKS = (devices, centers, shop_gaps, room, pins, under_makers, fit, bolts)
