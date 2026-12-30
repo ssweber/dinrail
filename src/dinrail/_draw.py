@@ -250,12 +250,20 @@ class _Sheet:
         return [p for p in self.layout.placed if not isinstance(p.item, Device)]
 
     def side_of(self, p: Placed) -> End:
-        """The side from which no other rail or duct hides this one: left or top is the start."""
+        """The side from which no other rail or duct hides this one: left or top is the start. If
+        none hides it at all, the nearer side.
+        """
         start, end = _span(p)
         others = [_span(q) for q in self.pieces if q.vertical == p.vertical and q is not p]
-        if not any(b <= start + NEAR for _, b in others):
-            return "start"
-        return "middle" if any(a >= end - NEAR for a, _ in others) else "end"
+        before = any(b <= start + NEAR for _, b in others)
+        after = any(a >= end - NEAR for a, _ in others)
+        if before and after:
+            return "middle"
+        if before or after:
+            return "end" if before else "start"
+        panel = self.layout.panel
+        far = (panel.height if p.vertical else panel.width) - end
+        return "end" if not isinstance(p.item, Rail) and far < start - NEAR else "start"
 
     def leaders(self) -> None:
         """A thin line from the edge of the panel to each rail and duct that has its number there."""

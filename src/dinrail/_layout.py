@@ -73,5 +73,8 @@ class Layout:
     clearances: tuple[Clearance, ...] = ()
     over: tuple[float, float] = (0.0, 0.0)  # how much wider and higher the panel should be
     crowded: tuple[tuple[Rail, float], ...] = ()  # too short, and the length that the devices need
+    clashes: tuple[
+        tuple[Rail | Duct, float], ...
+    ] = ()  # pinned over what is before it, by how much
     tallest: tuple[float, Device] | None = None  # the row to blame if the panel is too low
     findings: tuple[Finding, ...] = ()

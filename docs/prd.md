@@ -130,7 +130,7 @@ panel.save("panel.svg")
 - `dinrail(type, length=...)` is a rail. The type is its size in mm, because that is how rail is sold, and it is `"35x7.5"` unless you give one. The name isn't `rail`, because `Rail` is a supply line in ferrule.
 - **A rail with no `length` fills the space that it has.** With one, it is cut to that length and starts at the left, or at the top when it is vertical. A length that is too short for its devices is a finding.
 - `dinrail(vertical=True)` runs down, whatever block it is in. It holds the field terminals at the side of the panel, with a duct on each side of it: one for the field wires, one for the panel's own. Its parts make a quarter turn clockwise with it, so the first one is at the top.
-- `at=` pins the centerline of a rail, measured from the top of the panel, or from the left when the rail is vertical. A pinned rail stays where you put it, and each gap that gets too small is a warning.
+- `at=` pins the centerline of a rail or a duct, measured from the top of the panel, or from the left when it runs down. A pinned rail stays where you put it, and each gap that gets too small is a warning. Two pinned items on top of each other are an error.
 - A device outside a rail is screwed to the panel.
 - You arrange the devices, and dinrail keeps your order. The examples follow the usual habits: line voltage at the top, the bus bar or terminals that feed the control breaker to its left, and field terminals at the bottom or down one side.
 - `grow` shares the space that is left. On a rail, a `spacer()` does this, and it marks the room for later devices.

@@ -102,6 +102,7 @@ class Duct:
     width: float
     height: float
     along: int
+    at: float | None
     site: Site
 
 
@@ -333,15 +334,17 @@ def dinrail(
     )
 
 
-def duct(size: str) -> None:
+def duct(size: str, *, at: float | None = None) -> None:
     """Wire duct, by width and height in the panel's unit, such as `duct("1.5x3")`.
 
-    It runs down in a row, and across everywhere else.
+    It runs down in a row, and across everywhere else. `at` pins its centerline, from the top of the
+    panel, or from the left if it runs down.
     """
     width, height = _size("A duct", size, "1.5x3")
     unit = UNITS[_panel().units]
     along = X if _items_along(_stack[-1]) == Y else Y
-    _add(Duct(size, width * unit, height * unit, along, _site()))
+    pin = None if at is None else _not_negative("at", at) * unit
+    _add(Duct(size, width * unit, height * unit, along, pin, _site()))
 
 
 def device(tag: str, *, part: str | RailPart | PanelPart | None = None, count: int = 1) -> None:
