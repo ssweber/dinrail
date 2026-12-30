@@ -25,29 +25,29 @@ def words(layout):
 
 def test_the_drawing_dimensions_each_centerline_from_the_corner(panel):
     texts = words(panel.layout())
-    # Down: 44.45, then 207.0, 326.55, 478.65 and 641.35 mm.
-    assert {"1.75 duct", "12.86 duct", "25.25 duct"} <= set(texts)
-    assert "8.15 rail 35x7.5, 12.51 long" in texts
-    assert "18.84 rail 35x7.5, 15.76 long" in texts
-    # Across: the terminals' rail is 58.9 + 63.5 from the right edge.
-    assert "22.18 rail 35x7.5, 25.00 long" in texts
+    assert {"1 3/4 duct", "13 duct", "25 1/4 duct", "18 7/8 duct"} <= set(texts)
+    assert "8 1/4 rail 35x7.5, cut 12 1/4" in texts
+    assert "18 7/8 rail 35x7.5, cut 15 1/2" in texts
+    assert "22 1/8 rail 35x7.5, cut 25" in texts
 
 
 def test_the_cut_list_groups_equal_lengths(panel):
-    # 400.3 mm between the ducts, and 82.6 less beside the transformer.
+    # 15.625 between the ducts, and 3.25 less beside the transformer. Both are cut 1/8 short.
+    # What runs from margin to margin touches nothing, so it isn't.
     assert cuts(panel.layout())[1:] == [
-        ("duct", "1.5x3", "25.00", "in", 3),
-        ("duct", "1.5x3", "15.76", "in", 3),
-        ("rail", "35x7.5", "25.00", "in", 1),
-        ("rail", "35x7.5", "15.76", "in", 1),
-        ("rail", "35x7.5", "12.51", "in", 1),
+        ("duct", "1.5x3", "25", "in", 3),
+        ("duct", "1.5x3", "15.5", "in", 3),
+        ("rail", "35x7.5", "25", "in", 1),
+        ("rail", "35x7.5", "15.5", "in", 1),
+        ("rail", "35x7.5", "12.25", "in", 1),
     ]
 
 
 def test_the_holes_are_centered_on_the_transformer(panel):
-    # Its center is at 422.5, 185.5 mm. The slots are 66.8 apart across and 63.5 down.
+    # Its left edge is at 1 + 1.5 + 12.375 = 14.875, and it is 82.6 mm wide, so its center is at
+    # 419.125 mm. Its row is from 2.5 to 12.25, so 7.375 down. The slots are 66.8 x 63.5 mm apart.
     spots = {(r[2], r[3]) for r in holes(panel.layout())[1:]}
-    assert spots == {(x, y) for x in ("15.32", "17.95") for y in ("6.05", "8.55")}
+    assert spots == {(x, y) for x in ("15.186", "17.816") for y in ("6.125", "8.625")}
 
 
 def test_the_parts_list_counts_terminals_and_joins_their_tags(panel):
@@ -61,7 +61,7 @@ def test_the_lists_are_written_as_csv(panel, tmp_path):
     names = sorted(p.name for p in tmp_path.iterdir())
     assert names == ["tumbler-cuts.csv", "tumbler-holes.csv", "tumbler-parts.csv"]
     text = (tmp_path / "tumbler-cuts.csv").read_text(encoding="utf-8")
-    assert text.startswith("item,type,length,unit,count\nduct,1.5x3,25.00,in,3\n")
+    assert text.startswith("item,type,length,unit,count\nduct,1.5x3,25,in,3\n")
 
 
 def test_a_shortened_duct_says_where_it_starts_and_how_long_it_is():
@@ -70,9 +70,9 @@ def test_a_shortened_duct_says_where_it_starts_and_how_long_it_is():
             duct("1.5x3")
             spacer()
     layout = small.layout()
-    # 21.00 less 1.38 at each end.
-    assert "1.5x3, 18.24 long, starts at 1.38" in words(layout)
-    assert cuts(layout)[1:] == [("duct", "1.5x3", "18.24", "in", 1)]
+    # The bolts keep 1.38 free, so 1.5 at each end of 21.
+    assert "1.5x3, cut 18, starts at 1 1/2" in words(layout)
+    assert cuts(layout)[1:] == [("duct", "1.5x3", "18", "in", 1)]
     assert ("NP2424", 1, "back panel") in parts(layout)
 
 
@@ -81,8 +81,32 @@ def test_a_panel_in_mm_is_dimensioned_in_mm():
         duct("40x60")
     layout = metric.layout()
     texts = words(layout)
-    assert "45.0 duct" in texts and "40x60, 480.0 long" in texts
+    assert "45 duct" in texts and "40x60, cut 480" in texts
     assert any(t and t.startswith("Dimensions in mm") for t in texts)
+
+
+@pytest.mark.parametrize(
+    ("options", "cut"),
+    [
+        ({}, "15.875"),  # 18 - 2 ducts of 1 = 16, less 1/8
+        ({"cut_short": 0}, "16"),
+        ({"cut_short": 0.1, "grid": 0}, "15.9"),
+        ({"cut_short": 0.1, "grid": 0.25}, "15.75"),
+    ],
+)
+def test_what_fits_between_two_ducts_is_cut_short(options, cut):
+    with BackPanel(width=20, height=20, **options) as panel:
+        with row(grow=1):
+            duct("1x3")
+            with column():
+                duct("1x3")
+                with dinrail():
+                    device("CB1", part="GMCB-3D-1")
+                with dinrail(length=11):
+                    device("CB2", part="GMCB-3D-1")
+            duct("1x3")
+    lengths = [r[2] for r in cuts(panel.layout())[1:]]
+    assert lengths == ["18", cut, cut, "11"]  # a stated length is what you get
 
 
 def test_dimensions_that_are_close_do_not_overlap():

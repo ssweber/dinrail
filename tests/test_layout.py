@@ -44,32 +44,40 @@ def tumbler():
 
 # ---- The answer key ----
 #
-# Row 1. Above: the PSR reaches 63.5 and asks for 80, so 143.5. Below: 60.5 + 40 = 100.5.
-#        T1 is 135.1 high and has 50.8 on both sides, which is 236.7 of the 244.0.
-# Row 2. Above: the CLICK CPU reaches 44.4 and asks for 76.2 to duct, so 120.6.
-#        Below: the overload reaches 80.6 and has the shop's 50.8, so 131.4.
-# Down:   3 ducts of 38.1 + 244.0 + 252.0 = 610.3. The panel has 685.8 - 50.8 = 635.0.
-#        The 24.7 that is left goes to row 2, 12.35 on each side of its rail.
+# Each room is in mm from the makers' numbers, then in inches, up to the next 1/8.
+#
+# Row 1. Above: the PSR reaches 63.5 and asks for 80, so 143.5 = 5.65, up to 5.75.
+#        Below: 60.5 + 40 = 100.5 = 3.96, up to 4. T1 is 135.1 high and has 50.8 on both sides,
+#        which is 236.7 = 9.32, less than the 9.75 of the rail.
+# Row 2. Above: the CLICK CPU reaches 44.4 and asks for 76.2 to duct, so 120.6 = 4.748, up to 4.75.
+#        Below: the overload reaches 80.6 and has the shop's 50.8, so 131.4 = 5.17, up to 5.25.
+# Down:  3 ducts of 1.5 + 9.75 + 10 = 24.25. The panel has 27 - 2 = 25.
+#        The 0.75 that is left goes to row 2, 0.375 on each side of its rail.
+#
+# Terminals. Left: 23.4 + 38.1 = 61.5 = 2.42, up to 2.5. Right: 20.8 + 38.1 = 58.9 = 2.32, up to 2.375.
+# Across: 25 - 3 ducts of 1.5 - 4.875 = 15.625 for the two rows. Row 2 needs 369.7 = 14.56.
+
+
+def inches(*values):
+    return [near(v * 25.4) for v in values]
 
 
 def test_rails_are_where_the_hand_calculation_puts_them(tumbler):
-    first, second, terminals = lines(tumbler)
-    assert first == near(MARGIN + DUCT + 143.5)
-    assert second == near(MARGIN + DUCT + 244.0 + DUCT + 12.35 + 120.6)
-    # From the right: the margin, a duct, and the terminals' 20.8 + 38.1.
-    assert terminals == near(685.8 - MARGIN - DUCT - 58.9)
+    assert lines(tumbler) == inches(
+        1 + 1.5 + 5.75,
+        1 + 1.5 + 9.75 + 1.5 + 0.375 + 4.75,
+        27 - 1 - 1.5 - 2.375,
+    )
 
 
 def test_ducts_are_where_the_hand_calculation_puts_them(tumbler):
     across = sorted(p.y for p in ducts(tumbler) if not p.vertical)
-    middle = MARGIN + DUCT + 244.0
-    assert across == [near(MARGIN), near(middle), near(685.8 - MARGIN - DUCT)]
+    assert across == inches(1, 1 + 1.5 + 9.75, 27 - 1 - 1.5)
 
 
 def test_the_row_of_the_plc_keeps_heat_away_from_it(tumbler):
     card, starter = placed(tumbler, "AI2"), placed(tumbler, "C1")
-    # The rail has 635.0 - 3 ducts - 120.4 for the terminals = 400.3, and its devices need 369.7.
-    assert starter.x - (card.x + card.width) == near(76.2 + 400.3 - 369.7)
+    assert starter.x - (card.x + card.width) == near(76.2 + 15.625 * 25.4 - 369.7)
 
 
 def test_devices_hang_from_the_line(tumbler):
@@ -95,9 +103,9 @@ def changed(old, new):
 def test_a_panel_that_is_too_small_says_what_it_needs():
     layout = changed("BackPanel(width=27, height=27)", 'BackPanel("NP2424")')
     (error,) = texts(layout, "error")
-    # 604.4 + 50.8 across, and 610.3 + 50.8 down.
-    assert "needs a back panel of 25.80 x 26.03 in, and this one is 21.00 x 21.00 in" in error
-    assert "takes 9.92 in, mostly for C1" in error
+    # Across: 4.5 + 4.875 + 14.625 + 2. Down: 4.5 + 9.75 + 10 + 2.
+    assert "needs a back panel of 26.00 x 26.25 in, and this one is 21.00 x 21.00 in" in error
+    assert "takes 10.00 in, mostly for C1" in error
 
 
 def spots(layout):
@@ -113,28 +121,29 @@ def test_a_device_added_in_free_space_moves_nothing(tumbler):
 
 # ---- Spacing ----
 #
-# Tight has 25.4 above and below every part.
-# Row 1: T1 needs 135.1 + 50.8 = 185.9, more than the PSR's 124.0 + 50.8.
-# Row 2: the CLICK reaches 44.4 above and its battery door needs 38.1, so 82.5.
-#        The overload reaches 80.6 below, so 106.0.
-# Down:   114.3 + 185.9 + 188.5 + 50.8 = 539.5.
-# Across: 114.3 + 369.7 + the terminals' 44.2 + 50.8, + 50.8 = 629.8. The heat gaps stay.
+# Tight has 25.4 above and below every part. In inches, up to the next 1/8:
+# Row 1: T1 needs 135.1 + 50.8 = 185.9 = 7.32, so 7.375. The PSR needs 3.5 + 3.5.
+# Row 2: the CLICK reaches 44.4 and its battery door needs 38.1, so 82.5 = 3.248, so 3.25.
+#        The overload reaches 80.6, so 106.0 = 4.17, so 4.25.
+# Down:   4.5 + 7.375 + 7.5 + 2 = 21.375.
+# Terminals: 23.4 + 25.4 = 1.92, so 2, and 20.8 + 25.4 = 1.82, so 1.875.
+# Across: 4.5 + 3.875 + 14.625 + 2 = 25. The heat gaps stay.
 
 
 def test_tight_spacing_saves_room_and_lists_what_it_goes_under():
     size = "BackPanel(width=27, height=27"
     layout = changed(size, 'BackPanel(width=10, height=10, spacing="tight"')
-    assert "needs a back panel of 24.80 x 21.24 in" in texts(layout, "error")[0]
+    assert "needs a back panel of 25.00 x 21.38 in" in texts(layout, "error")[0]
     layout = changed(size, 'BackPanel(width=27, height=21.5, spacing="tight"')
     (warning,) = texts(layout, "warning")
-    # 546.1 - 539.5 = 6.6 is left, and half of it goes above the rail: 38.1 + 3.3 = 41.4.
-    assert "PLC1 has 1.63 of 3.00 in above it" in warning
+    # Half of the 0.125 that is left is less than a step of the grid, so the rail stays.
+    assert "PLC1 has 1.50 of 3.00 in above it" in warning
     assert "CB1" not in warning
     assert not texts(layout, "error")
 
 
 def test_a_rail_can_have_its_own_spacing():
-    with BackPanel(width=20, height=20, spacing="tight") as panel:
+    with BackPanel(width=20, height=20, grid=0, spacing="tight") as panel:
         duct("1x3")
         with dinrail():
             device("CB1", part="GMCB-3D-1")
@@ -147,7 +156,7 @@ def test_a_rail_can_have_its_own_spacing():
 
 
 def test_a_shop_can_have_its_own_spacing_and_keep_the_makers():
-    with BackPanel(width=20, height=20, spacing=Spacing(duct=0.5, terminals=0.25)) as panel:
+    with BackPanel(width=20, height=20, grid=0, spacing=Spacing(duct=0.5, terminals=0.25)) as panel:
         for i, part in enumerate(["GMCB-3D-1", "KN-T12GRY", "C0-10DD2E-D"]):
             duct("1x3")
             with dinrail():
@@ -161,7 +170,7 @@ def test_a_shop_can_have_its_own_spacing_and_keep_the_makers():
 
 
 def test_no_spacing_goes_under_what_a_part_needs():
-    with BackPanel(width=20, height=20, spacing=Spacing(0, 0, makers=False)) as panel:
+    with BackPanel(width=20, height=20, grid=0, spacing=Spacing(0, 0, makers=False)) as panel:
         duct("1x3")
         with dinrail():
             device("ZL1", part="ZL-RTB20")
@@ -174,7 +183,7 @@ def test_no_spacing_goes_under_what_a_part_needs():
 
 
 def test_a_pin_that_takes_what_a_part_needs_is_an_error():
-    with BackPanel(width=20, height=20) as panel:
+    with BackPanel(width=20, height=20, grid=0) as panel:
         duct("1x3")
         with dinrail(at=4):
             device("ZL1", part="ZL-RTB20")
@@ -187,7 +196,7 @@ def test_a_pin_that_takes_what_a_part_needs_is_an_error():
 def test_space_that_nobody_measured_is_mentioned():
     breaker = PARTS["GMCB-3D-1"]
     assert isinstance(breaker, RailPart)
-    with BackPanel(width=20, height=20) as panel:
+    with BackPanel(width=20, height=20, grid=0) as panel:
         with dinrail():
             device("X1", part=replace(breaker, needs=Needs(unmeasured="its lid lifts up")))
     note = "Check X1 by hand: its lid lifts up, and its size isn't known."
@@ -198,7 +207,7 @@ def test_space_that_nobody_measured_is_mentioned():
 
 
 def test_a_tall_device_with_a_small_gap_can_lose_to_a_short_one_with_a_large_gap():
-    with BackPanel(width=20, height=20) as panel:
+    with BackPanel(width=20, height=20, grid=0) as panel:
         duct("1x3")
         with dinrail():
             device("CB1", part="GMCB-3D-1")  # 41.2 + 50.8 = 92.0
@@ -207,7 +216,7 @@ def test_a_tall_device_with_a_small_gap_can_lose_to_a_short_one_with_a_large_gap
 
 
 def test_two_rails_without_a_duct_count_the_gap_once():
-    with BackPanel(width=20, height=20) as panel:
+    with BackPanel(width=20, height=20, grid=0) as panel:
         for i in range(2):
             with dinrail():
                 device(f"CB{i}", part="GMCB-3D-1")
@@ -216,7 +225,7 @@ def test_two_rails_without_a_duct_count_the_gap_once():
 
 
 def test_grow_shares_the_room_on_both_sides_of_the_rail():
-    with BackPanel(width=20, height=20) as panel:
+    with BackPanel(width=20, height=20, grid=0) as panel:
         duct("1x3")
         with dinrail(grow=1):
             device("CB1", part="GMCB-3D-1")
@@ -226,7 +235,7 @@ def test_grow_shares_the_room_on_both_sides_of_the_rail():
 
 
 def test_a_spacer_on_a_rail_pushes_the_next_device_to_the_end():
-    with BackPanel(width=20, height=20) as panel:
+    with BackPanel(width=20, height=20, grid=0) as panel:
         with dinrail():
             device("CB1", part="GMCB-3D-1")
             spacer()
@@ -236,7 +245,7 @@ def test_a_spacer_on_a_rail_pushes_the_next_device_to_the_end():
 
 
 def test_a_rail_fills_unless_it_has_a_length():
-    with BackPanel(width=20, height=20) as panel:
+    with BackPanel(width=20, height=20, grid=0) as panel:
         with dinrail():
             device("CB1", part="GMCB-3D-1")
         with dinrail(length=11):
@@ -246,7 +255,7 @@ def test_a_rail_fills_unless_it_has_a_length():
 
 
 def test_a_rail_that_is_too_short_is_an_error():
-    with BackPanel(width=20, height=20) as panel:
+    with BackPanel(width=20, height=20, grid=0) as panel:
         with dinrail(length=4):
             device("CB1", part="GMCB-3D-1")
             device("CB2", part="GMCB-3D-1")
@@ -256,7 +265,7 @@ def test_a_rail_that_is_too_short_is_an_error():
 
 
 def test_a_vertical_rail_makes_a_quarter_turn_clockwise():
-    with BackPanel(width=20, height=20) as panel:
+    with BackPanel(width=20, height=20, grid=0) as panel:
         with row():
             duct("1x3")
             with dinrail(vertical=True):
@@ -271,7 +280,7 @@ def test_a_vertical_rail_makes_a_quarter_turn_clockwise():
 
 
 def test_a_pinned_rail_stays_and_the_room_goes_above_it():
-    with BackPanel(width=20, height=30) as panel:
+    with BackPanel(width=20, height=30, grid=0) as panel:
         duct("1x3")
         with dinrail(at=7):
             device("CB1", part="GMCB-3D-1")
@@ -284,7 +293,7 @@ def test_a_pinned_rail_stays_and_the_room_goes_above_it():
 
 
 def test_a_pinned_rail_that_costs_a_gap_warns_with_both_numbers():
-    with BackPanel(width=20, height=20) as panel:
+    with BackPanel(width=20, height=20, grid=0) as panel:
         duct("1x3")
         with dinrail(at=4):
             device("PWS1", part="PSR-24-120-3")
@@ -292,7 +301,7 @@ def test_a_pinned_rail_that_costs_a_gap_warns_with_both_numbers():
     assert lines(layout) == [near(4 * 25.4)]
     assert texts(layout, "error") == ["PWS1 reaches 0.50 in into what is next to it."]
 
-    with BackPanel(width=20, height=20) as panel:
+    with BackPanel(width=20, height=20, grid=0) as panel:
         duct("1x3")
         with dinrail(at=6):
             device("PWS1", part="PSR-24-120-3")
@@ -308,6 +317,42 @@ def test_a_panel_in_mm_has_a_margin_in_mm():
     assert (only.x, only.y, only.width, only.height) == (near(25), near(25), near(480), near(40))
 
 
+# ---- The grid ----
+
+
+@pytest.mark.parametrize(("units", "step"), [("in", 25.4 / 8), ("mm", 1.0)])
+def test_rails_and_ducts_land_on_the_grid(units, step):
+    size = "1.5x3" if units == "in" else "40x60"
+    side = 25 if units == "in" else 635
+    with BackPanel(width=side, height=side, units=units) as panel:
+        duct(size)
+        with dinrail(grow=1):
+            device("PWS1", part="PSR-24-120-3")
+        duct(size)
+        with dinrail(grow=2):
+            device("CB1", part="GMCB-3D-1")
+        duct(size)
+    layout = panel.layout()
+    spots = [*lines(layout), *(p.y for p in ducts(layout))]
+    assert len(spots) == 5
+    assert all(abs(s / step - round(s / step)) < 1e-6 for s in spots)
+    assert ducts(layout)[-1].y + ducts(layout)[-1].height == near(panel.height - panel.margin)
+
+
+def test_the_grid_never_takes_from_a_gap():
+    with BackPanel(width=20, height=20, grid=0.5) as panel:
+        duct("1x3")
+        with dinrail():
+            device("CB1", part="GMCB-3D-1")
+        duct("1x3")
+    layout = panel.layout()
+    above, below = ducts(layout)
+    breaker = placed(layout, "CB1")
+    assert breaker.y - (above.y + above.height) >= 50.8
+    assert below.y - (breaker.y + breaker.height) >= 50.8
+    assert lines(layout) == inches(1 + 1 + 4)  # 41.2 + 50.8 = 92.0 = 3.62, up to 4
+
+
 # ---- Bolts ----
 
 
@@ -319,9 +364,9 @@ def test_a_duct_stops_short_of_the_bolts():
             duct("1.5x3")
     layout = panel.layout()
     for side in ducts(layout):
-        # Bolts at 0.88 from the edge, and 0.5 kept free around each.
-        assert side.y == near(1.38 * 25.4)
-        assert side.height == near((21 - 2 * 1.38) * 25.4)
+        # Bolts at 0.88 from the edge, and 0.5 kept free around each: 1.38, so 1.5.
+        assert side.y == near(1.5 * 25.4)
+        assert side.height == near((21 - 2 * 1.5) * 25.4)
     assert not layout.findings
 
 
