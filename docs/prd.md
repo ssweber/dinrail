@@ -53,6 +53,8 @@ The rules:
 - **A gap is the larger of what the two neighbors ask for**, not the sum.
 - **Each device sets its own distance from the rail to the duct**: its `above` plus its gap to a duct. The largest one on the rail decides. A tall device with a small gap and a short one with a large gap can come out the same.
 - **A part with no published gap uses the shop's default**: 2 in to duct, to be tuned with use, and none to its neighbors on the rail, so they butt together. You can set another value once for the whole layout. The drawing's notes list these parts.
+- **A gap above or below a part counts up to the duct**, not only up to the next solid device. This is the safe reading of a maker's "free space", and it takes the most room.
+- **The end of a rail needs no gap to the duct beside it**, except where the maker asks for one.
 - **You can go tighter, and dinrail says so.** Many real panels are built at the minimum size. A stated gap wins over the recommendation, and each recommendation that it misses becomes a warning with both numbers.
 
 ## Depth: what the door brings with it
@@ -68,37 +70,57 @@ The parts list gives each device's depth, and the finding names both devices and
 
 ## What a layout file looks like
 
-This is a sketch. The sizes are examples.
+This is a sketch of the first example.
 
 ```python
 from dinrail import *
 
-with Panel(width=21, height=27):
+with BackPanel(width=27, height=27) as panel:
     with row(grow=1):
         duct("1.5x3")
         with column(grow=1):
             duct("1.5x3")
-            with rail():
-                device("CB1", part="GMCB-3D-1")
-                device("PWS1", part="PSR-24-120-3")
-                spacer()
+            with row():
+                with dinrail():
+                    device("TB1", part="KN-T12GRY", count=6)
+                    device("CB1", part="GMCB-3D-1")
+                    device("PWS1", part="PSR-24-120-3")
+                device("T1", part="PH50MLI")        # not on a rail: screwed to the panel
             duct("1.5x3")
-            with rail(grow=1):
+            with dinrail("35x7.5", grow=1):
                 device("PLC1", part="C0-10DD2E-D")
-                spacer()
-                device("TB2", part="KN-T12GRY", count=10)
+                device("AI2", part="C0-04THM")
             duct("1.5x3")
         duct("1.5x3")
+        with dinrail(vertical=True):                # field terminals
+            device("TB2", part="KN-T12GRY", count=10)
+        duct("1.5x3")
+
+panel.save("panel.svg")
 ```
 
-- `Panel` and `Door` are the outer blocks. They are capitalized, as `Sheet` is in ferrule and `Panel` is in pycmore. The blocks and calls inside them are lower case.
-- A panel stacks its items from top to bottom. `row` and `column` nest as in pycmore.
+- `BackPanel` and `Door` are the outer blocks. They are capitalized, as `Sheet` is in ferrule. The blocks and calls inside them are lower case. The name isn't `Panel`, because that is the HMI's screen in pycmore, and because its size is the size of the back panel, not of the enclosure.
+- A back panel stacks its items from top to bottom. `row` and `column` nest as in pycmore.
 - `duct` is one word for both directions. The block that it sits in decides: it runs across in a panel or a column, and down in a row. The nesting decides which duct runs the full length and which one butts against it.
-- `rail` follows the same rule as `duct`: it runs across in a panel or a column, and down in a row. A rail that runs down holds the field terminals at the side of the panel, with a duct on each side of it: one for the field wires, one for the panel's own. Its parts make a quarter turn with it. A part that the maker wants upright gets a warning there.
+- `dinrail(type, length=...)` is a rail. The type is its size in mm, because that is how rail is sold, and it is `"35x7.5"` unless you give one. The name isn't `rail`, because `Rail` is a supply line in ferrule.
+- **A rail with no `length` fills the space that it has.** With one, it is cut to that length and starts at the left, or at the top when it is vertical. A length that is too short for its devices is a finding.
+- `dinrail(vertical=True)` runs down, whatever block it is in. It holds the field terminals at the side of the panel, with a duct on each side of it: one for the field wires, one for the panel's own. Its parts make a quarter turn clockwise with it, so the first one is at the top.
+- `at=` pins the centerline of a rail, measured from the top of the panel, or from the left when the rail is vertical. A pinned rail stays where you put it, and each gap that gets too small is a warning.
+- A device outside a rail is screwed to the panel.
 - You arrange the devices, and dinrail keeps your order. The examples follow the usual habits: line voltage at the top, the bus bar or terminals that feed the control breaker to its left, and field terminals at the bottom or down one side.
 - `grow` shares the space that is left. On a rail, a `spacer()` does this, and it marks the room for later devices.
-- A `rail` with `grow` puts its extra height half above and half below the devices.
-- The panel has a fixed size. dinrail never moves a device to another rail and never picks a larger panel. When a layout doesn't fit, the finding gives the size that it needs at the recommended spacing.
+- A rail with `grow` puts its extra room half above and half below the devices. `grow` never sets the length of a rail.
+- The panel has a fixed size. dinrail never moves a device to another rail and never picks a larger panel. When a layout doesn't fit, the finding gives the size that it needs at the recommended spacing, and names the part that takes the most room.
+
+## The back panel: margin and bolts
+
+What counts is the usable space. A back panel is smaller than its enclosure, and bolts hold it at the corners. The [NP2424](https://cdn.automationdirect.com/static/drawings/2d/NP2424.pdf) for a 24 x 24 in enclosure is 21 x 21 in. Each of its four 0.56 in holes is centered 0.88 in from both edges.
+
+- **Margin.** Nothing goes within 1 in of the edge, or 25 mm on a panel in mm. `margin=` changes it. The NP2424 has 19 x 19 in of usable space.
+- **Bolts.** The margin doesn't quite clear them: those holes reach 1.16 in from the edge. When dinrail knows where the bolts are, it keeps 0.5 in free around the center of each one, for the nut. A duct that would cover a bolt near its end stops short of it, and the cut list has the shorter length. A rail or a device that covers a bolt is a finding.
+- `BackPanel("NP2424")` takes the size and the bolts from the part data. `BackPanel(width=21, height=21)` has the margin, and no known bolts.
+
+The margin and the 0.5 in are the shop's defaults, to be tuned with use. A small survey supports them: the real Tumbler box and the Precision Digital panel stop their duct short of the corners. The AMC panel runs its duct into them, and doesn't show its bolts.
 
 ## In scope
 
@@ -107,7 +129,7 @@ with Panel(width=21, height=27):
 3. **Cut list**: rail and duct by type and length, the parts, and the holes, as CSV files.
 4. **Door layout**: pushbuttons, lamps and the HMI, with their cutouts.
 5. **Files**: SVG, with export to PDF and DXF. The DXF is full size.
-6. **Link to ferrule**, which is optional. `Panel(..., project="pump.py")` reads the devices of a ferrule project, and `device("CB1")` finds the part number by its tag.
+6. **Link to ferrule**, which is optional. `BackPanel(..., project="pump.py")` reads the devices of a ferrule project, and `device("CB1")` finds the part number by its tag.
 
 ## Findings
 
@@ -116,6 +138,7 @@ A mistake becomes a finding with `file:line` and a fix, as in ferrule. The drawi
 - a rail, row or column that does not fit, by how much, and the size that it needs
 - a part with no size
 - a gap that is smaller than a maker recommends
+- a rail or a device that covers one of the panel's bolts
 - a part that uses the shop's default gap (a note)
 - a device in the door that hits what is behind it, or comes closer than a maker recommends
 - a tag that is placed twice
@@ -130,7 +153,7 @@ A mistake becomes a finding with `file:line` and a fix, as in ferrule. The drawi
   3. **Scaled from the drawing**, when it shows the rail or its slot with no dimension: GMCB-3D-1, C0-10DD2E-D, C0-04THM, KN-T12GRY, KPR-SCE-24VACDC-1, RS4N-DE and ZL-RTB20. First check the scale against two printed dimensions. The same address with `.zip` holds a DWG of the drawing, which is better to scale from than the PDF.
   4. **Measured on the part.**
 - A part without a rail position is a finding, never a guess at the middle.
-- Duct is only a width and a height, such as `duct("1.5x3")`. It needs no part data.
+- Duct is only a width and a height, such as `duct("1.5x3")`, in the panel's unit. It needs no part data.
 - Check the part number on the drawing itself. The file for T1E-1530G duct holds the drawing of T1E-1015.
 - A part also says whether it gives off heat, because its neighbors' gaps depend on that.
 - dinrail ships the parts that its examples use. You can declare your own part in a layout file.
@@ -208,6 +231,6 @@ A trial on 2026-12-30 showed that this can work, and that it isn't ready:
 
 Each has a suggested answer.
 
-1. **Units.** Parts in mm, as makers print them, and the panel in inches or mm? *Suggested: a part is always in mm. `Panel(..., units="in")` sets the unit of every other number in the file and of the drawing.*
+1. **Units.** Parts in mm, as makers print them, and the panel in inches or mm? *Suggested: a part is always in mm. `BackPanel(..., units="in")` sets the unit of every other number in the file and of the drawing.*
 2. **Where dimensions start.** The AMC sheet measures down from the top edge, and Precision Digital up from the bottom. *Suggested: the top left corner of the panel, to the centerline of each rail and duct.*
 3. **Holes in rail and duct.** Do you want each screw position, or only the centerline and the length? *Suggested: only the centerline and the length at first. Devices that are screwed to the panel get their holes.*
