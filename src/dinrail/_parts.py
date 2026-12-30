@@ -1,0 +1,215 @@
+"""Sizes of the parts that the examples use, in mm.
+
+Every size hangs from the line where the part clips onto its rail: `above` and `below` reach from
+the rail's centerline to the edges, and `depth` reaches from the rail's front face to the front of
+the part. See docs/prd.md.
+
+Never type a size from memory. Read it from the maker's drawing and cite it in `source`. `rail`
+says how the rail's position is known:
+
+- "printed": the drawing dimensions it.
+- "worked out": it follows from printed dimensions.
+- "scaled": measured on the drawing's own lines, after checking the scale against a printed
+  dimension. Good to about 0.5 mm.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from typing import Literal
+
+INCH = 25.4
+_ADC = "https://cdn.automationdirect.com/static/"
+_2D = _ADC + "drawings/2d/{}.pdf"
+
+
+@dataclass(frozen=True)
+class Gaps:
+    """The free space that a maker recommends around a part. None: the maker says nothing."""
+
+    above: float | None = None
+    below: float | None = None
+    beside: float | None = None
+    beside_heat: float | None = None  # beside a part that gives off heat
+    duct: float | None = None
+    door: float | None = None  # to the enclosure, the door, or a device in the door
+    source: str = ""
+
+
+@dataclass(frozen=True)
+class RailPart:
+    """A part that clips onto a 35 mm rail."""
+
+    part: str
+    width: float
+    above: float
+    below: float
+    depth: float
+    rail: Literal["printed", "worked out", "scaled"]
+    source: str
+    gaps: Gaps = field(default_factory=Gaps)
+    heat: bool = False
+    clip: float = 0.0  # how far a release clip or a plug reaches past `below`
+    note: str = ""
+
+    @property
+    def height(self) -> float:
+        return self.above + self.below
+
+
+@dataclass(frozen=True)
+class PanelPart:
+    """A part that is screwed to the panel. Its depth starts at the panel."""
+
+    part: str
+    width: float
+    height: float
+    depth: float
+    holes: tuple[float, float]  # between the centers of the slots: across, down
+    slot: tuple[float, float]
+    source: str
+    heat: bool = False
+    note: str = ""
+
+
+_CLICK_GAPS = Gaps(
+    beside_heat=3 * INCH,
+    duct=3 * INCH,
+    door=2 * INCH,
+    source=_ADC + "manuals/c0userm/ch3.pdf, pages 3-15 and 3-16",
+)
+_PSR_GAPS = Gaps(
+    above=80,
+    below=40,
+    beside=5,
+    beside_heat=25,
+    source=_ADC + "manuals/psxinstall/psr241203.pdf, page 1, mounted upright",
+)
+_FUJI = _ADC + "specs/fujimc9150.pdf"
+
+_RAIL_PARTS = (
+    RailPart(
+        "GMCB-3D-1",
+        width=54.4,
+        above=41.2,
+        below=39.8,
+        depth=73.7,  # 79.2 overall, less the 5.5 that reaches behind the rail's face
+        rail="scaled",
+        source=_2D.format("GMCB-3D-1"),
+        clip=6.3,
+    ),
+    RailPart(
+        "PSR-24-120-3",
+        width=38.0,
+        above=63.5,
+        below=60.5,
+        depth=125.0,
+        rail="printed",
+        source=_2D.format("PSR-24-120-3"),
+        gaps=_PSR_GAPS,
+        heat=True,
+        clip=5.0,
+    ),
+    RailPart(
+        "C0-10DD2E-D",
+        width=53.5,
+        above=44.4,
+        below=40.6,
+        depth=80.8,  # 75.0 + 9.4 overall. The part behind the rail's face is scaled.
+        rail="scaled",
+        source=_2D.format("C0-10DD2E-D"),
+        gaps=_CLICK_GAPS,
+        clip=9.2,
+        note="9.2 below is the plug of the 24 VDC supply.",
+    ),
+    RailPart(
+        "C0-04THM",
+        width=27.0,
+        above=44.3,
+        below=40.7,
+        depth=81.0,  # 75.0 + 9.5 overall. The part behind the rail's face is scaled.
+        rail="scaled",
+        source=_2D.format("C0-04THM"),
+        gaps=_CLICK_GAPS,
+        clip=4.0,
+    ),
+    RailPart(
+        "KN-T12GRY",
+        width=5.0,
+        above=20.8,
+        below=23.4,
+        depth=36.9,  # 42.5 overall. The part behind the rail's face is scaled.
+        rail="scaled",
+        source=_2D.format("KN-T12GRY"),
+        note="Drawn with its sprung foot down. It can go on the rail either way up.",
+    ),
+    RailPart(
+        "KPR-SCE-24VACDC-1",
+        width=6.0,
+        above=49.3,
+        below=41.2,
+        depth=79.1,  # 85.4 overall. The part behind the rail's face is scaled.
+        rail="scaled",
+        source=_2D.format("KPR-SCE-24VACDC-1"),
+        note="The drawing doesn't say which end is up. This assumes the sprung foot is down.",
+    ),
+    RailPart(
+        "RS4N-DE",
+        width=34.0,
+        above=33.3,
+        below=35.7,
+        depth=28.3,
+        rail="scaled",
+        source=_2D.format("RS4N-DE"),
+        clip=8.0,
+        note="Without the two screw tabs, which reach 8.0 past the body at each end.",
+    ),
+    RailPart(
+        "ZL-RTB20",
+        width=67.0,
+        above=43.3,
+        below=43.5,
+        depth=45.3,  # 52.8 to the back of the 35 x 7.5 rail, less 7.5
+        rail="scaled",
+        source=_2D.format("ZL-RTB20"),
+        note="The drawing's labels for the 35 mm and 32 mm rails are swapped: the rail labeled "
+        "35 mm is 32 mm wide as drawn.",
+    ),
+    RailPart(
+        "SC-E04P-24VAC",
+        width=43.0,
+        above=44.5,
+        below=35.5,
+        depth=76.0,  # 91 on a rail 15 high
+        rail="worked out",
+        source=_FUJI + ", page tMRC-57",
+    ),
+    RailPart(
+        "SC-E04P-24VAC+SZ-A11T+TK26E",
+        width=53.0,
+        above=44.5,
+        below=80.6,
+        depth=107.0,  # 76, plus 28 for the auxiliary block and about 3 for its actuator
+        rail="scaled",
+        source=f"{_FUJI}, pages tMRC-57 and tMRC-59; {_2D.format('TK26E-005')}",
+        heat=True,
+        note="Fuji doesn't draw the contactor and the overload together. The body of the contactor "
+        "ends 30.5 below the rail (scaled), and the overload adds its 50.1.",
+    ),
+)
+
+_PANEL_PARTS = (
+    PanelPart(
+        "PH50MLI",
+        width=82.6,
+        height=135.1,
+        depth=111.0,
+        holes=(66.8, 63.5),
+        slot=(5.6, 11.2),
+        source=_ADC + "specs/oldspec/hpsxformers480240mli_2026_09_23.pdf, page tTXF-11",
+        heat=True,
+        note="With both finger guards. It is 103.1 high and 90.4 deep without them.",
+    ),
+)
+
+PARTS: dict[str, RailPart | PanelPart] = {p.part: p for p in (*_RAIL_PARTS, *_PANEL_PARTS)}
