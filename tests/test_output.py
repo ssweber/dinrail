@@ -7,7 +7,7 @@ from xml.etree import ElementTree
 
 import pytest
 
-from dinrail import BackPanel, column, device, dinrail, duct, row, spacer
+from dinrail import BackPanel, LayoutError, column, device, dinrail, duct, row, spacer
 from dinrail._draw import scene_of
 from dinrail._lists import cuts, holes, parts
 from dinrail._scene import Rect, Text
@@ -93,7 +93,7 @@ def test_a_panel_in_mm_is_dimensioned_in_mm():
     layout = metric.layout()
     texts = words(layout)
     assert "45" in texts and "40x60 duct, cut 480" in texts and "530 wide" in texts
-    assert any(t and t.startswith("Sizes are in mm") for t in texts)
+    assert texts[texts.index("Sizes") + 1] == "mm"
 
 
 @pytest.mark.parametrize(
@@ -129,7 +129,9 @@ def test_dimensions_that_are_close_do_not_overlap():
                 with dinrail():
                     device("CB1", part="GMCB-3D-1")
     texts = [t for t in scene_of(close.layout()).shapes if isinstance(t, Text)]
-    down = sorted((t.y, t.size) for t in texts if t.style == "size" and t.anchor == "end")
+    down = sorted(
+        (t.y, t.size) for t in texts if t.anchor == "end" and t.style == "size" and t.text != "0,0"
+    )
     assert len(down) == 3
     assert all(b - a >= size for (a, size), (b, _) in pairwise(down))
 
@@ -258,3 +260,110 @@ def test_the_sheet_never_prints_a_folder():
     text = " ".join(drawn(panel)[0])
     assert "already placed at test_output.py:" in text
     assert str(Path(__file__).parent) not in text
+
+
+# ---- More than one column, and notes that say what to do ----
+
+
+def numbers(panel, left, right, *, turned=False):
+    """The ordinates in a band of the sheet, in inches: from the left, or from the top if turned."""
+    texts = [t for t in scene_of(panel.layout()).shapes if isinstance(t, Text)]
+    return {
+        t.text
+        for t in texts
+        if t.style == "size" and t.turned == turned and t.text != "0,0"
+        if left * 25.4 < (t.y if turned else t.x) < right * 25.4
+    }
+
+
+def columns(*rails):
+    """A panel with this many rails in each of its columns, with duct around them all."""
+    with BackPanel(width=36, height=36) as panel, row(grow=1):
+        duct("1x3")
+        for count in rails:
+            with column(grow=1):
+                duct("1x3")
+                for _ in range(count):
+                    with dinrail(grow=1):
+                        device("", part="GMCB-3D-1")
+                    duct("1x3")
+            duct("1x3")
+    return panel
+
+
+def test_one_column_has_all_its_numbers_at_the_left():
+    # 34 in inside the margins, less 3 ducts, leaves two rows of 15.5.
+    panel = columns(2)
+    assert numbers(panel, -20, 0) == {"1 1/2", "9 3/4", "18", "26 1/4", "34 1/2"}
+    assert not numbers(panel, 36, 45)
+
+
+def test_the_right_column_has_its_numbers_at_the_right():
+    panel = columns(2, 1)
+    assert numbers(panel, -20, 0) == {"1 1/2", "9 3/4", "18", "26 1/4", "34 1/2"}
+    # One rail between two ducts: in the middle, at 18.
+    assert numbers(panel, 36, 40) >= {"1 1/2", "18", "34 1/2"}
+    assert "9 3/4" not in numbers(panel, 36, 45)
+
+
+def test_a_column_in_the_middle_has_its_numbers_at_its_own_start():
+    panel = columns(1, 2, 1)
+    layout = panel.layout()
+    ducts = [
+        p
+        for p in layout.placed
+        if not p.vertical and p.line is None and p.item.__class__.__name__ == "Duct"
+    ]
+    start = sorted({round(p.x / 25.4, 3) for p in ducts})[1]
+    assert numbers(panel, start - 1, start) >= {"9 3/4", "26 1/4"}
+    assert "9 3/4" not in numbers(panel, -20, 0) | numbers(panel, 36, 45)
+
+
+def test_ducts_in_a_lower_row_have_their_numbers_at_the_bottom():
+    with BackPanel(width=36, height=36) as panel:
+        duct("1x3")
+        for left in (10, 20):
+            with row(grow=1):
+                spacer(left)
+                duct("1x3")
+            duct("1x3")
+    # The margin, the spacer and half the duct.
+    assert "11 1/2" in numbers(panel, -20, 0, turned=True)
+    assert "21 1/2" in numbers(panel, 36, 45, turned=True)
+    assert "21 1/2" not in numbers(panel, -20, 0, turned=True)
+
+
+def test_the_cut_list_of_the_sheet_says_what_a_piece_fits_in(panel):
+    texts, _ = drawn(panel)
+    at = texts.index("Fits in")
+    rows = ["3", "25", "1.5x3 in duct", "3", "15 1/2", "15 5/8", "1.5x3 in duct", "1", "25"]
+    assert texts[at + 1 :][: len(rows)] == rows
+
+
+def test_the_space_that_a_part_needs_is_drawn_with_the_reason(panel):
+    texts, styles = drawn(panel)
+    assert "battery door" in " ".join(texts)
+    assert styles.count("keep") == 3  # above the PLC, and above and below the ZIPLink
+
+
+def test_the_notes_are_what_you_write_and_what_someone_has_to_do():
+    with BackPanel(width=20, height=20, notes=["Leave the left duct open."]) as panel:
+        duct("1x3")
+    texts, _ = drawn(panel)
+    notes = [t for t in texts[texts.index("Notes") + 1 :] if t != "-"]
+    assert notes[0] == "Leave the left duct open."
+    assert notes[1].startswith("Mark the panel's bolts first.")
+    with BackPanel("NP2424") as known:
+        duct("1x3")
+    assert "Notes" not in drawn(known)[0]
+
+
+def test_a_panel_of_your_own_can_have_bolts():
+    with BackPanel(width=21, height=21, bolts=0.88) as panel, row(grow=1):
+        duct("1.5x3")
+        spacer()
+    # The same as the NP2424, whose bolts dinrail knows.
+    assert cuts(panel.layout())[1:] == [("duct", "1.5x3", "18", "in", 1)]
+    assert "Notes" not in drawn(panel)[0]
+    with pytest.raises(LayoutError, match="knows the bolts"):
+        BackPanel("NP2424", bolts=1)
