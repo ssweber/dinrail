@@ -132,7 +132,7 @@ def _places(layout: DoorLayout) -> Iterator[Finding]:
     """A device that is over the edge of the door, or on another one."""
     door = layout.door
     for i, device in enumerate(door.devices):
-        for box in (front(device), body(device)):
+        for box in (front(device),) if device.part.lock else (front(device), body(device)):
             if min(box) < -NEAR or box[2] > door.width + NEAR or box[3] > door.height + NEAR:
                 text = f"{device.tag} is over the edge of the door."
                 yield Finding("error", text, device.site, (device,))
@@ -220,19 +220,21 @@ def cutouts(door: Door) -> list[Row]:
             door.units,
         )
         for device in door.devices
+        if not device.part.with_door
     ]
     return [("tag", "part", "from left", "from top", "shape", "width", "height", "unit"), *rows]
 
 
 def door_parts(door: Door) -> list[Row]:
     """Each part number, with how many there are, what it is and the tags."""
-    count = Counter((d.name, d.part.what) for d in door.devices)
+    devices = [d for d in door.devices if not d.part.with_door]
+    count = Counter((d.name, d.part.what) for d in devices)
     rows: list[Row] = [
         (
             name,
             n,
             what,
-            " ".join(d.tag for d in door.devices if (d.name, d.part.what) == (name, what)),
+            " ".join(d.tag for d in devices if (d.name, d.part.what) == (name, what)),
         )
         for (name, what), n in sorted(count.items())
     ]

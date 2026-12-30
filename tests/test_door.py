@@ -6,9 +6,10 @@ from typing import Any
 import pytest
 
 from dinrail import BackPanel, Door, LayoutError, device, dinrail, duct
+from dinrail._door import cutouts, door_parts
 from dinrail._draw_door import scene_of_door
 from dinrail._scene import Circle, Rect, Text
-from dinrail.hardware.generic import Gaps, Hmi, OnRail, PushButton, Relay, ScrewedDown
+from dinrail.hardware.generic import Gaps, Hmi, Lock, OnRail, PushButton, Relay, ScrewedDown
 
 SIZE: Any = {"width": 1.0, "height": 2.0, "center": 1.0}
 
@@ -179,6 +180,39 @@ def test_a_tag_is_used_once_on_the_panel_and_the_door():
     assert "D0 is used twice." in texts(layout, "error")
 
 
+# A quarter-turn latch, 2 in from the edge of the door. It turns in 4 in, so past the edge if it is
+# turned to it.
+LATCH: Any = {"width": 1.2, "height": 1.2, "depth": 1.0, "body": (5, 5)}
+
+
+def test_a_lock_can_reach_past_the_edge_and_nothing_can_be_on_it():
+    lock = (Lock(**LATCH), (18, 5))  # its body is from 15.5 to 20.5, on a door of 20
+    assert not door_with(LOCK1=lock).findings
+    # The body of the button is 1.17 in wide, so it ends 0.587 from its center.
+    assert not door_with(LOCK1=lock, PB1=("GCX1100", (14.9, 5))).findings
+    layout = door_with(LOCK1=lock, PB1=("GCX1100", (15, 5)))
+    assert texts(layout, "error") == ["PB1 and LOCK1 are on top of each other."]
+    over = door_with(LOCK1=(Lock(**LATCH), (19.5, 5)))
+    assert texts(over, "error") == ["LOCK1 is over the edge of the door."]
+
+
+def test_a_lock_can_hit_what_is_on_the_panel():
+    # The power supply is 132.5 deep with its rail, so 5.217 in. The lock needs 1 in more.
+    layout = door_with(panel_with("PSR-24-120-3"), 6, LOCK1=(Lock(**LATCH), (2, 5)))
+    assert texts(layout, "error") == ["LOCK1 hits D0 when the door closes. It needs 0.22 in more."]
+
+
+def test_only_a_lock_that_you_add_is_in_the_lists_and_has_numbers():
+    ours, theirs = Lock("CAM", **LATCH, cutout=0.75), Lock(**LATCH)
+    layout = door_with(LOCK1=(ours, (17, 3)), LOCK2=(theirs, (16, 7)))
+    assert [row[0] for row in cutouts(layout.door)] == ["tag", "LOCK1"]
+    assert [row[0] for row in door_parts(layout.door)] == ["part", "CAM"]
+    found = words(layout)
+    assert "17" in found and "16" not in found
+    assert len([s for s in shapes_of(layout) if s.style == "cutout"]) == 1
+    assert "LOCK2" in found
+
+
 def in_door(**options):
     with Door(width=20, height=20):
         device("X1", **options)
@@ -202,6 +236,7 @@ def on_panel(**options):
         (lambda: Door(width=20, height=20, depth=8), "the panel and the depth"),
         (lambda: Door(width=20, height=20, panel=panel_with()), "the panel and the depth"),
         (lambda: PushButton(width=1, height=1, cutout=0), "cutout must be more than 0"),
+        (lambda: Lock(width=1, height=1, cutout=0), "cutout must be more than 0"),
         (lambda: Hmi(width=1, height=1, cutout=(1, -1)), "cutout must be more than 0"),
     ],
 )
@@ -234,9 +269,9 @@ def test_the_sheet_gives_the_center_and_the_size_of_each_cutout():
         *("HMI1", "10", "4 1/2", "102.1 x 70.1 mm"),
         *("PB1", "3 1/4", "4 1/2", "22.5 mm round"),
     ]
-    cutouts = [s for s in shapes_of(layout) if s.style == "cutout"]
-    assert [type(s) for s in cutouts] == [Rect, Circle]
-    assert cutouts[1].radius == near(11.25)
+    holes = [s for s in shapes_of(layout) if s.style == "cutout"]
+    assert [type(s) for s in holes] == [Rect, Circle]
+    assert holes[1].radius == near(11.25)
     assert "Behind the door" not in found
 
 
@@ -265,8 +300,8 @@ def test_the_lists_are_written_as_csv(tmp_path):
         device("PB1", part="GCX1100", at=(3, 4))
         device("PB2", part="GCX1100", at=(6.125, 4))
     door.save_lists(tmp_path / "door")
-    cutouts = list(csv.reader((tmp_path / "door-cutouts.csv").open(encoding="utf-8")))
-    assert cutouts[2] == ["PB2", "GCX1100", "6.125", "4", "round", "0.886", "0.886", "in"]
+    holes = list(csv.reader((tmp_path / "door-cutouts.csv").open(encoding="utf-8")))
+    assert holes[2] == ["PB2", "GCX1100", "6.125", "4", "round", "0.886", "0.886", "in"]
     parts = list(csv.reader((tmp_path / "door-parts.csv").open(encoding="utf-8")))
     assert parts[1] == ["GCX1100", "2", "Pushbutton, black, 1 NO", "PB1 PB2"]
 

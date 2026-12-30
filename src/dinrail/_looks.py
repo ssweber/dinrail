@@ -195,6 +195,12 @@ def _selector(w: float, h: float, n: int) -> list[Shape]:
     return [_ring(w, h, 0.8), Rect(DARK, (w - wide) / 2, (h - high) / 2, wide, high, radius=1)]
 
 
+def _lock(w: float, h: float, n: int) -> list[Shape]:
+    size = min(w, h)
+    slot = Rect(DARK, w / 2 - 0.06 * size, h / 2, 0.12 * size, 0.28 * size)
+    return [_ring(w, h, 0.8), slot, Circle(DARK, w / 2, h / 2 - 0.06 * size, 0.13 * size)]
+
+
 def _pilot_light(w: float, h: float, n: int) -> list[Shape]:
     return [_ring(w, h, 0.8), _ring(w, h, 0.55)]
 
@@ -208,6 +214,7 @@ LOOKS: dict[str, Look] = {
     "ethernet switch": _ethernet_switch,
     "fuse": _fuse,
     "hmi": _hmi,
+    "lock": _lock,
     "motor protector": _motor_protector,
     "overload": _overload,
     "pilot light": _pilot_light,
