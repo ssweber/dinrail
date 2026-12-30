@@ -14,7 +14,6 @@ the paper.
 from __future__ import annotations
 
 from collections import Counter
-from collections.abc import Iterable
 from dataclasses import dataclass, field, replace
 from typing import Literal
 
@@ -23,15 +22,25 @@ from ._gaps import needs_of
 from ._layout import NEAR, Clearance, Finding, Item, Layout, Placed, Side
 from ._lists import Row, cut_of, cut_span, holes_of, number, parts
 from ._looks import LOOKS, moved, turned
+from ._paper import BRACKET, CAPITAL, LETTER, Paper, column_widths, spread, wrap
 from ._parts import ScrewedDown
 from ._scene import Circle, Line, Mark, Rect, Scene, Shape, Text
 from ._sizes import larger
-from ._tree import BOLT_ROOM, RAIL_WIDTH, SPACINGS, UNITS, Device, Duct, Rail, X, Y, _spacing
+from ._tree import (
+    BOLT_ROOM,
+    RAIL_WIDTH,
+    SPACINGS,
+    UNITS,
+    Device,
+    DoorDevice,
+    Duct,
+    Rail,
+    X,
+    Y,
+    _spacing,
+)
 
-LETTER = 0.56  # the usual width of a letter, as a share of its size
-CAPITAL = 0.68  # of a tag or a part number
 LESS = "Less space than recommended"
-BRACKET = "[x]"  # stands for the sign of an end bracket in a table
 End = Literal["start", "end", "middle"]
 
 
@@ -86,7 +95,7 @@ def _shifted(shape: Shape, x: float, y: float) -> Shape:
 
 
 @dataclass
-class _Sheet:
+class _Sheet(Paper):
     layout: Layout
     out: list[Shape] = field(default_factory=list)
     unplaced: list[Device] = field(default_factory=list)  # with a label that has no room
@@ -98,7 +107,7 @@ class _Sheet:
         self.right = max([panel.width, *(p.x + p.width for p in placed)])
         self.bottom = max([panel.height, *(p.y + p.height for p in placed)])
         self.fits = not any(self.layout.over)
-        self.marks: dict[Item, Mark] = {}
+        self.marks: dict[Item | DoorDevice, Mark] = {}
         for level in ("warning", "error"):
             for f in self.findings(level):
                 about = (*f.items, *(c.device for c in f.clearances))
@@ -270,13 +279,6 @@ class _Sheet:
             if device.label:
                 self.unplaced.append(device)
 
-    def crossed(self, x: float, y: float, wide: float, high: float) -> None:
-        """The sign of an end bracket."""
-        right, bottom = x + wide, y + high
-        self.out.append(Rect("device", x, y, wide, high))
-        self.out.append(Line("unit", ((x, y), (right, bottom))))
-        self.out.append(Line("unit", ((x, bottom), (right, y))))
-
     def tag(self, p: Placed, text: str) -> None:
         """The tag, turned if the device is narrow, or above it if it is too narrow for that."""
         em = self.em
@@ -401,7 +403,7 @@ class _Sheet:
         def spot_at(along: float, out: float) -> tuple[float, float]:
             return (along, edge + way * out) if vertical else (edge + way * out, along)
 
-        for at, spot, what in _spread(found, 2.1 * em):
+        for at, spot, what in spread(found, 2.1 * em):
             self.out.append(Line("dim", (spot_at(at, 0), spot_at(at, jog / 2), spot_at(spot, jog))))
             number, detail = (spot_at(spot + n * em, jog + 0.3 * em) for n in (-0.45, 0.5))
             self.out.append(Text("size", *number, self.size(at), em, anchor, turned=vertical))
@@ -463,7 +465,7 @@ class _Sheet:
         """Put a text in a box, on as many lines as it needs, unless it gets too small to read."""
         size = 0.62 * self.em
         while size > 0.5 * self.em:
-            lines = _wrap(text, 0.92 * wide / (LETTER * size))
+            lines = wrap(text, 0.92 * wide / (LETTER * size))
             widest = max(len(line) for line in lines)
             if widest * LETTER * size <= wide and len(lines) * 1.2 * size <= 0.9 * high:
                 top = y + high / 2 - (len(lines) - 1) * 0.6 * size
@@ -632,7 +634,7 @@ class _Sheet:
         halo = _lined(p)
         x, y, small = p.x + p.width / 2, p.y + p.height / 2, 0.62 * em
         size = min(1.1 * em, 0.92 * p.width / (CAPITAL * len(tag)))
-        lines = _wrap(label, 0.94 * p.width / (LETTER * small))
+        lines = wrap(label, 0.94 * p.width / (LETTER * small))
         wide = max(len(line) for line in lines) * LETTER * small
         high = size + 0.75 * em * len(lines)
         if size >= 0.6 * em and wide <= 0.96 * p.width and high <= 0.9 * p.height:
@@ -667,7 +669,7 @@ class _Sheet:
             if t.text.startswith(getattr(p.item, "tag", ""))
         ]
         for room in (max(p.width, 5 * em), 8 * em):
-            lines = _wrap(text, room / (LETTER * size))
+            lines = wrap(text, room / (LETTER * size))
             wide = max(len(line) for line in lines) * LETTER * size
             low = min(above) - 0.1 * em if above else p.y - 0.4 * em  # above its tag
             box = (x - wide / 2, low - 0.75 * em * len(lines), x + wide / 2, low)
@@ -734,16 +736,6 @@ class _Sheet:
         where = at((a[0] + b[0]) / 2, out if inside else out + 0.75 * em)
         size = 0.9 * em if inside else 0.8 * em
         self.out.append(Text("size", *where, text, size, turned=vertical, halo=True))
-
-    def span(self, style: str, a: tuple[float, float], b: tuple[float, float]) -> None:
-        """A line with an arrow at both ends."""
-        self.out.append(Line(style, (a, b)))
-        n = 0.45 * self.em
-        length = max(abs(b[0] - a[0]), abs(b[1] - a[1])) or 1.0
-        x, y = (b[0] - a[0]) / length * n, (b[1] - a[1]) / length * n
-        for (px, py), way in ((a, 1), (b, -1)):
-            tips = [(px + way * (x + s * y / 2), py + way * (y + s * x / 2)) for s in (-1, 1)]
-            self.out.append(Line(style, (tips[0], (px, py), tips[1])))
 
     def low_clearances(self) -> None:
         """Where a device has less free space than it should, with both numbers."""
@@ -854,7 +846,7 @@ class _Sheet:
                 lists.append(("Holes to mark. Choose the drill for your screws", drilled))
         if len(crowded := self.low_rows()) > 1:
             lists.insert(0, (LESS, crowded))
-        tables = [(name, rows, _columns(rows, small)) for name, rows in lists]
+        tables = [(name, rows, column_widths(rows, small)) for name, rows in lists]
         wide = max(34 * em, *(sum(columns) for _, _, columns in tables))
         y = 0.0
         self.out.append(
@@ -971,47 +963,6 @@ class _Sheet:
             out.append("Mark the panel's bolts first. This layout doesn't know where they are.")
         return out
 
-    def lines(
-        self, name: str, style: str, texts: list[str], x: float, y: float, wide: float, size: float
-    ) -> float:
-        self.out.append(Text(style, x, y, name, 1.15 * size, "start"))
-        y += 1.6 * size
-        for text in texts:
-            self.out.append(Text("text", x, y, "-", size, "start"))
-            for line in _wrap(text, (wide - size) / (0.52 * size)):
-                self.out.append(Text("text", x + size, y, line, size, "start"))
-                y += 1.3 * size
-            y += 0.25 * size
-        return y + 1.1 * size
-
-    def table(
-        self,
-        name: str,
-        rows: list[Row],
-        columns: list[float],
-        x: float,
-        y: float,
-        wide: float,
-        size: float,
-    ) -> float:
-        self.out.append(Text("head", x, y, name, 1.15 * size, "start"))
-        y += 1.7 * size
-        for i, row in enumerate(rows):
-            at = x
-            for value, width in zip(row, columns, strict=True):
-                if value == BRACKET:
-                    box = (at, y - 0.45 * size, 2 * size, 0.9 * size)
-                    self.crossed(*box)
-                elif value != "":
-                    style = "text" if i else "detail"
-                    self.out.append(Text(style, at, y, str(value), size, "start"))
-                at += width
-            y += 0.75 * size
-            if i == 0:
-                self.out.append(Line("rule", ((x, y), (x + wide, y))))
-            y += 0.75 * size
-        return y + 1.2 * size
-
 
 @dataclass(frozen=True)
 class _Edge:
@@ -1083,26 +1034,3 @@ def _middle(p: Placed) -> float:
 def _span(p: Placed) -> tuple[float, float]:
     """Where a rail or a duct starts and ends, along itself."""
     return (p.y, p.y + p.height) if p.vertical else (p.x, p.x + p.width)
-
-
-def _spread(ordinates: Iterable[tuple[float, str]], step: float) -> list[tuple[float, float, str]]:
-    """Give each ordinate a spot for its text, and keep the texts apart."""
-    out: list[tuple[float, float, str]] = []
-    for at, text in sorted(ordinates):
-        spot = max(at, out[-1][1] + step) if out else at
-        out.append((at, spot, text))
-    return out
-
-
-def _columns(rows: list[Row], size: float) -> list[float]:
-    longest = [max(len(str(v)) for v in column) for column in zip(*rows, strict=True)]
-    return [(n * 0.62 + 1.4) * size for n in longest]
-
-
-def _wrap(text: str, letters: float) -> list[str]:
-    out = [""]
-    for word in text.split():
-        if out[-1] and len(out[-1]) + 1 + len(word) > letters:
-            out.append("")
-        out[-1] = f"{out[-1]} {word}".strip()
-    return out

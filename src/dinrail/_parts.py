@@ -30,6 +30,7 @@ class Gaps:
     beside_heat: float | None = None  # beside a part that gives off heat
     duct: float | None = None
     door: float | None = None  # to the enclosure, the door, or a device in the door
+    behind: float | None = None  # behind a device in the door, to what is on the panel
     source: str = ""
 
 
@@ -256,6 +257,52 @@ class ScrewedDown(_Part):
         self.holes = tuple((x * self.unit, y * self.unit) for x, y in holes)
         slot = (hole, hole) if isinstance(hole, int | float) else hole
         self.slot = (slot[0] * self.unit, slot[1] * self.unit) if slot else None
+
+
+class InDoor(_Part):
+    """A part that sits in a cutout of the door.
+
+    `width` and `height` are what you see from the outside. `cutout` is a diameter, or a width and a
+    height. `depth` is from the outside of the door to the back of the part, without plugs and wires.
+    `body` is the width and the height of what is behind the door, if that isn't the same as in front.
+    """
+
+    def __init__(
+        self,
+        part: str = "",
+        *,
+        width: float,
+        height: float,
+        cutout: float | tuple[float, float],
+        depth: float | None = None,
+        body: tuple[float, float] | None = None,
+        units: Literal["in", "mm"] = "in",
+        what: str | None = None,
+        look: str | None = None,
+        gaps: Gaps | None = None,
+        source: str = "",
+        note: str = "",
+    ) -> None:
+        super().__init__(
+            part,
+            width=width,
+            height=height,
+            depth=depth,
+            units=units,
+            what=what,
+            look=look,
+            gaps=gaps,
+            source=source,
+            note=note,
+        )
+        self.round = isinstance(cutout, int | float)
+        hole = (cutout, cutout) if isinstance(cutout, int | float) else cutout
+        behind = body or (max(width, hole[0]), max(height, hole[1]))
+        for name, pair in (("cutout", hole), ("body", behind)):
+            if len(pair) != 2 or not min(pair) > 0:
+                raise LayoutError(f"{self}: {name} must be more than 0, not {pair!r}.")
+        self.cutout = (hole[0] * self.unit, hole[1] * self.unit)
+        self.body = (behind[0] * self.unit, behind[1] * self.unit)
 
 
 @dataclass(frozen=True)

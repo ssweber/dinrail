@@ -17,6 +17,9 @@
 .rule { fill: none; stroke: #000; stroke-width: 0.35 }
 .low { fill: none; stroke: #b45000; stroke-width: 0.8 }
 .keep { fill: none; stroke: #777; stroke-width: 0.35; stroke-dasharray: 1.5 1.5 }
+.behind { fill: none; stroke: #c4c8ce; stroke-width: 0.35 }
+.behind-tag { fill: #a9aeb6 }
+.cutout { fill: none; stroke: #04a; stroke-width: 0.6; stroke-dasharray: 3 2 }
 .origin { fill: #fff; stroke: #04a; stroke-width: 0.5 }
 .outside { fill: #f6b8b8; opacity: 0.5 }
 .error-banner { fill: #c00000 }

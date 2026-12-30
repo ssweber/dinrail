@@ -16,6 +16,7 @@ nav:
   - What dinrail does: index.md
   - Quickstart: quickstart.md
   - Layouts: layouts.md
+  - The door: door.md
   - Parts: parts.md
 
 extra_css:

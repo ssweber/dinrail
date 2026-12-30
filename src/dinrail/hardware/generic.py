@@ -15,6 +15,8 @@ You give the size, because a typical one would be built from. In inches, or with
 halfway up the part, and the sheet says to check it. Everything else is optional. A part number is
 too, so you can lay out a panel before you choose its parts.
 
+A part in the door has a `cutout` instead: a diameter, or a width and a height.
+
 A type knows how its parts behave: a contactor gives off heat, modules lock onto each other, and a
 terminal block keeps its own distance to a duct. It also knows how they look, in a few light lines
 that stretch to the size. `heat=`, `locks=`, `what=` and `look=` change that for one part, and
@@ -35,6 +37,7 @@ from typing import Unpack
 from .._parts import (
     Cover,
     Gaps,
+    InDoor,
     Needs,
     OnRail,
     PanelOptions,
@@ -46,6 +49,7 @@ from .._parts import (
 __all__ = [
     "Breaker",
     "Contactor",
+    "Controller",
     "Cover",
     "Disconnect",
     "Drive",
@@ -53,16 +57,21 @@ __all__ = [
     "EthernetSwitch",
     "Fuse",
     "Gaps",
+    "Hmi",
+    "InDoor",
     "MotorProtector",
     "Needs",
     "OnRail",
     "Overload",
+    "PilotLight",
     "Plc",
     "PlcCard",
     "PowerBlock",
     "PowerSupply",
+    "PushButton",
     "Relay",
     "ScrewedDown",
+    "Selector",
     "Starter",
     "Terminal",
     "Timer",
@@ -212,3 +221,33 @@ class PowerBlock(ScrewedDown):
     def __init__(self, part: str = "", *, poles: int = 3, **options: Unpack[PanelOptions]) -> None:
         super().__init__(part, **options)
         self.ways = ways_of(self, "poles", poles)
+
+
+# ---- In the door ----
+
+
+class Hmi(InDoor):
+    what = "HMI"
+    look = "hmi"
+
+
+class Controller(InDoor):
+    """A PID controller, or a panel meter."""
+
+    what = "Controller"
+    look = "controller"
+
+
+class PushButton(InDoor):
+    what = "Pushbutton"
+    look = "pushbutton"
+
+
+class Selector(InDoor):
+    what = "Selector switch"
+    look = "selector"
+
+
+class PilotLight(InDoor):
+    what = "Pilot light"
+    look = "pilot light"

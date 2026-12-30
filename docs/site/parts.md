@@ -38,6 +38,8 @@ A part can also have these:
 | `gaps=Gaps(above=2, below=2)` | the space that its maker recommends |
 | `needs=Needs(above=1.5, why="battery door")` | the space that it can't do without |
 | `holes=[(0.5, 0.5), (0.5, 3.5)]`, `hole=0.2` | for a part that is screwed to the panel: its holes from its top left corner, and their diameter |
+| `cutout=0.89`, `cutout=(4, 2.8)` | for a part in the door: a diameter, or a width and a height |
+| `depth=3.1` | from the rail, the panel or the outside of the door |
 | `cover=Cover("MY-COVER", 0.06)` | for terminals: the end cover that closes a group, and its width |
 | `heat=True` | it gives off heat, so a neighbor may ask for more space |
 | `look="timer"` | the look of another type. `look=""` is a plain box. |
@@ -46,7 +48,7 @@ A part can also have these:
 
 ## Types
 
-The type picks the look, which stretches to your size. For anything else, use `OnRail` or `ScrewedDown`, which are plain boxes.
+The type picks the look, which stretches to your size. For anything else, use `OnRail`, `ScrewedDown` or `InDoor`, which are plain boxes.
 
 ### On a rail
 
@@ -76,6 +78,16 @@ The type picks the look, which stretches to your size. For anything else, use `O
 | ![](images/look-disconnect.svg) | `Disconnect` | A disconnect |
 | ![](images/look-power-block.svg) | `PowerBlock` | A power distribution block. `poles=` |
 
+### In the door
+
+| | Type | What it is |
+| --- | --- | --- |
+| ![](images/look-hmi.svg) | `Hmi` | An HMI |
+| ![](images/look-controller.svg) | `Controller` | A PID controller, or a panel meter |
+| ![](images/look-pushbutton.svg) | `PushButton` | A pushbutton |
+| ![](images/look-selector.svg) | `Selector` | A selector switch |
+| ![](images/look-pilot-light.svg) | `PilotLight` | A pilot light |
+
 ## Parts that dinrail knows
 
 Use these by their number, as in `device("CB1", part="GMCB-3D-1")`.
@@ -90,6 +102,7 @@ Use these by their number, as in `device("CB1", part="GMCB-3D-1")`.
 | `C0-04THM` | CLICK temperature input module |
 | `C0-10DD2E-D` | CLICK PLC |
 | `C2-03CPU` | CLICK PLUS PLC |
+| `CM5-T4W` | C-more touch screen, 4 in |
 | `DN-EB35` | End bracket |
 | `DN-F10MN` | Fuse holder |
 | `DN-G10` | Terminal block, ground |
@@ -98,6 +111,9 @@ Use these by their number, as in `device("CB1", part="GMCB-3D-1")`.
 | `DN-TL14-A` | Terminal block, 3 levels |
 | `FAZ-C20/3-NA` | Circuit breaker, 3-pole, 20 A |
 | `FAZ-C5/2-NA` | Circuit breaker, 2-pole, 5 A |
+| `GCX1100` | Pushbutton, black, 1 NO |
+| `GCX3131` | Mushroom pushbutton |
+| `GCX3202-24L` | Pushbutton with a green light, 24 V, 1 NO |
 | `GMCB-3D-1` | Circuit breaker, 3-pole |
 | `KN-EB3` | End bracket |
 | `KN-T12GRY` | Terminal block |
@@ -115,5 +131,6 @@ Use these by their number, as in `device("CB1", part="GMCB-3D-1")`.
 | `SC-E04P-24VAC` | Contactor |
 | `SC-E04P-24VAC+SZ-A11T+TK26E` | Contactor, auxiliary block and overload |
 | `SE2-SW5U` | Ethernet switch, 5 ports |
+| `SL4848-RR-D` | SOLO temperature controller |
 | `SV2A-2075+SV2-CM-MODTCP` | Servo drive with its Ethernet module |
 | `ZL-RTB20` | ZIPLink terminal module |

@@ -29,6 +29,8 @@ A layout goes through these steps, and each one only reads what the steps before
 3. `_check.py` returns the findings. Each one names the items and the clearances that it is about. A layout with errors is still drawn, so that the user can see them.
 4. `_draw.py` turns the layout into the plain shapes of `_scene.py`, and `_svg.py` writes them. A new format is a new writer. `_looks.py` has the light lines that show what kind of part a box is. `_lists.py` makes the CSV files.
 
+A door goes the same way: `_door.py` has its places, the room behind each device and the findings, and `_draw_door.py` draws it. `_paper.py` has what both sheets share.
+
 ## Rules
 
 - Never type the dimensions of a part from memory. Enter them from the maker's drawing, and cite it.

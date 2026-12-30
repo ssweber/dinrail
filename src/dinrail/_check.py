@@ -14,7 +14,7 @@ from ._layout import NEAR, Clearance, Finding, Layout
 from ._lists import between_ends
 from ._parts import OnRail, ScrewedDown
 from ._sizes import larger
-from ._tree import UNITS, BackPanel, Box, Device, Duct, Node, Rail, Site, Spacing, X, Y
+from ._tree import UNITS, BackPanel, Box, Device, Door, Duct, Node, Rail, Site, Spacing, X, Y
 
 SLACK = NEAR + 1e-6  # the grid may round NEAR away, so a finding starts just past it
 
@@ -23,14 +23,14 @@ def check(layout: Layout) -> tuple[Finding, ...]:
     return tuple(f for one in CHECKS for f in one(layout))
 
 
-def show(panel: BackPanel, mm: float) -> str:
+def show(panel: BackPanel | Door, mm: float) -> str:
     """A size in the panel's unit, as a finding prints it."""
     # A tie rounds up, on every version of Python: 26.625 may come out of the sums a hair lower.
     value = mm / UNITS[panel.units] + 1e-6
     return f"{value:.2f} in" if panel.units == "in" else f"{value:.1f} mm"
 
 
-def bare(panel: BackPanel, mm: float) -> str:
+def bare(panel: BackPanel | Door, mm: float) -> str:
     """The same, without the unit."""
     return show(panel, mm).split()[0]
 

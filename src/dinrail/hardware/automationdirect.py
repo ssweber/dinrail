@@ -19,17 +19,20 @@ from dataclasses import replace
 from .generic import (
     Breaker,
     Contactor,
+    Controller,
     Cover,
     Disconnect,
     Drive,
     EndBracket,
     EthernetSwitch,
     Gaps,
+    Hmi,
     Needs,
     OnRail,
     Plc,
     PlcCard,
     PowerSupply,
+    PushButton,
     Relay,
     Starter,
     Terminal,
@@ -543,4 +546,54 @@ _SCREWED_DOWN = (
     ),
 )
 
-PARTS = (*_ON_RAIL, *_SCREWED_DOWN)
+_HOLE = _ADC + "specs/cents22mmpb.pdf, page 5: the plug for a hole that is left over"
+
+_IN_DOOR = (
+    Hmi(
+        "CM5-T4W",
+        units="mm",
+        width=120.9,
+        height=88.3,
+        cutout=(102.1, 70.1),
+        depth=27.1,
+        what="C-more touch screen, 4 in",
+        gaps=Gaps(
+            behind=1.72 * INCH,
+            source=_ADC + "manuals/cm5userm/ch4.pdf, page 4-11",
+        ),
+        source=_2D.format("CM5-T4W"),
+        note="Its plugs reach further back than the 27.1, into the space behind it. The manual asks for "
+        "4 in to its sides too, which dinrail doesn't check.",
+    ),
+    Controller(
+        "SL4848-RR-D",
+        units="mm",
+        width=48.0,
+        height=48.0,
+        cutout=(45.0, 45.0),
+        depth=80.0,
+        what="SOLO temperature controller",
+        source=f"{_ADC}drawings/SL4848-RR-D.pdf; {_ADC}specs/solosl4848.pdf, page tPTC-7",
+        note="The cutout is 45.0 to 45.6. From center to center, keep 65 across and 60 down.",
+    ),
+    *(
+        PushButton(
+            name,
+            units="mm",
+            width=front,
+            height=front,
+            cutout=22.5,
+            depth=depth,
+            body=(29.8, high),
+            what=what,
+            source=f"{_2D.format(name)}; {_HOLE}",
+        )
+        for name, front, high, depth, what in (
+            ("GCX1100", 29.5, 39.8, 45.0, "Pushbutton, black, 1 NO"),
+            ("GCX3202-24L", 29.5, 40.0, 66.5, "Pushbutton with a green light, 24 V, 1 NO"),
+            ("GCX3131", 40.0, 39.8, 45.5, "Mushroom pushbutton"),
+        )
+    ),
+)
+
+PARTS = (*_ON_RAIL, *_SCREWED_DOWN, *_IN_DOOR)

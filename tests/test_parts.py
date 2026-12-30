@@ -49,7 +49,7 @@ def test_every_part_cites_the_maker(part):
 @pytest.mark.parametrize("part", PARTS.values(), ids=lambda p: p.part)
 def test_every_published_gap_cites_the_maker(part):
     gaps = part.gaps
-    values = (gaps.above, gaps.below, gaps.beside, gaps.beside_heat, gaps.duct, gaps.door)
+    values = [v for name, v in vars(gaps).items() if name != "source"]
     assert any(v is not None for v in values) == bool(gaps.source)
 
 

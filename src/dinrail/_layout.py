@@ -8,7 +8,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Literal
 
-from ._tree import BackPanel, Device, Duct, Rail, Site, Spacing, X
+from ._tree import BackPanel, Device, DoorDevice, Duct, Rail, Site, Spacing, X
 
 Item = Duct | Rail | Device
 Side = Literal["above", "below", "left", "right"]
@@ -61,7 +61,7 @@ class Finding:
     level: Level
     text: str
     site: Site
-    items: tuple[Item, ...] = ()
+    items: tuple[Item | DoorDevice, ...] = ()
     clearances: tuple[Clearance, ...] = ()
 
     def __str__(self) -> str:
