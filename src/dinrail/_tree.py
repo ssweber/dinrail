@@ -147,6 +147,7 @@ class Rail(_Block):
     length: float | None
     at: float | None
     spacing: Spacing  # in mm
+    brackets: bool
     grow: float = 0
     items: list[Device | Spacer] = field(default_factory=list)
 
@@ -165,7 +166,7 @@ class Rail(_Block):
         error: BaseException | None,
         trace: TracebackType | None,
     ) -> None:
-        if kind is None and _panel().end_brackets:
+        if kind is None and self.brackets:
             self.items = _with_brackets(self.items, self.spacing, _panel().margin)
         super().__exit__(kind, error, trace)
 
@@ -188,7 +189,8 @@ class BackPanel(_Block):
     by 1/8 in or 3 mm, and its length is on the grid too. 0 turns either one off.
 
     Each group of devices that touch gets an end bracket at both ends, and so does each group of
-    terminals. `end_brackets=False` leaves them out, and `bracket()` places one by hand.
+    terminals. `brackets=False` leaves them out, here or on one rail, and `bracket()` places one by
+    hand.
 
     `bolts` is how far the bolt in each corner is from both edges, for a panel that dinrail doesn't
     know. `title`, `drawing`, `revision` and `date` are text for the title block, printed as you write
@@ -206,7 +208,7 @@ class BackPanel(_Block):
         spacing: str | Spacing = "normal",
         grid: float | None = None,
         cut_short: float | None = None,
-        end_brackets: bool = True,
+        brackets: bool = True,
         bolts: float | None = None,
         title: str = "",
         drawing: str = "",
@@ -252,7 +254,7 @@ class BackPanel(_Block):
         self.grid = _not_negative("grid", GRID[units] if grid is None else grid) * UNITS[units]
         short = CUT_SHORT[units] if cut_short is None else cut_short
         self.cut_short = _not_negative("cut_short", short) * UNITS[units]
-        self.end_brackets = end_brackets
+        self.brackets = brackets
         self.title = title
         self.notes = (notes,) if isinstance(notes, str) else tuple(notes)
         self.stated = {"Drawing": drawing, "Revision": revision, "Date": date}
@@ -307,13 +309,18 @@ def dinrail(
     vertical: bool = False,
     at: float | None = None,
     spacing: str | Spacing | None = None,
+    brackets: bool | None = None,
     grow: float = 0,
 ) -> Rail:
     """A DIN rail, with the devices inside clipped onto it.
 
     `type` is the rail's width and height in mm. Without a `length`, the rail fills the space that it
     has. `at` pins its centerline, from the top of the panel, or from the left if it is `vertical`.
-    `spacing` is for this rail only, in place of the panel's. `grow` adds room above and below it.
+    `spacing` and `brackets` are for this rail only, in place of the panel's. `grow` adds room above
+    and below it.
+
+    Devices start at the left, or at the top if the rail is `vertical`. A `spacer()` takes the free
+    space, so what comes after it goes to the other end.
     """
     width, height = _size("A rail", type, "35x7.5")
     if width != RAIL_WIDTH:
@@ -329,6 +336,7 @@ def dinrail(
             length=None if length is None else _positive("length", length) * unit,
             at=None if at is None else _not_negative("at", at) * unit,
             spacing=panel.spacing if spacing is None else _spacing(spacing, panel.units),
+            brackets=panel.brackets if brackets is None else brackets,
             grow=_not_negative("grow", grow),
         )
     )
