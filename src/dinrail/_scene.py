@@ -33,6 +33,8 @@ STYLES = {
     "bar": Style("#000", 0.5, "#000"),
     "rule": Style("#000", 0.35),
     "low": Style("#b45000", 0.8),
+    "keep": Style("#777", 0.35, dash=(1.5, 1.5)),
+    "origin": Style("#04a", 0.5, "#fff"),
     "outside": Style(fill="#f6b8b8", see_through=True),
     "error-banner": Style(fill="#c00000"),
     "warning-banner": Style(fill="#b45000"),

@@ -144,6 +144,8 @@ The shop builds from a print, and nobody sees the terminal there. So the sheet i
 - **A layout with findings is always drawn**, so that you can see the problem. A red banner says "DO NOT BUILD" when there is an error, and an orange one says "CHECK FIRST" when there is a warning. The findings are listed beside the drawing.
 - **A layout that doesn't fit has no dimensions and no cut list.** What is past the edge of the panel is red.
 - **Too little space is drawn where it is**, with both numbers: "1.12 of 3.15".
+- **A number stands on the side from which nothing hides what it is for.** With two columns of rails, the left column has its numbers at the left of the panel, and the right column at the right. A column in the middle has them at the start of its own rails and ducts. Ducts in rows work the same way, with the top and the bottom. A thin line runs from each number to its piece.
+- **What the drawing can show isn't a note.** The corner that every number starts from and the margin are marked on the panel. The cut list says what opening a piece fits in. The space that a part needs, such as for a battery door, is drawn with its reason. The notes are only what someone has to do, and your own lines from `notes=`.
 - Each rail and duct is drawn at the length that it is cut to, in the middle of its opening.
 - The gaps between the devices of a rail are dimensioned. Devices with no number between them touch.
 - The column at the right has the title block, the parts, the cut list, the holes and the notes. `title=`, `drawing=`, `revision=` and `date=` print what you write, and dinrail never adds today's date, so the same file always gives the same drawing.
@@ -161,7 +163,7 @@ What counts is the usable space. A back panel is smaller than its enclosure, and
 
 - **Margin.** Nothing goes within 1 in of the edge, or 25 mm on a panel in mm. `margin=` changes it. The NP2424 has 19 x 19 in of usable space.
 - **Bolts.** The margin doesn't quite clear them: those holes reach 1.16 in from the edge. When dinrail knows where the bolts are, it keeps 0.5 in free around the center of each one, for the nut. A duct that would cover a bolt near its end stops short of it, and the cut list has the shorter length. A rail or a device that covers a bolt is a finding.
-- `BackPanel("NP2424")` takes the size and the bolts from the part data. `BackPanel(width=21, height=21)` has the margin, and no known bolts.
+- `BackPanel("NP2424")` takes the size and the bolts from the part data. `BackPanel(width=21, height=21)` has the margin, and no known bolts, so the sheet asks the shop to mark them first. With `bolts=0.88`, dinrail knows them there too.
 
 The margin and the 0.5 in are the shop's defaults, to be tuned with use. A small survey supports them: the real Tumbler box and the Precision Digital panel stop their duct short of the corners. The AMC panel runs its duct into them, and doesn't show its bolts.
 

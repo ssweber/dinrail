@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import re
 import sys
+from collections.abc import Sequence
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 from types import TracebackType
@@ -183,7 +184,9 @@ class BackPanel(_Block):
     Each group of terminals gets an end bracket on both sides, unless `end_brackets` is False. Two
     groups that touch share the one between them.
 
-    `title`, `drawing`, `revision` and `date` are text for the title block, printed as you write it.
+    `bolts` is how far the bolt in each corner is from both edges, for a panel that dinrail doesn't
+    know. `title`, `drawing`, `revision` and `date` are text for the title block, printed as you write
+    it, and `notes` are lines of your own for the shop.
     """
 
     def __init__(
@@ -198,10 +201,12 @@ class BackPanel(_Block):
         grid: float | None = None,
         cut_short: float | None = None,
         end_brackets: bool = True,
+        bolts: float | None = None,
         title: str = "",
         drawing: str = "",
         revision: str = "",
         date: str = "",
+        notes: Sequence[str] = (),
     ) -> None:
         super().__init__(_site())
         if _stack:
@@ -223,14 +228,18 @@ class BackPanel(_Block):
                     f"or one of these: {known}."
                 )
             self.width, self.height, self.hole = plate.width, plate.height, plate.hole
-            across = (plate.bolt, plate.width - plate.bolt)
-            down = (plate.bolt, plate.height - plate.bolt)
-            self.bolts = [(x, y) for y in down for x in across]
+            inset: float | None = plate.bolt
+            if bolts is not None:
+                raise LayoutError(f"dinrail knows the bolts of {part}, so leave out `bolts`.")
         elif width is None or height is None:
             raise LayoutError("A BackPanel needs a part number, or a width and a height.")
         else:
             self.width = _positive("width", width) * UNITS[units]
             self.height = _positive("height", height) * UNITS[units]
+            inset = None if bolts is None else _positive("bolts", bolts) * UNITS[units]
+        if inset is not None:
+            across, down = (inset, self.width - inset), (inset, self.height - inset)
+            self.bolts = [(x, y) for y in down for x in across]
         self.margin = _not_negative("margin", MARGIN[units] if margin is None else margin)
         self.margin *= UNITS[units]
         self.spacing = _spacing(spacing, units)
@@ -239,6 +248,7 @@ class BackPanel(_Block):
         self.cut_short = _not_negative("cut_short", short) * UNITS[units]
         self.end_brackets = end_brackets
         self.title = title
+        self.notes = (notes,) if isinstance(notes, str) else tuple(notes)
         self.stated = {"Drawing": drawing, "Revision": revision, "Date": date}
         self.body = Box(self.site, along=Y)
 
