@@ -53,13 +53,15 @@ pip install "dinrail[dxf]"
 
 `save_lists` writes the cuts, the parts and the holes as CSV files.
 
+`panel.save("pump.svg", tables=False)` leaves out the tables, to put the drawing in a manual or in another drawing set.
+
 Or leave out the lines that save, and run this:
 
 ```bash
 dinrail build pump.py
 ```
 
-It writes the SVG, the PDF and the lists of each panel and door in the file. Add `--dxf` for the DXF, and `--out shop` to write them to a folder. `dinrail check pump.py` writes nothing, and only prints what is wrong.
+It writes the SVG, the PDF and the lists of each panel and door in the file. Add `--dxf` for the DXF, `--no-tables` for only the drawing, and `--out shop` to write them to a folder. `dinrail check pump.py` writes nothing, and only prints what is wrong.
 
 ## Choose the size
 

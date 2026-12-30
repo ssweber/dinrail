@@ -49,7 +49,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     count: Counter[str] = Counter()
     failed = False
     for name, block in drawings.items():
-        scene, findings = _drawn(block)
+        scene, findings = _drawn(block, getattr(args, "tables", True))
         for finding in findings:
             print(finding, file=sys.stderr)
             count[finding.level] += 1
@@ -80,6 +80,12 @@ def _parser() -> argparse.ArgumentParser:
         command.add_argument("--strict", action="store_true", help="exit with 1 on a warning too")
         if name == "build":
             command.add_argument("--dxf", action="store_true", help="write each drawing as DXF too")
+            command.add_argument(
+                "--no-tables",
+                dest="tables",
+                action="store_false",
+                help="draw only the panel or door, to put in another document",
+            )
             command.add_argument("--out", type=Path, help="the folder (default: that of the file)")
     return parser
 
@@ -108,16 +114,16 @@ def _drawings(file: Path) -> dict[str, Drawing]:
     return drawings
 
 
-def _drawn(block: Drawing) -> tuple[Scene, tuple]:
+def _drawn(block: Drawing, tables: bool) -> tuple[Scene, tuple]:
     if isinstance(block, Door):
         from ._draw_door import scene_of_door
 
         door = block.layout()
-        return scene_of_door(door), door.findings
+        return scene_of_door(door, tables), door.findings
     from ._draw import scene_of
 
     layout = block.layout()
-    return scene_of(layout), layout.findings
+    return scene_of(layout, tables), layout.findings
 
 
 def _write(block: Drawing, scene: Scene, base: Path, formats: Sequence[str]) -> bool:

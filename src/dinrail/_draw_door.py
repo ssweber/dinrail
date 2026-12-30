@@ -18,8 +18,9 @@ from ._scene import Circle, Line, Rect, Scene, Shape, Text
 from ._tree import Device, DoorDevice
 
 
-def scene_of_door(layout: DoorLayout) -> Scene:
-    return _DoorSheet(layout).draw()
+def scene_of_door(layout: DoorLayout, tables: bool = True) -> Scene:
+    """The whole sheet, or without `tables` only the door and its dimensions."""
+    return _DoorSheet(layout).draw(tables)
 
 
 @dataclass
@@ -36,7 +37,7 @@ class _DoorSheet(Paper):
     def size(self, mm: float) -> str:
         return on_tape(self.door.units, mm)
 
-    def draw(self) -> Scene:
+    def draw(self, tables: bool) -> Scene:
         em, door = self.em, self.door
         self.behind()
         above, before = (self.numbers(axis) for axis in (0, 1))
@@ -47,17 +48,17 @@ class _DoorSheet(Paper):
         self.out.append(Rect("panel", 0, 0, door.width, door.height))
         self.overall()
         left, top = -before - 2 * em, -above - 2 * em
-        column = door.width + 6 * em
-        wide, low = self.column(column)
-        if self.errors:
-            top -= 3.6 * em
-            count = len(self.errors)
-            text = f"DO NOT CUT. {count} error{'s' * (count > 1)}, listed at the right."
-            middle = (left + column + wide) / 2
-            self.out.append(Rect("error-banner", left, top + em, column + wide - left, 2.6 * em))
-            self.out.append(Text("banner-text", middle, top + 2.3 * em, text, 1.6 * em))
-        low = max(low, door.height + 5 * em)
-        width, height = column + wide + em - left + em, low - top + em
+        if tables:
+            column = door.width + 6 * em
+            wide, low = self.column(column)
+            right, low = column + wide, max(low, door.height + 5 * em)
+        else:
+            right, low = self.extent()
+        if count := len(self.errors):
+            listed = ", listed at the right" if tables else ""
+            text = f"DO NOT CUT. {count} error{'s' * (count > 1)}{listed}."
+            top = self.banner("error-banner", text, left, right, top)
+        width, height = right + em - left + em, low - top + em
         paper = Rect("paper", left - em, top, width, height)
         return Scene(left - em, top, width, height, (paper, *self.out))
 

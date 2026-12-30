@@ -10,6 +10,7 @@ import pytest
 from dinrail import BackPanel, LayoutError, column, device, dinrail, duct, row, spacer
 from dinrail._draw import scene_of, sizes_of
 from dinrail._lists import cuts, holes, number, parts
+from dinrail._paper import text_box
 from dinrail._scene import Line, Rect, Text
 from dinrail._svg import as_svg
 from dinrail._tree import Device
@@ -567,3 +568,39 @@ def test_the_white_around_a_tag_never_cuts_an_outline():
     outline = next(s for s in shapes if isinstance(s, Rect) and s.style == "outline")
     assert shapes.index(outline) > shapes.index(tags["TB1 (6)"])
     assert 'stroke-linejoin="round"' in as_svg(scene_of(layout))
+
+
+def test_without_tables_only_the_panel_and_its_dimensions_are_left(panel):
+    whole, alone = (scene_of(panel.layout(), tables) for tables in (True, False))
+    texts = [s.text for s in alone.shapes if isinstance(s, Text)]
+    assert "0,0" in texts
+    assert not {"Parts", "Cut list", "Notes", "Back panel"} & set(texts)
+    # The rest is the same, shape for shape, on a sheet that is smaller.
+    assert set(alone.shapes[1:]) < set(whole.shapes)
+    assert alone.width < whole.width
+
+
+@pytest.mark.parametrize("width, height", [(8, 30), (12, 12), (30, 12)])
+def test_a_drawing_alone_holds_all_its_texts_and_its_banner(width, height):
+    with BackPanel(width=width, height=height) as panel, dinrail():
+        device("X1", part="NOPE")
+        device("PS1", part="PSR-24-120-3", count=3)
+    scene = scene_of(panel.layout(), tables=False)
+    texts = [s for s in scene.shapes if isinstance(s, Text)]
+    said = " ".join(t.text for t in texts if t.style == "banner-text")
+    assert "DO NOT BUILD" in said
+    assert "at the right" not in said
+    for t in texts:
+        left, top, right, bottom = text_box(t)
+        assert scene.x <= left
+        assert right <= scene.x + scene.width
+        assert scene.y <= top
+        assert bottom <= scene.y + scene.height
+
+
+def test_the_styles_of_an_svg_stay_inside_it(panel, tmp_path):
+    panel.save(tmp_path / "p.svg")
+    svg = (tmp_path / "p.svg").read_text(encoding="utf-8")
+    rules = svg.split("<style>")[1].split("</style>")[0].splitlines()
+    assert 'class="dinrail"' in svg
+    assert all(rule.startswith(".dinrail ") for rule in rules)

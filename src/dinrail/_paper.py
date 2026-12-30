@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Iterable
 
 from ._lists import Row
-from ._scene import Line, Rect, Shape, Text
+from ._scene import Circle, Line, Rect, Shape, Text
 
 LETTER = 0.56  # the usual width of a letter, as a share of its size
 CAPITAL = 0.68  # of a tag or a part number
@@ -32,6 +32,32 @@ class Paper:
         for (px, py), way in ((a, 1), (b, -1)):
             tips = [(px + way * (x + s * y / 2), py + way * (y + s * x / 2)) for s in (-1, 1)]
             self.out.append(Line(style, (tips[0], (px, py), tips[1])))
+
+    def extent(self) -> tuple[float, float]:
+        """How far the shapes reach to the right and down."""
+        ends: list[tuple[float, float]] = []
+        for shape in self.out:
+            if isinstance(shape, Line):
+                ends += shape.points
+            elif isinstance(shape, Rect):
+                ends.append((shape.x + shape.width, shape.y + shape.height))
+            elif isinstance(shape, Circle):
+                ends.append((shape.x + shape.radius, shape.y + shape.radius))
+            else:
+                ends.append(text_box(shape)[2:])
+        return max(x for x, _ in ends), max(y for _, y in ends)
+
+    def banner(self, style: str, text: str, left: float, right: float, bottom: float) -> float:
+        """A colored bar with a text across the top of the sheet. Return where the sheet starts."""
+        em, size = self.em, 1.6 * self.em
+        lines = wrap(text, (right - left - em) / (LETTER * size))
+        high = 2.6 * em + 1.3 * size * (len(lines) - 1)
+        top, middle = bottom - high, (left + right) / 2
+        self.out.append(Rect(style, left, top, right - left, high))
+        for i, line in enumerate(lines):
+            y = top + 1.3 * em + 1.3 * size * i
+            self.out.append(Text("banner-text", middle, y, line, size))
+        return top - em
 
     def lines(
         self, name: str, style: str, texts: list[str], x: float, y: float, wide: float, size: float
@@ -73,6 +99,15 @@ class Paper:
                 self.out.append(Line("rule", ((x, y), (x + wide, y))))
             y += 0.75 * size
         return y + 1.2 * size
+
+
+def text_box(t: Text) -> tuple[float, float, float, float]:
+    """The space that a text takes, about."""
+    long, high = LETTER * len(t.text) * t.size, t.size
+    before = {"start": 0.0, "middle": long / 2, "end": long}[t.anchor]
+    if t.turned:
+        return t.x - high / 2, t.y - long + before, t.x + high / 2, t.y + before
+    return t.x - before, t.y - high / 2, t.x - before + long, t.y + high / 2
 
 
 def spread(ordinates: Iterable[tuple[float, str]], step: float) -> list[tuple[float, float, str]]:

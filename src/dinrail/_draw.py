@@ -22,7 +22,7 @@ from ._gaps import needs_of
 from ._layout import NEAR, Clearance, Finding, Item, Layout, Placed, Side
 from ._lists import Row, cut_of, cut_span, holes_of, number, parts
 from ._looks import LOOKS, moved, turned
-from ._paper import BRACKET, CAPITAL, LETTER, Paper, column_widths, spread, wrap
+from ._paper import BRACKET, CAPITAL, LETTER, Paper, column_widths, spread, text_box, wrap
 from ._parts import ScrewedDown
 from ._scene import Circle, Line, Mark, Rect, Scene, Shape, Text
 from ._sizes import larger
@@ -44,8 +44,9 @@ LESS = "Less space than recommended"
 End = Literal["start", "end", "middle"]
 
 
-def scene_of(layout: Layout) -> Scene:
-    return _Sheet(layout).draw()
+def scene_of(layout: Layout, tables: bool = True) -> Scene:
+    """The whole sheet, or without `tables` only the panel and its dimensions."""
+    return _Sheet(layout).draw(tables)
 
 
 def sizes_of(layout: Layout) -> Scene:
@@ -119,7 +120,7 @@ class _Sheet(Paper):
     def size(self, mm: float) -> str:
         return number(self.layout, mm)
 
-    def draw(self) -> Scene:
+    def draw(self, tables: bool) -> Scene:
         em = self.em
         self.panel()
         reach = dict.fromkeys(((v, e) for v in (False, True) for e in ("start", "end")), 0.0)
@@ -135,13 +136,15 @@ class _Sheet(Paper):
         self.bottom += reach[True, "end"]
         self.overall()
         left, top = -reach[False, "start"] - 2 * em, -reach[True, "start"] - 2 * em
-        column = self.right + 6 * em
-        wide, low = self.column(column)
+        if tables:
+            column = self.right + 6 * em
+            wide, low = self.column(column)
+            right, low = column + wide, max(low, self.bottom + 8 * em)
+        else:
+            right, low = self.extent()
         if any(f.level != "info" for f in self.layout.findings):
-            top -= 3.6 * em
-            self.banner(left, column + wide, top + em)
-        low = max(low, self.bottom + 8 * em)
-        width, height = column + wide + em - left + em, low - top + em
+            top = self.banner(*self.verdict(tables), left, right, top)
+        width, height = right + em - left + em, low - top + em
         paper = Rect("paper", left - em, top, width, height)
         return Scene(left - em, top, width, height, (paper, *self.out))
 
@@ -687,7 +690,7 @@ class _Sheet(Paper):
             for q in self.layout.placed
             if q is not own and not isinstance(q.item, Rail)
         ]
-        boxes += [_box(t) for t in self.out if isinstance(t, Text)]
+        boxes += [text_box(t) for t in self.out if isinstance(t, Text)]
         boxes += [
             (k.x, k.y, k.x + k.width, k.y + k.height)
             for k in self.out
@@ -814,8 +817,10 @@ class _Sheet(Paper):
 
     # ---- The column ----
 
-    def banner(self, left: float, right: float, top: float) -> None:
+    def verdict(self, tables: bool) -> tuple[str, str]:
+        """The style and the text of the banner. Without tables, the sheet has no list of findings."""
         errors, warnings = self.findings("error"), self.findings("warning")
+        listed = ", listed at the right" if tables else ""
         style, count = "error-banner", len(errors)
         if not self.fits:
             panel, (wider, higher) = self.layout.panel, self.layout.over
@@ -823,18 +828,16 @@ class _Sheet(Paper):
             has = f"{self.size(panel.width)} x {self.size(panel.height)}"
             text = f"DOES NOT FIT. DO NOT BUILD. It needs at least {needs} {panel.units}, and has {has}."
         elif errors:
-            text = f"DO NOT BUILD. {count} error{'s' * (count > 1)}, listed at the right."
+            text = f"DO NOT BUILD. {count} error{'s' * (count > 1)}{listed}."
         else:
             style, count = "warning-banner", len(warnings)
-            text = f"{count} warning{'s' * (count > 1)}, listed at the right."
+            text = f"{count} warning{'s' * (count > 1)}{listed}."
             if all(f.clearances for f in warnings):
                 count = len({c.device for f in warnings for c in f.clearances})
                 has = "device has" if count == 1 else "devices have"
                 text = f"{count} {has} less space than recommended."
             text = f"CHECK WITH THE DESIGNER FIRST. {text}"
-        em = self.em
-        self.out.append(Rect(style, left, top, right - left, 2.6 * em))
-        self.out.append(Text("banner-text", (left + right) / 2, top + 1.3 * em, text, 1.6 * em))
+        return style, text
 
     def column(self, x: float) -> tuple[float, float]:
         """The title block, the findings, the lists and the notes. Return its width and its end."""
@@ -1004,15 +1007,6 @@ def _wide(p: Placed, axis: int) -> tuple[float, float]:
 
 def _meets(a: tuple[float, float], b: tuple[float, float]) -> bool:
     return a[0] < b[1] - NEAR and b[0] < a[1] - NEAR
-
-
-def _box(t: Text) -> tuple[float, float, float, float]:
-    """The space that a text takes, about."""
-    long, high = LETTER * len(t.text) * t.size, t.size
-    before = {"start": 0.0, "middle": long / 2, "end": long}[t.anchor]
-    if t.turned:
-        return t.x - high / 2, t.y - long + before, t.x + high / 2, t.y + before
-    return t.x - before, t.y - high / 2, t.x - before + long, t.y + high / 2
 
 
 def _lined(p: Placed) -> bool:

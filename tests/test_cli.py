@@ -124,3 +124,8 @@ def test_a_file_that_is_open_somewhere_else_does_not_stop_the_others(write, tmp_
     said = capsys.readouterr()
     assert "can't write" in said.err and "pump.pdf" in said.err
     assert made(tmp_path) == PANEL_FILES - {"pump.pdf"}
+
+
+def test_the_drawing_alone_is_an_option(write, tmp_path):
+    assert main(["build", write(PANEL.format(name="panel", width=16)), "--no-tables"]) == 0
+    assert "Cut list" not in (tmp_path / "pump.svg").read_text(encoding="utf-8")

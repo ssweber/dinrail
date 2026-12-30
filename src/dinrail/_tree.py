@@ -270,15 +270,16 @@ class BackPanel(_Block):
         layout = arrange(self)
         return replace(layout, findings=check(layout))
 
-    def save(self, path: str | Path) -> Layout:
+    def save(self, path: str | Path, *, tables: bool = True) -> Layout:
         """Write the drawing, print the findings, and return the layout. The end of the name picks the
-        format: .svg, .pdf or .dxf.
+        format: .svg, .pdf or .dxf. `tables=False` writes only the panel and its dimensions, to put
+        in another document.
         """
         from ._draw import scene_of
         from ._files import write
 
         layout = self.layout()
-        write(scene_of(layout), path, self.units)
+        write(scene_of(layout, tables), path, self.units)
         for finding in layout.findings:
             print(finding, file=sys.stderr)
         return layout
@@ -357,13 +358,15 @@ class Door(_Block):
 
         return arrange_door(self)
 
-    def save(self, path: str | Path) -> DoorLayout:
-        """Write the drawing as .svg, .pdf or .dxf, print the findings, and return the layout."""
+    def save(self, path: str | Path, *, tables: bool = True) -> DoorLayout:
+        """Write the drawing as .svg, .pdf or .dxf, print the findings, and return the layout.
+        `tables=False` writes only the door and its dimensions, to put in another document.
+        """
         from ._draw_door import scene_of_door
         from ._files import write
 
         layout = self.layout()
-        write(scene_of_door(layout), path, self.units)
+        write(scene_of_door(layout, tables), path, self.units)
         for finding in layout.findings:
             print(finding, file=sys.stderr)
         return layout
