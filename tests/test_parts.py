@@ -10,6 +10,7 @@ PRINTED_HEIGHT = {
     "PSR-24-120-3": 124.0,
     "C0-10DD2E-D": 85.0,
     "C0-04THM": 85.0,
+    "C2-03CPU": 85.0,
     "KN-T12GRY": 44.2,
     "KPR-SCE-24VACDC-1": 90.5,
     "RS4N-DE": 69.0,
@@ -36,7 +37,15 @@ def test_every_published_gap_cites_the_maker(part):
     assert any(v is not None for v in values) == bool(gaps.source)
 
 
-def test_click_modules_share_a_rail():
-    cpu, card = PARTS["C0-10DD2E-D"], PARTS["C0-04THM"]
+@pytest.mark.parametrize("name", ["C0-10DD2E-D", "C2-03CPU"])
+def test_click_modules_share_a_rail(name):
+    cpu, card = PARTS[name], PARTS["C0-04THM"]
     assert isinstance(cpu, RailPart) and isinstance(card, RailPart)
     assert cpu.above == pytest.approx(card.above, abs=0.2)
+
+
+@pytest.mark.parametrize("part", RAIL_PARTS, ids=lambda p: p.part)
+def test_every_need_says_why_and_cites_the_maker(part):
+    needs = part.needs
+    if any(v is not None for v in (needs.above, needs.below, needs.left, needs.right)):
+        assert needs.why and needs.source.startswith("https://")

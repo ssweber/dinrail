@@ -15,7 +15,7 @@ says how the rail's position is known:
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Literal
 
 INCH = 25.4
@@ -138,12 +138,30 @@ _RAIL_PARTS = (
         rail="scaled",
         source=_2D.format("C0-10DD2E-D"),
         gaps=_CLICK_GAPS,
+        # Scaled from the manual's picture by the CR2354 battery in the open door, which is 23 mm
+        # across. The height of the case gives the same. Good to about 3 mm.
         needs=Needs(
-            unmeasured="its battery door swings up above it",
+            above=32.0,
+            why="its battery door",
             source=_ADC + "manuals/c0userm/ch3.pdf, page 3-10",
         ),
         clip=9.2,
         note="9.2 below is the plug of the 24 VDC supply.",
+    ),
+    RailPart(
+        "C2-03CPU",
+        width=53.5,
+        above=44.3,
+        below=40.7,
+        depth=81.2,  # 75.0, plus the RS-485 plug, less the part behind the rail's face (scaled)
+        rail="scaled",
+        source=_2D.format("C2-03CPU"),
+        gaps=replace(_CLICK_GAPS, source=_ADC + "manuals/c2userm/ch3.pdf, pages 3-18 and 3-19"),
+        needs=Needs(above=32.3, why="its antenna", source=_2D.format("C2-03CPU")),
+        clip=9.5,
+        note="The drawing's centerline is halfway between the screw holes. The rail is 1.8 lower. "
+        "The battery holder lifts out of the top, about 26 high, so the antenna's space covers it. "
+        "9.5 below is the plug of the 24 VDC supply.",
     ),
     RailPart(
         "C0-04THM",
