@@ -58,7 +58,7 @@ with BackPanel(
                         device("FX1", part="DN-F10MN", count=4)
                     duct("1.5x4", at=30)
                     with row(grow=1):
-                        with dinrail(at=34, length=9.5):
+                        with dinrail(at=34, length=9.375):
                             device("X99", part=LEVELS, count=6, label="E-stop")
                             bracket()
                             device("X1-DI", part=LEVELS, count=8, label="Digital in")
@@ -66,6 +66,7 @@ with BackPanel(
                             device("X1-AI", part=LEVELS, count=4, label="Analog in")
                             device("X1-AO", part=LEVELS, count=2, label="Analog out")
                             device("X1-M", part=LEVELS, count=12, label="Motion I/O")
+                        spacer(0.125)  # so that the rail drops in
                         duct("1.5x4")
                     duct("1.5x4")
                 for i in range(1, 5):

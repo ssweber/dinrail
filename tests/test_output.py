@@ -10,8 +10,9 @@ import pytest
 from dinrail import BackPanel, LayoutError, column, device, dinrail, duct, row, spacer
 from dinrail._draw import scene_of
 from dinrail._lists import cuts, holes, number, parts
-from dinrail._scene import Rect, Text
+from dinrail._scene import Line, Rect, Text
 from dinrail._svg import as_svg
+from dinrail._tree import Device
 
 EXAMPLE = Path(__file__).parent.parent / "examples" / "tumbler.py"
 
@@ -186,10 +187,13 @@ def test_a_layout_that_does_not_fit_says_so_and_has_nothing_to_build_from():
     assert "outside" in styles
 
 
+LOW_ONE = "CHECK WITH THE DESIGNER FIRST. 1 device has less space than recommended."
+
+
 def test_an_error_and_a_warning_have_a_banner():
     for part, spacing, banner, style in (
         ("NOPE", "normal", "DO NOT BUILD. 1 error, listed at the right.", "error-banner"),
-        ("PSR-24-120-3", "tight", "CHECK FIRST. 1 warning, listed at the right.", "warning-banner"),
+        ("PSR-24-120-3", "tight", LOW_ONE, "warning-banner"),
     ):
         with BackPanel(width=20, height=20, spacing=spacing) as panel:
             duct("1x3")
@@ -429,3 +433,67 @@ def test_the_length_of_a_rail_is_below_its_devices():
     assert len(lengths) == 2
     for i, text in enumerate(sorted(lengths, key=lambda t: t.x)):
         assert (8 + i) * 25.4 + 39.8 < text.y < (12 + i) * 25.4
+
+
+def test_equal_parts_have_equal_holes_on_the_sheet():
+    drive = "SV2A-2075+SV2-CM-MODTCP"
+    with BackPanel(width=40, height=20) as panel, row():
+        for i in range(1, 5):
+            device(f"DRV{i}", part=drive)
+        device("T1", part="PH50MLI")
+    texts = words(panel.layout())
+    # The maker's own numbers: 44.5 - 8.2 across and 177.9 - 5.5 down.
+    assert texts.count("36.3 mm left, 172.4 mm down") == 4
+    assert "66.8 mm right and 63.5 mm down" in texts
+    assert "Hole in the part" in texts
+
+
+def test_the_arrows_of_a_gap_end_at_the_devices_and_miss_the_brackets():
+    with BackPanel(width=20, height=20) as panel, dinrail():
+        device("CB1", part="GMCB-3D-1")
+        spacer(3)
+        device("CB2", part="GMCB-3D-1")
+    layout = panel.layout()
+    spots = {p.item.tag: p for p in layout.placed if isinstance(p.item, Device)}
+    top = min(p.y for p in layout.placed if isinstance(p.item, Device) and p.item.bracket)
+    ends = {(spots["CB1"].x + spots["CB1"].width), spots["CB2"].x}
+    (line,) = [
+        s.points
+        for s in scene_of(layout).shapes
+        if isinstance(s, Line) and s.style == "dim" and {x for x, _ in s.points} == ends
+    ]
+    assert all(y < top for _, y in line)
+
+
+def test_a_reason_to_keep_a_space_free_is_never_lost():
+    with BackPanel(width=20, height=20, spacing="tight") as panel:
+        duct("1x3")
+        with dinrail():
+            device("PLC1", part="C0-10DD2E-D")
+        duct("1x3")
+        spacer()
+    assert "battery door" in " ".join(words(panel.layout()))
+
+
+def test_less_space_than_recommended_is_a_table():
+    with BackPanel(width=20, height=20, spacing="tight") as panel:
+        duct("1x3")
+        with dinrail():
+            device("PWS1", part="PSR-24-120-3")
+        duct("1x3")
+        spacer()
+    texts = words(panel.layout())
+    at = texts.index("Should have")
+    assert texts[at + 2 : at + 4] == ["PWS1", "above"]
+    assert texts[at + 5 : at + 7] == ["3.15 in", "its maker"]
+
+
+@pytest.mark.parametrize(("options", "count"), [({"length": 16}, 1), ({"grow": 1}, 0)])
+def test_a_rail_as_long_as_its_opening_is_a_warning(options, count):
+    with BackPanel(width=20, height=20) as panel, row():
+        duct("1x3")
+        with dinrail(**options):
+            device("CB1", part="GMCB-3D-1")
+        duct("1x3")
+    found = [f for f in panel.layout().findings if "and so is its opening" in f.text]
+    assert len(found) == count

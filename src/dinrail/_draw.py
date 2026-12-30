@@ -18,7 +18,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass, field
 from typing import Literal
 
-from ._check import bare
+from ._check import bare, show
 from ._gaps import needs_of
 from ._layout import NEAR, Clearance, Finding, Item, Layout, Placed, Side
 from ._lists import Row, cut_of, cut_span, holes_of, number, parts
@@ -28,6 +28,7 @@ from ._tree import BOLT_ROOM, RAIL_WIDTH, SPACINGS, UNITS, Device, Duct, Rail, _
 
 LETTER = 0.56  # the usual width of a letter, as a share of its size
 CAPITAL = 0.68  # of a tag or a part number
+LESS = "Less space than recommended"
 BRACKET = "[x]"  # stands for the sign of an end bracket in a table
 End = Literal["start", "end", "middle"]
 
@@ -41,6 +42,7 @@ class _Sheet:
     layout: Layout
     out: list[Shape] = field(default_factory=list)
     unplaced: list[Device] = field(default_factory=list)  # with a label that has no room
+    kept: list[str] = field(default_factory=list)  # why a space is free, if that has no room
 
     def __post_init__(self) -> None:
         panel, placed = self.layout.panel, self.layout.placed
@@ -103,11 +105,13 @@ class _Sheet:
             if isinstance(p.item, Device):
                 self.keep_free(p, p.item)
         for p in placed:
-            if isinstance(p.item, Duct):
-                self.duct_text(p, p.item)
-        for p in placed:
             if isinstance(p.item, Device):
                 self.device(p, p.item)
+        if not self.fits:
+            self.outside()
+        for p in placed:
+            if isinstance(p.item, Duct):
+                self.duct_text(p, p.item)
         for p in placed:  # after all of them, so that none covers the tag of its neighbor
             if isinstance(p.item, Device) and p.item.tag:
                 self.name(p, p.item)
@@ -115,8 +119,6 @@ class _Sheet:
             # Without the size of the hole, the space that is kept free for it.
             style, radius = ("bolt", panel.hole / 2) if panel.hole else ("keep", BOLT_ROOM)
             self.out.append(Circle(style, x, y, radius))
-        if not self.fits:
-            self.outside()
         self.out.append(Rect("panel", 0, 0, panel.width, panel.height))
 
     def material(self, p: Placed) -> None:
@@ -218,7 +220,23 @@ class _Sheet:
         flat = min(1.1 * em, 0.92 * p.width / letters, 0.8 * p.height)
         turned = min(1.1 * em, 0.92 * p.height / letters, 0.8 * p.width)
         if max(flat, turned) < 0.6 * em and not p.vertical:
-            top = p.y - 1.1 * em
+            half = CAPITAL * len(text) * 0.45 * em
+            # Above the taller devices beside it too, so that it hides none of them.
+            beside = [
+                q.y
+                for q in self.layout.placed
+                if isinstance(q.item, Device)
+                and _meets(_wide(q, 0), (x - half, x + half))
+                and _meets(_wide(q, 1), _wide(p, 1))
+            ]
+            top = min(beside) - 1.1 * em
+            # And above the space that a neighbor keeps free, if there is room, for its text.
+            for k in [k for k in self.out if isinstance(k, Rect) and k.style == "keep"]:
+                hides = _meets((k.x, k.x + k.width), (x - half, x + half))
+                if hides and k.y < top + 0.5 * em < k.y + k.height + em:
+                    higher = k.y - 0.7 * em
+                    box = (x - half, higher - 0.45 * em, x + half, higher + 0.45 * em)
+                    top = higher if self.is_free(box, p) else top
             wide = CAPITAL * (len(text) + 1) * 0.9 * em
             brackets = [d for d in self.marked_devices() if d.bracket]
             crowded = any(
@@ -354,6 +372,7 @@ class _Sheet:
             ("right", needs.right),
         )
         low = {c.side for c in self.low if c.device is device}
+        why, told, untold = needs.why.removeprefix("its "), False, []
         for side, need in sides:
             if not need:
                 continue
@@ -365,11 +384,15 @@ class _Sheet:
                 "right": (right, p.y, need, p.height),
             }[place]
             self.out.append(Rect("keep", x, y, wide, high))
+            if side not in low and self.fit_text(f"keep free: {why}", x, y, wide, high):
+                told = True
+                continue
             if side not in low:
-                why = needs.why.removeprefix("its ")
-                for text in (f"keep free: {why}", why, "keep free"):
-                    if self.fit_text(text, x, y, wide, high):
-                        break
+                self.fit_text("keep free", x, y, wide, high)
+            untold.append(side)
+        if untold and not told:
+            where = " and ".join(untold)
+            self.kept.append(f"Keep the space {where} {device.tag} free: {why}.")
 
     def fit_text(self, text: str, x: float, y: float, wide: float, high: float) -> bool:
         """Put a text in a box, on as many lines as it needs, unless it gets too small to read."""
@@ -395,16 +418,16 @@ class _Sheet:
                 continue
             line = placed.line or 0.0
             last: tuple[float, float] | None = None  # the end of the last device, and its reach
-            filled = 0.0  # by brackets, since then
+            filled = past = 0.0  # by brackets since then, and how far they reach
             for p in (spots[d] for d in rail.devices):
                 start, size = (p.y, p.height) if p.vertical else (p.x, p.width)
+                reach = line - (p.x if p.vertical else p.y)
                 if isinstance(p.item, Device) and p.item.bracket:
-                    filled += size
+                    filled, past = filled + size, max(past, reach)
                     continue
-                reach = p.x + p.width - line if p.vertical else line - p.y
                 if last and start - last[0] - filled > UNITS["in"] / 32:
-                    self.gap(line, last[0], start, min(last[1], reach), placed.vertical)
-                last, filled = (start + size, reach), 0.0
+                    self.gap(line, last, (start, reach), past, placed.vertical)
+                last, filled, past = (start + size, reach), 0.0, 0.0
 
     def beside_rail(self, p: Placed) -> float | None:
         """Where there is room for a dimension along a rail: below its devices, or else above them.
@@ -428,11 +451,34 @@ class _Sheet:
             [a for a, _ in ends if a >= high - NEAR], default=(panel.width, panel.height)[axis]
         )
         before = max([b for _, b in ends if b <= low + NEAR], default=0.0)
-        if after - high > 1.5 * em:
-            return high + min(0.8 * em, (after - high) / 2)
-        if low - before > 1.5 * em:
-            return low - min(0.8 * em, (low - before) / 2)
+        # The numbers of the low clearances are halfway in their gaps, and each has two lines.
+        taken: dict[bool, list[float]] = {False: [], True: []}
+        spots = {q.item: q for q in own}
+        for c in self.low:
+            if c.device in spots and c.side in ("above", "below"):
+                place = (_TURNED if p.vertical else _FLAT)[c.side]
+                far = place in ("bottom", "right")
+                edge = across(spots[c.device])[far]
+                taken[far].append(edge + (c.free / 2 if far else -c.free / 2))
+
+        def clear(at: float, far: bool) -> bool:
+            return all(abs(at - t) > 1.4 * em for t in taken[far])
+
+        steps = [0.8 + 0.1 * i for i in range(60)]
+        for step in steps:
+            if step * em + 0.5 * em < after - high and clear(high + step * em, True):
+                return high + step * em
+        if not p.vertical and self.has_gaps(p):
+            return None  # their numbers are above it
+        for step in steps:
+            if step * em + 0.5 * em < low - before and clear(low - step * em, False):
+                return low - step * em
         return None
+
+    def has_gaps(self, p: Placed) -> bool:
+        devices = [q for q in self.layout.placed if q.item in getattr(p.item, "items", ())]
+        ends = sorted(_wide(q, int(p.vertical)) for q in devices)
+        return any(b[0] - a[1] > NEAR for a, b in zip(ends, ends[1:], strict=False))
 
     def rail_lengths(self) -> None:
         """The length to cut each rail to, along the rail, from its start to its end."""
@@ -532,7 +578,7 @@ class _Sheet:
             return True
         size = min(1.1 * em, 0.5 * p.width, 0.92 * p.height / (CAPITAL * len(tag)))
         small = min(0.62 * em, 0.36 * p.width, 0.96 * p.height / (LETTER * len(label)))
-        if size < 0.6 * em or small < 0.45 * em:
+        if size < 0.6 * em or small < 0.55 * em:
             return False
         left = x - (size + 1.15 * small) / 2
         self.out.append(Text("tag", left + size / 2, y, tag, size, turned=True, halo=True))
@@ -548,10 +594,16 @@ class _Sheet:
     def label_above(self, p: Placed, text: str) -> bool:
         em, x = self.em, p.x + p.width / 2
         size = 0.62 * em
+        above = [
+            t.y - t.size / 2
+            for t in self.out
+            if isinstance(t, Text) and t.style == "tag" and t.x == x and t.y < p.y and not t.turned
+            if t.text.startswith(getattr(p.item, "tag", ""))
+        ]
         for room in (max(p.width, 5 * em), 8 * em):
             lines = _wrap(text, room / (LETTER * size))
             wide = max(len(line) for line in lines) * LETTER * size
-            low = p.y - 0.4 * em
+            low = min(above) - 0.1 * em if above else p.y - 0.4 * em  # above its tag
             box = (x - wide / 2, low - 0.75 * em * len(lines), x + wide / 2, low)
             if self.is_free(box, p):
                 for i, line in enumerate(lines):
@@ -579,23 +631,43 @@ class _Sheet:
             box[0] < b[2] and b[0] < box[2] and box[1] < b[3] and b[1] < box[3] for b in boxes
         )
 
-    def gap(self, line: float, a: float, b: float, reach: float, vertical: bool) -> None:
-        em, text = self.em, self.size(b - a)
-        room = LETTER * len(text) * em + 1.4 * em
+    def gap(
+        self,
+        line: float,
+        a: tuple[float, float],
+        b: tuple[float, float],
+        brackets: float,
+        vertical: bool,
+    ) -> None:
+        """A gap from the edge of one device to the edge of the next, each with how far the device
+        reaches from the line. It is above the brackets, or at the left of them, so that its arrows
+        end at the devices.
+        """
+        em, text = self.em, self.size(b[0] - a[0])
+        free = b[0] - a[0]
+        inside = free > LETTER * len(text) * 0.9 * em + 1.4 * em
+        # What is too narrow for its number has it past both devices, so that it hides neither.
+        out = max(brackets, RAIL_WIDTH / 2) if inside else max(a[1], b[1])
+        out += 0.7 * em
 
         def at(along: float, across: float) -> tuple[float, float]:
-            """`across` is up from the line, or to the right of a vertical one."""
-            return (line + across, along) if vertical else (along, line - across)
+            """`across` is up from the line, or to the left of a vertical one."""
+            return (line - across, along) if vertical else (along, line - across)
 
-        if b - a > (1.6 * em if vertical else room):
-            self.span("dim", at(a, 0), at(b, 0))
-            self.out.append(Text("size", *at((a + b) / 2, 0), text, 0.9 * em, halo=True))
-            return
-        # Too narrow for its text, which goes past the lower of the two devices.
-        out = reach + 0.8 * em
-        self.out.append(Line("dim", (at((a + b) / 2, 0), at((a + b) / 2, out - 0.4 * em))))
-        anchor = "start" if vertical else "end"
-        self.out.append(Text("size", *at(b, out), text, 0.8 * em, anchor, halo=True))
+        for edge, reach in (a, b):
+            if out + 0.3 * em > reach:
+                self.out.append(Line("dim", (at(edge, reach), at(edge, out + 0.4 * em))))
+        if free > 1.2 * em:
+            self.span("dim", at(a[0], out), at(b[0], out))
+        else:  # the arrows point at the gap from outside
+            n = 0.45 * em
+            for edge, way in ((a[0], -1), (b[0], 1)):
+                self.out.append(Line("dim", (at(edge, out), at(edge + way * 2.2 * n, out))))
+                tips = [at(edge + way * n, out + s * n / 2) for s in (-1, 1)]
+                self.out.append(Line("dim", (tips[0], at(edge, out), tips[1])))
+        where = at((a[0] + b[0]) / 2, out if inside else out + 0.75 * em)
+        size = 0.9 * em if inside else 0.8 * em
+        self.out.append(Text("size", *where, text, size, turned=vertical, halo=True))
 
     def span(self, style: str, a: tuple[float, float], b: tuple[float, float]) -> None:
         """A line with an arrow at both ends."""
@@ -622,10 +694,23 @@ class _Sheet:
             }[c.where]
             self.span("low", *ends)
             x, y = (ends[0][0] + ends[1][0]) / 2, (ends[0][1] + ends[1][1]) / 2
-            across = p.width if x == p.x + p.width / 2 else free
+            upright = x == p.x + p.width / 2
             panel = self.layout.panel  # as the finding prints them
             text = (bare(panel, free), f"of {bare(panel, self.should(c))}")
-            size = min(0.8 * self.em, across / (LETTER * max(len(t) for t in text)))
+            one, small = " ".join(text), 0.8 * self.em
+            long = LETTER * len(one) * small
+            if upright and 2.8 * small > free > 1.1 * small:
+                # Two lines would hide the arrow, so one line goes beside it.
+                box = (x + 0.5 * small, y - small / 2, x + 0.5 * small + long, y + small / 2)
+                if self.is_free(box, p):
+                    self.out.append(Text("low-size", box[0], y, one, small, "start", halo=True))
+                    continue
+            if not upright and free < LETTER * len(text[1]) * small + small:
+                size = min(small, 0.9 * free)
+                self.out.append(Text("low-size", x, y, one, size, turned=True, halo=True))
+                continue
+            across = p.width if upright else free
+            size = min(small, across / (LETTER * max(len(t) for t in text)))
             for line, move in zip(text, (-0.55, 0.55), strict=True):
                 self.out.append(Text("low-size", x, y + move * size, line, size, halo=True))
 
@@ -682,7 +767,12 @@ class _Sheet:
             text = f"DO NOT BUILD. {count} error{'s' * (count > 1)}, listed at the right."
         else:
             style, count = "warning-banner", len(warnings)
-            text = f"CHECK FIRST. {count} warning{'s' * (count > 1)}, listed at the right."
+            text = f"{count} warning{'s' * (count > 1)}, listed at the right."
+            if all(f.clearances for f in warnings):
+                count = len({c.device for f in warnings for c in f.clearances})
+                has = "device has" if count == 1 else "devices have"
+                text = f"{count} {has} less space than recommended."
+            text = f"CHECK WITH THE DESIGNER FIRST. {text}"
         em = self.em
         self.out.append(Rect(style, left, top, right - left, 2.6 * em))
         self.out.append(Text("banner-text", (left + right) / 2, top + 1.3 * em, text, 1.6 * em))
@@ -695,7 +785,9 @@ class _Sheet:
         if self.fits:
             lists.append(("Cut list", self.cut_rows()))
             if len(drilled := self.hole_rows()) > 1:
-                lists.append((self.holes_title(), drilled))
+                lists.append(("Holes to mark. Choose the drill for your screws", drilled))
+        if len(crowded := self.low_rows()) > 1:
+            lists.insert(0, (LESS, crowded))
         tables = [(name, rows, _columns(rows, small)) for name, rows in lists]
         wide = max(34 * em, *(sum(columns) for _, _, columns in tables))
         y = 0.0
@@ -713,7 +805,8 @@ class _Sheet:
             y += 1.4 * small
         y += 0.6 * em
         for level, name in (("error", "Errors"), ("warning", "Warnings")):
-            if found := [f.text for f in self.findings(level)]:
+            found = [f for f in self.findings(level) if level == "error" or not f.clearances]
+            if found := [f.text for f in found]:
                 style = "error-text" if level == "error" else "low-size"
                 y = self.lines(name, style, found, x, y, wide, small)
         for name, rows, columns in tables:
@@ -722,8 +815,15 @@ class _Sheet:
             y = self.lines("Notes", "head", notes, x, y, wide, small)
         return wide, y
 
-    def holes_title(self) -> str:
-        return "Holes, to the nearest 1/16" if self.layout.panel.units == "in" else "Holes"
+    def low_rows(self) -> list[Row]:
+        """Each clearance that a warning is about. An error says its own in words."""
+        rows: list[Row] = [("Tag", "Side", "Has", "Should have", "By")]
+        for c in [c for f in self.findings("warning") for c in f.clearances]:
+            has, should = (show(self.layout.panel, mm) for mm in (c.free, self.should(c)))
+            shop = c.free < c.asked - NEAR and not (c.spacing.makers and c.maker > c.asked - 1e-6)
+            side = c.where.removeprefix("to the ").removesuffix(" of")
+            rows.append((c.device.tag, side, has, should, "the shop" if shop else "its maker"))
+        return rows
 
     def spacing(self) -> str:
         panel = self.layout.panel
@@ -759,18 +859,20 @@ class _Sheet:
         return [("Qty", "Cut to", "Fits in", ""), *rows]
 
     def hole_rows(self) -> list[Row]:
-        rows: list[Row] = [("Tag", "From left", "From top", "Slot or hole")]
+        """One hole of each part from the corner, and the others from that one, as its maker gives
+        them. Two numbers that are each rounded to 1/16 don't give the space between two holes.
+        """
+        rows: list[Row] = [("Tag", "First hole", "", "The others, from it", "Hole in the part")]
         for p in self.layout.placed:
-            holes = holes_of(p)
+            holes = sorted(holes_of(p), key=lambda hole: (hole[1], hole[0]))
             if holes and isinstance(p.item, Device) and isinstance(p.item.part, PanelPart):
                 wide, high = p.item.part.slot
-                slot = f"{wide:g} mm round" if wide == high else f"{wide:g} x {high:g} mm"
-                left, top = (sorted({round(h[a], 6) for h in holes}) for a in (0, 1))
-                # A row says "A and B" only if there is a hole at each of the places that it means.
-                grid = len(left) * len(top) == len(holes)
-                for xs, ys in [(left, top)] if grid else [([x], [y]) for x, y in holes]:
-                    across, down = (" and ".join(map(self.size, v)) for v in (xs, ys))
-                    rows.append((p.item.tag, across, down, slot))
+                slot = f"{wide:g} mm round"
+                if wide != high:
+                    slot = f"{wide:g} mm wide, {high:g} mm high"
+                x, y = holes[0]
+                first = (f"{self.size(x)} from left", f"{self.size(y)} from top")
+                rows.append((p.item.tag, *first, _from_first(holes), slot))
         return rows
 
     def notes(self) -> list[str]:
@@ -780,7 +882,12 @@ class _Sheet:
         for device in self.marked_devices():
             if what := needs_of(device.part).unmeasured:
                 out.append(f"Check {device.tag} by hand: {what}, and its size isn't known.")
+        out += self.kept if self.fits else []
         out += [f"{device.tag}: {device.label}" for device in self.unplaced]
+        if self.fits and any(row[2] for row in self.cut_rows()[1:]):
+            out.append(
+                "What has a size under Fits in is cut shorter than its opening. Center it there."
+            )
         if self.fits and not layout.panel.bolts:
             out.append("Mark the panel's bolts first. This layout doesn't know where they are.")
         return out
@@ -808,7 +915,8 @@ class _Sheet:
         wide: float,
         size: float,
     ) -> float:
-        self.out.append(Text("head", x, y, name, 1.15 * size, "start"))
+        style = "low-size" if name == LESS else "head"
+        self.out.append(Text(style, x, y, name, 1.15 * size, "start"))
         y += 1.7 * size
         for i, row in enumerate(rows):
             at = x
@@ -835,6 +943,21 @@ class _Edge:
     what: str
     start: float  # of the parts, along the edge
     end: float
+
+
+def _from_first(holes: list[tuple[float, float]]) -> str:
+    """Where the other holes of a part are from its first one, in mm, as its maker gives them."""
+    x, y = holes[0]
+    steps = [(round(a - x, 1), round(b - y, 1)) for a, b in holes]
+
+    def say(across: float, down: float) -> str:
+        words = [f"{abs(across):g} mm {'right' if across > 0 else 'left'}"] if across else []
+        return ", ".join([*words, *([f"{down:g} mm down"] if down else [])])
+
+    columns, lines = ({step[a] for step in steps} for a in (0, 1))
+    if len(holes) == 4 and len(columns) == len(lines) == 2:  # the corners of a rectangle
+        return f"{say(max(columns), 0)} and {say(0, max(lines))}"
+    return "; ".join(say(*step) for step in steps[1:])
 
 
 def _wide(p: Placed, axis: int) -> tuple[float, float]:

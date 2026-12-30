@@ -40,6 +40,12 @@ def cut_span(layout: Layout, placed: Placed) -> tuple[float, float]:
     return start + (spare / 2 if at_start and at_end else spare if at_start else 0.0), cut
 
 
+def between_ends(layout: Layout, placed: Placed) -> bool:
+    """Whether a rail or a duct has something against both of its ends."""
+    axis = int(placed.vertical)
+    return all(any(_ends_at(placed, o, axis, end) for o in layout.placed) for end in (0, 1))
+
+
 def _span(placed: Placed, axis: int) -> tuple[float, float]:
     return (placed.y, placed.height) if axis else (placed.x, placed.width)
 
