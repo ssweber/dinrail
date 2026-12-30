@@ -10,7 +10,7 @@ from pathlib import Path
 
 from ._arrange import on_bolt
 from ._gaps import ENDS, needs_of, no_makers_gap, shop_gap
-from ._layout import NEAR, Clearance, Finding, Layout
+from ._layout import NEAR, Clearance, Finding, Item, Layout, Placed
 from ._lists import between_ends
 from ._parts import OnRail, ScrewedDown
 from ._sizes import larger
@@ -185,6 +185,83 @@ def pins(layout: Layout) -> Iterator[Finding]:
         yield Finding("error", text, item.site, (item,))
 
 
+def places(layout: Layout) -> Iterator[Finding]:
+    """What lies over something else, or over the edge of the panel, whatever put it there. The other
+    checks look at the gaps next to an item. This one looks at the drawing.
+    """
+    if any(layout.over):
+        return  # Everything has to move first, so where it lies now says nothing.
+    panel = layout.panel
+    said: set[Rail | Duct | Device] = {item for item, _ in layout.clashes}
+    said |= {rail for rail, _ in layout.crowded}
+    said |= {
+        c.rail or c.device
+        for c in layout.clearances
+        if c.side not in ENDS and c.free < -SLACK and not c.device.bracket
+    }
+    owner: dict[Device, Rail] = {}
+    for placed in layout.placed:
+        if isinstance(placed.item, Rail):
+            owner |= dict.fromkeys(placed.item.devices, placed.item)
+
+    def whole(placed: Placed) -> Rail | Duct | Device:
+        """What moves as one: a rail with its devices, a duct, or a part that is screwed down."""
+        item = placed.item
+        return owner.get(item, item) if isinstance(item, Device) else item
+
+    for placed in layout.placed:
+        right, bottom = placed.x + placed.width, placed.y + placed.height
+        out = max(-placed.x, -placed.y, right - panel.width, bottom - panel.height)
+        if out > SLACK and whole(placed) not in said:
+            said.add(whole(placed))
+            text = f"{_named(placed.item, panel)} is over the edge of the panel."
+            yield Finding("error", text, placed.item.site, (placed.item,))
+
+    pairs: dict[tuple, tuple[Placed, Placed]] = {}
+    for i, one in enumerate(layout.placed):
+        for other in layout.placed[:i]:
+            both = whole(other), whole(one)
+            if both[0] is both[1] or said & set(both) or not _over(one, other):
+                continue
+            # A device says more than the rail under it, and its tag more than "an end bracket".
+            now, best = (other, one), pairs.get(both)
+            if best is None or _telling(now) > _telling(best):
+                pairs[both] = now
+    for both, (one, other) in pairs.items():
+        text = f"{_named(one.item, panel)} and {_named(other.item, panel, start=False)}"
+        text += " are on top of each other."
+        for item in both:
+            if isinstance(item, Rail | Duct) and item.at is not None:
+                text += f" {_named(item, panel)} is pinned there."
+        yield Finding("error", text, other.item.site, (one.item, other.item))
+
+
+def _over(a: Placed, b: Placed) -> bool:
+    return (
+        min(a.x + a.width, b.x + b.width) - max(a.x, b.x) > SLACK
+        and min(a.y + a.height, b.y + b.height) - max(a.y, b.y) > SLACK
+    )
+
+
+def _telling(pair: tuple[Placed, Placed]) -> int:
+    """How much the names of two items say."""
+    return sum(
+        2 if isinstance(p.item, Device) and p.item.tag else int(not isinstance(p.item, Rail))
+        for p in pair
+    )
+
+
+def _named(item: Item, panel: BackPanel, start: bool = True) -> str:
+    if isinstance(item, Device):
+        name = item.called
+    else:
+        name = "The duct" if isinstance(item, Duct) else "The rail"
+        if item.at is not None:
+            name += f" at {item.at / UNITS[panel.units]:g}"
+    named = isinstance(item, Device) and item.tag
+    return name if start or named else name[0].lower() + name[1:]
+
+
 def less(layout: Layout) -> Iterator[Finding]:
     """Where the gaps are smaller than the makers recommend, by choice or to fit, in one finding."""
     panel = layout.panel
@@ -248,4 +325,4 @@ def bolts(layout: Layout) -> Iterator[Finding]:
                 yield Finding("error", text, item.site, (item,))
 
 
-CHECKS = (devices, centers, shop_gaps, room, pins, less, fit, bolts)
+CHECKS = (devices, centers, shop_gaps, room, pins, places, less, fit, bolts)

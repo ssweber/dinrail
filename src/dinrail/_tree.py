@@ -13,6 +13,8 @@ import re
 import sys
 from collections.abc import Sequence
 from dataclasses import dataclass, field, replace
+from math import isfinite
+from numbers import Real
 from pathlib import Path
 from types import TracebackType
 from typing import TYPE_CHECKING, Self, TypeVar
@@ -463,8 +465,8 @@ def device(
 
     In a `Door`, `at` is the center of its cutout, from the left and from the top of the door.
     """
-    if count < 1:
-        raise LayoutError(f"count must be 1 or more, not {count!r}.")
+    if not isinstance(count, int) or count < 1:
+        raise LayoutError(f"count must be a whole number, 1 or more, not {count!r}.")
     if part is not None and not isinstance(part, str | OnRail | ScrewedDown | InDoor):
         raise LayoutError(
             f"part must be a part number or a part such as Relay(width=1, height=3), not {part!r}."
@@ -478,7 +480,7 @@ def device(
             raise LayoutError(f"{tag} {why}. A door takes parts such as Hmi and PushButton.")
         if count != 1:
             raise LayoutError(f"{tag}: in a door, each device has a tag and a place of its own.")
-        if at is None or len(at) != 2:
+        if not isinstance(at, Sequence) or isinstance(at, str) or len(at) != 2:
             raise LayoutError(f"{tag} needs a place in the door, such as at=(12, 6).")
         unit = UNITS[door.units]
         spot = (_not_negative("at", at[0]) * unit, _not_negative("at", at[1]) * unit)
@@ -620,13 +622,19 @@ def _size(what: str, text: str, example: str) -> tuple[float, float]:
     return float(match[1]), float(match[2])
 
 
+def _number(name: str, value: float) -> float:
+    if not isinstance(value, Real) or isinstance(value, bool) or not isfinite(value):
+        raise LayoutError(f"{name} must be a number, not {value!r}.")
+    return value
+
+
 def _positive(name: str, value: float) -> float:
-    if value <= 0:
+    if _number(name, value) <= 0:
         raise LayoutError(f"{name} must be more than 0, not {value!r}.")
     return value
 
 
 def _not_negative(name: str, value: float) -> float:
-    if value < 0:
+    if _number(name, value) < 0:
         raise LayoutError(f"{name} can't be negative, not {value!r}.")
     return value

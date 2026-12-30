@@ -143,6 +143,17 @@ def _places(layout: DoorLayout) -> Iterator[Finding]:
                 yield Finding("error", text, device.site, (device, other))
 
 
+def _behind_it(layout: DoorLayout) -> Iterator[Finding]:
+    """A panel that can't be centered behind the door, such as behind one of two doors."""
+    door, panel = layout.door, layout.door.panel
+    if panel and (panel.width > door.width + NEAR or panel.height > door.height + NEAR):
+        text = (
+            "The panel is larger than the door. dinrail takes it to be centered behind the door, so "
+            "check by hand what each device has behind it."
+        )
+        yield Finding("warning", text, door.site)
+
+
 def _closing(layout: DoorLayout) -> Iterator[Finding]:
     """What the door hits when it closes."""
     door = layout.door
@@ -197,7 +208,7 @@ def _depths(layout: DoorLayout) -> Iterator[Finding]:
         yield Finding("info", text, layout.door.site)
 
 
-CHECKS = (_tags, _places, _closing, _less, _depths)
+CHECKS = (_tags, _places, _behind_it, _closing, _less, _depths)
 
 
 # ---- Lists ----

@@ -2,9 +2,13 @@
 
 from __future__ import annotations
 
+import re
 from html import escape
 
 from ._scene import MARKS, STYLES, Circle, Line, Rect, Scene, Shape, Style, Text
+
+# What an XML file can't hold, not even escaped.
+_BAD = re.compile("[\x00-\x08\x0b\x0c\x0e-\x1f\ud800-\udfff\ufffe\uffff]")
 
 
 def as_svg(scene: Scene) -> str:
@@ -79,7 +83,8 @@ def _text(t: Text, name: str) -> str:
         more += ' paint-order="stroke"'
     if t.turned:
         more += f' transform="rotate(-90 {x} {y})"'
-    return f'<text {name} x="{x}" y="{y}" font-size="{_n(t.size)}"{more}>{escape(t.text)}</text>'
+    text = escape(_BAD.sub("\ufffd", t.text))
+    return f'<text {name} x="{x}" y="{y}" font-size="{_n(t.size)}"{more}>{text}</text>'
 
 
 def _n(value: float) -> str:

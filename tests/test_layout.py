@@ -19,7 +19,7 @@ from dinrail import (
     row,
     spacer,
 )
-from dinrail.hardware.generic import Breaker, Needs
+from dinrail.hardware.generic import Breaker, Needs, Relay
 
 EXAMPLE = Path(__file__).parent.parent / "examples" / "tumbler.py"
 STARTER = "SC-E04P-24VAC+SZ-A11T+TK26E"
@@ -880,3 +880,74 @@ def test_the_amc_example_has_no_errors():
 def between_in(layout, a, b):
     first, second = placed(layout, a), placed(layout, b)
     return second.x - first.x - first.width
+
+
+# ---- What lies over something else ----
+
+
+def errors_of(panel):
+    return [f.text for f in panel.layout().findings if f.level == "error"]
+
+
+def test_a_rail_that_reaches_into_a_pinned_one_is_an_error():
+    # The first rail gets no more than what is above the pin. A part of 1.5 + 1.5 has its rail at
+    # 1 + 1.5 or lower, so it ends at 4 or lower. The pinned one starts at 5 - 1.5 = 3.5.
+    part = Relay(width=1, height=3, center=1.5)
+    with BackPanel(width=12, height=20) as panel:
+        with dinrail():
+            device("A", part=part)
+        with dinrail(at=5):
+            device("B", part=part)
+    assert errors_of(panel) == [
+        "A and B are on top of each other. The rail at 5 is pinned there.",
+    ]
+
+
+def test_a_vertical_rail_that_reaches_into_a_pinned_one_is_an_error():
+    # Five parts of 1 in end at 1 + 5 or lower. The pinned rail has its part from 3.5 to 6.5.
+    part = Relay(width=1, height=3, center=1.5)
+    with BackPanel(width=5, height=20) as panel:
+        with dinrail(vertical=True):
+            device("A", part=part, count=5)
+        with dinrail(at=5):
+            device("B", part=part)
+    assert "A and B are on top of each other. The rail at 5 is pinned there." in errors_of(panel)
+
+
+def test_what_a_gap_already_says_is_not_said_twice():
+    part = Relay(width=1, height=3, center=1.5)
+    with BackPanel(width=12, height=20) as panel:
+        with dinrail(at=5):
+            device("A", part=part)
+        duct("1x3", at=6)
+    errors = errors_of(panel)  # the part ends at 6.5, and the duct starts at 5.5
+    assert "A reaches 1.00 in into what is next to it." in errors
+    assert not [e for e in errors if "on top of" in e]
+
+
+def test_a_rail_pinned_at_the_edge_is_an_error():
+    # 35 mm wide, so half of it is outside.
+    with BackPanel(width=12, height=20) as panel, dinrail(vertical=True, at=12):
+        pass
+    assert errors_of(panel) == ["The rail at 12 is over the edge of the panel."]
+
+
+@pytest.mark.parametrize("bad", [float("nan"), float("inf"), "20", True])
+def test_what_is_not_a_number_is_said_at_its_line(bad):
+    with pytest.raises(LayoutError, match="width must be a number"):
+        BackPanel(width=bad, height=20)
+    with (
+        pytest.raises(LayoutError, match="at must be a number"),
+        BackPanel(width=20, height=20),
+        dinrail(at=bad),
+    ):
+        pass
+
+
+def test_a_count_is_a_whole_number():
+    with (
+        pytest.raises(LayoutError, match="count must be a whole number"),
+        BackPanel(width=20, height=20),
+        dinrail(),
+    ):
+        device("TB1", part="KN-T12GRY", count=2.5)  # ty: ignore[invalid-argument-type]
