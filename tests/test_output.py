@@ -7,8 +7,9 @@ from xml.etree import ElementTree
 import pytest
 
 from dinrail import BackPanel, column, device, dinrail, duct, row, spacer
+from dinrail._draw import scene_of
 from dinrail._lists import cuts, holes, parts
-from dinrail._svg import draw
+from dinrail._svg import as_svg
 
 EXAMPLE = Path(__file__).parent.parent / "examples" / "tumbler.py"
 
@@ -19,7 +20,7 @@ def panel():
 
 
 def words(layout):
-    root = ElementTree.fromstring(draw(layout))
+    root = ElementTree.fromstring(as_svg(scene_of(layout)))
     return [t.text for t in root.iter("{http://www.w3.org/2000/svg}text")]
 
 
@@ -117,7 +118,7 @@ def test_dimensions_that_are_close_do_not_overlap():
                 duct("0.1x3")
                 with dinrail():
                     device("CB1", part="GMCB-3D-1")
-    root = ElementTree.fromstring(draw(close.layout()))
+    root = ElementTree.fromstring(as_svg(scene_of(close.layout())))
     spots = sorted(
         float(t.attrib["y"])
         for t in root.iter("{http://www.w3.org/2000/svg}text")
@@ -125,3 +126,26 @@ def test_dimensions_that_are_close_do_not_overlap():
     )
     assert len(spots) == 3
     assert all(b - a >= 6 for a, b in zip(spots, spots[1:], strict=False))
+
+
+def test_the_drawing_marks_only_the_device_that_a_finding_is_about():
+    with BackPanel(width=20, height=20) as panel, dinrail():
+        for name in ("GMCB-3D-1", "NOPE", "GMCB-3D-1"):
+            device(name, part=name)  # three devices from one line of the file
+    svg = as_svg(scene_of(panel.layout()))
+    # The tag of the first device is used twice, so the third is wrong too.
+    assert svg.count('class="device wrong"') == 2
+
+
+def test_a_finding_names_its_devices_and_its_clearances():
+    with BackPanel(width=20, height=20, spacing="tight") as panel:
+        duct("1x3")
+        with dinrail():
+            device("PWS1", part="PSR-24-120-3")
+        duct("1x3")
+    (found,) = [f for f in panel.layout().findings if f.level == "warning"]
+    assert {(c.device.tag, c.where) for c in found.clearances} == {
+        ("PWS1", "above"),
+        ("PWS1", "below"),
+    }
+    assert all(c.free < c.maker for c in found.clearances)

@@ -1,8 +1,7 @@
 """Collect a layout from its `with` blocks.
 
 `BackPanel`, `row`, `column` and `dinrail` open a block. Every call inside one adds an item to it, in
-order. The result is a plain tree. `_arrange` turns it into positions, and nothing here knows about
-them.
+order. The result is a plain tree. `_arrange` turns it into positions and `_check` judges them.
 
 Parts are in mm. Every other number is in the panel's unit until it is stored here, in mm.
 """
@@ -11,7 +10,7 @@ from __future__ import annotations
 
 import re
 import sys
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from types import TracebackType
 from typing import TYPE_CHECKING, Self, TypeVar
@@ -19,7 +18,7 @@ from typing import TYPE_CHECKING, Self, TypeVar
 from ._parts import INCH, PARTS, PLATES, PanelPart, RailPart
 
 if TYPE_CHECKING:
-    from ._arrange import Layout
+    from ._layout import Layout
 
 X, Y = 0, 1
 UNITS = {"in": INCH, "mm": 1.0}
@@ -211,15 +210,18 @@ class BackPanel(_Block):
     def layout(self) -> Layout:
         """Return the position of every item, and the findings."""
         from ._arrange import arrange
+        from ._check import check
 
-        return arrange(self)
+        layout = arrange(self)
+        return replace(layout, findings=check(layout))
 
     def save(self, path: str | Path) -> Layout:
         """Write the drawing as SVG, print the findings, and return the layout."""
-        from ._svg import draw
+        from ._draw import scene_of
+        from ._svg import as_svg
 
         layout = self.layout()
-        Path(path).write_text(draw(layout), encoding="utf-8", newline="\n")
+        Path(path).write_text(as_svg(scene_of(layout)), encoding="utf-8", newline="\n")
         for finding in layout.findings:
             print(finding, file=sys.stderr)
         return layout
