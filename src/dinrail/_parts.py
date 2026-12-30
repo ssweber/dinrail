@@ -79,7 +79,6 @@ class RailPart:
     what: str = ""  # what it is, in a few words, for the parts list
     terminal: bool = False  # a terminal block, which has a spacing of its own
     cover: Cover | None = None  # what closes the open side of a group of them
-    ends: str = ""  # the end bracket that holds a group of them on the rail
     bracket: bool = False  # an end bracket. No wire goes to it, so it asks for no space.
     heat: bool = False
     clip: float = 0.0  # how far a release clip or a plug reaches past `below`
@@ -211,7 +210,6 @@ _RAIL_PARTS = (
         source=_2D.format("KN-T12GRY"),
         terminal=True,
         cover=Cover("KN-ECT6GRY", 1.3, _2D.format("KN-ECT6GRY")),
-        ends="KN-EB3",
         note="Drawn with its sprung foot down. It can go on the rail either way up.",
     ),
     RailPart(
@@ -312,6 +310,7 @@ _PANEL_PARTS = (
     ),
 )
 
+END_BRACKET = "KN-EB3"
 PARTS: dict[str, RailPart | PanelPart] = {p.part: p for p in (*_RAIL_PARTS, *_PANEL_PARTS)}
 
 

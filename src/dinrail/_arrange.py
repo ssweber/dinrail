@@ -27,8 +27,9 @@ What doesn't fit keeps its size and runs past the right or the bottom edge.
 from __future__ import annotations
 
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from math import ceil, floor
+from typing import TypeVar
 
 from ._gaps import (
     ENDS,
@@ -108,9 +109,9 @@ class _Solver:
             self.placed = [_clear(p, bolt, self._up) for p in self.placed]
         return Layout(
             panel,
-            tuple(self.placed),
-            tuple(self.clearances),
-            (self.over[X], self.over[Y]),
+            tuple(_even(p) for p in self.placed),
+            tuple(_even(c) for c in self.clearances),
+            (round(self.over[X], 6), round(self.over[Y], 6)),
             tuple(self.crowded),
             self._tallest() if self.over[Y] else None,
         )
@@ -139,7 +140,7 @@ class _Solver:
                 return tuple(
                     Face(d.part, sides_across(node)[end], node.spacing) for d in node.devices
                 )
-            last = node.devices[-1:] if end else node.devices[:1]
+            last = node.held[-1:] if end else node.held[:1]
             return tuple(Face(d.part, ENDS[end], node.spacing) for d in last)
         if isinstance(node, Box):
             items = [i for i in node.items if not isinstance(i, Spacer)]
@@ -187,23 +188,41 @@ class _Solver:
         )
 
     def _run(self, rail: Rail, before: Neighbors, after: Neighbors) -> _Run:
+        """An end bracket asks for nothing. It takes its width out of the gap that it stands in, so
+        the devices on both sides of it are still neighbors.
+        """
         gaps, grow, widths = [0.0], [0.0], []
         previous: Device | None = None
+        filled = 0.0  # since the previous device, by spacers and brackets
+        brackets: list[int] = []  # the gaps before them
         for item in rail.items:
             if isinstance(item, Spacer):
                 gaps[-1] += item.size
                 grow[-1] += item.grow
+                filled += item.size
                 continue
-            others = before if previous is None else (Face(previous.part, "right", rail.spacing),)
-            gaps[-1] = max(gaps[-1], self.rules.between(item.part, "left", rail.spacing, others))
+            if item.bracket:
+                brackets.append(len(gaps) - 1)
+                filled += width_of(item)
+            else:
+                others = (
+                    before if previous is None else (Face(previous.part, "right", rail.spacing),)
+                )
+                short = self.rules.between(item.part, "left", rail.spacing, others) - filled
+                # Brackets stay with their devices, so what is missing goes on their far side.
+                slot = len(gaps) - 1
+                if previous is None and brackets:
+                    slot = brackets[0]
+                elif len(brackets) > 1:
+                    slot = brackets[-1]
+                gaps[slot] += max(0.0, short)
+                previous, filled, brackets = item, 0.0, []
             widths.append(width_of(item))
             gaps.append(0.0)
             grow.append(0.0)
-            previous = item
         if previous is not None:
-            gaps[-1] = max(
-                gaps[-1], self.rules.between(previous.part, "right", rail.spacing, after)
-            )
+            short = self.rules.between(previous.part, "right", rail.spacing, after) - filled
+            gaps[-1] += max(0.0, short)
         return _Run(gaps, grow, widths)
 
     def _need(self, node: Node, axis: int, before: Neighbors, after: Neighbors) -> float:
@@ -383,10 +402,16 @@ class _Solver:
         for name, free, others in zip(sides_across(rail), rooms, sides[across], strict=True):
             for device in rail.devices:
                 self._record(rail, device, name, free - reach(device.part, name), others)
-        if spots:
-            last = start[along] + size[along] - spots[-1] - run.widths[-1]
-            self._record(rail, rail.devices[0], "left", spots[0] - start[along], sides[along][0])
-            self._record(rail, rail.devices[-1], "right", last, sides[along][1])
+        along_it = [
+            (device, at, width)
+            for device, at, width in zip(rail.devices, spots, run.widths, strict=True)
+            if not device.bracket
+        ]
+        if along_it:
+            (first_one, at, _), (last_one, last_at, wide) = along_it[0], along_it[-1]
+            room = start[along] + size[along] - last_at - wide
+            self._record(rail, first_one, "left", at - start[along], sides[along][0])
+            self._record(rail, last_one, "right", room, sides[along][1])
 
     def _overflow(self, axis: int, amount: float) -> None:
         if amount > NEAR:
@@ -432,6 +457,17 @@ class _Solver:
 
         visit(self.panel.body, (("edge",), ("edge",)))
         return None if best is None else (best[0], best[2])
+
+
+T = TypeVar("T", Placed, Clearance)
+
+
+def _even(record: T) -> T:
+    """Drop what the sums leave behind the sixth decimal. It differs between versions of Python, and
+    it would show in a drawing where a number is just between two others.
+    """
+    numbers = {k: round(v, 6) for k, v in vars(record).items() if isinstance(v, float)}
+    return replace(record, **numbers)
 
 
 def on_bolt(placed: Placed, bolt: tuple[float, float]) -> bool:

@@ -209,8 +209,13 @@ class _Sheet:
         if max(flat, turned) < 0.6 * em and not p.vertical:
             top = p.y - 1.1 * em
             wide = CAPITAL * (len(text) + 1) * 0.9 * em
+            brackets = [d for d in self.marked_devices() if d.bracket]
             crowded = any(
-                q is not p and q.line is None and abs(q.x + q.width / 2 - x) < wide and q.width < em
+                q is not p
+                and q.line is None
+                and abs(q.x + q.width / 2 - x) < wide
+                and q.width < em
+                and q.item not in brackets
                 for q in self.layout.placed
                 if q.y < p.y + p.height and p.y < q.y + q.height
             )

@@ -13,6 +13,8 @@ from ._layout import NEAR, Clearance, Finding, Layout
 from ._parts import PanelPart, RailPart
 from ._tree import UNITS, BackPanel, Box, Device, Duct, Node, Rail, Site, Spacing, X, Y
 
+SLACK = NEAR + 1e-6  # the grid may round NEAR away, so a finding starts just past it
+
 
 def check(layout: Layout) -> tuple[Finding, ...]:
     return tuple(f for one in CHECKS for f in one(layout))
@@ -20,7 +22,9 @@ def check(layout: Layout) -> tuple[Finding, ...]:
 
 def show(panel: BackPanel, mm: float) -> str:
     """A size in the panel's unit, as a finding prints it."""
-    return f"{mm / UNITS['in']:.2f} in" if panel.units == "in" else f"{mm:.1f} mm"
+    # A tie rounds up, on every version of Python: 26.625 may come out of the sums a hair lower.
+    value = mm / UNITS[panel.units] + 1e-6
+    return f"{value:.2f} in" if panel.units == "in" else f"{value:.1f} mm"
 
 
 def bare(panel: BackPanel, mm: float) -> str:
@@ -105,7 +109,7 @@ def room(layout: Layout) -> Iterator[Finding]:
 
 def _one_side(panel: BackPanel, c: Clearance) -> Iterator[Finding]:
     device, free = c.device, show(panel, c.free)
-    if c.free < -NEAR:
+    if c.free < -SLACK:
         # Along a rail, this means that the layout doesn't fit, which has its own finding.
         if c.side in ENDS:
             return
@@ -113,14 +117,14 @@ def _one_side(panel: BackPanel, c: Clearance) -> Iterator[Finding]:
             "error",
             f"{device.label} reaches {show(panel, -c.free)} into what is next to it.",
         )
-    elif c.free < c.need - NEAR:
+    elif c.free < c.need - SLACK:
         why = needs_of(device.part).why
         level = "error"
         text = (
             f"{device.label} has {free} free {c.where} it, "
             f"and {why} can't do with less than {show(panel, c.need)}."
         )
-    elif c.free < c.asked - NEAR and c.side not in ENDS:
+    elif c.free < c.asked - SLACK and c.side not in ENDS:
         whose = "maker" if c.rail.spacing.makers and c.maker > c.asked - 1e-6 else "shop"
         level = "warning"
         text = (
@@ -137,8 +141,8 @@ def under_makers(layout: Layout) -> Iterator[Finding]:
     panel = layout.panel
     under: dict[str, list[Clearance]] = {}
     for c in layout.clearances:
-        wrong = c.free < c.need - NEAR or (c.free < c.asked - NEAR and c.side not in ENDS)
-        if not wrong and c.free < c.maker - NEAR and not c.rail.spacing.makers:
+        wrong = c.free < c.need - SLACK or (c.free < c.asked - SLACK and c.side not in ENDS)
+        if not wrong and c.free < c.maker - SLACK and not c.rail.spacing.makers:
             under.setdefault(c.device.tag, []).append(c)
     if under:
         each = "; ".join(

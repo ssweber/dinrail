@@ -16,7 +16,7 @@ from pathlib import Path
 from types import TracebackType
 from typing import TYPE_CHECKING, Self, TypeVar
 
-from ._parts import INCH, PARTS, PLATES, PanelPart, RailPart
+from ._parts import END_BRACKET, INCH, PARTS, PLATES, PanelPart, RailPart
 
 if TYPE_CHECKING:
     from ._layout import Layout
@@ -153,6 +153,11 @@ class Rail(_Block):
     def devices(self) -> list[Device]:
         return [i for i in self.items if isinstance(i, Device)]
 
+    @property
+    def held(self) -> list[Device]:
+        """The devices without the end brackets."""
+        return [d for d in self.devices if not d.bracket]
+
     def __exit__(
         self,
         kind: type[BaseException] | None,
@@ -160,7 +165,7 @@ class Rail(_Block):
         trace: TracebackType | None,
     ) -> None:
         if kind is None and _panel().end_brackets:
-            self.items = _with_brackets(self.items)
+            self.items = _with_brackets(self.items, self.spacing, _panel().margin)
         super().__exit__(kind, error, trace)
 
 
@@ -181,8 +186,8 @@ class BackPanel(_Block):
     grows to reach it, and never shrinks. A rail or a duct that fits between two things is `cut_short`
     by 1/8 in or 3 mm, and its length is on the grid too. 0 turns either one off.
 
-    Each group of terminals gets an end bracket on both sides, unless `end_brackets` is False. Two
-    groups that touch share the one between them.
+    Each group of devices that touch gets an end bracket at both ends, and so does each group of
+    terminals. `end_brackets=False` leaves them out, and `bracket()` places one by hand.
 
     `bolts` is how far the bolt in each corner is from both edges, for a panel that dinrail doesn't
     know. `title`, `drawing`, `revision` and `date` are text for the title block, printed as you write
@@ -350,25 +355,68 @@ def device(tag: str, *, part: str | RailPart | PanelPart | None = None, count: i
     _add(Device(tag, known, name, count, _site()))
 
 
-def _with_brackets(items: list[Device | Spacer]) -> list[Device | Spacer]:
-    """Put an end bracket on each side of the terminals, where there is none yet."""
+def bracket() -> None:
+    """An end bracket on a rail. Use it to hold a device, or as a small space between two of them.
+
+    dinrail adds one at both ends of each group of devices, and leaves the places alone where you
+    have put your own.
+    """
+    _panel()
+    if not isinstance(_stack[-1], Rail):
+        raise LayoutError("A bracket clips onto a rail. Put it inside `with dinrail():`.")
+    _add(_end_bracket(_site()))
+
+
+def _end_bracket(site: Site) -> Device:
+    return Device("", PARTS[END_BRACKET], END_BRACKET, 1, site)
+
+
+def _with_brackets(
+    items: list[Device | Spacer], spacing: Spacing, margin: float
+) -> list[Device | Spacer]:
+    """Put end brackets where devices could slide: at the ends of the rail, beside a spacer, beside
+    terminals, and in a gap that a maker asks for.
+    """
+    from ._gaps import Face, GapRules, width_of
+
+    rules = GapRules(margin)
     out: list[Device | Spacer] = []
-    owed: Device | None = None  # what goes after the group of terminals before this item
+    last: Device | None = None
+    between: list[Device | Spacer] = []  # spacers and your own brackets, since the last device
+
+    def is_bracket(item: Device | Spacer) -> bool:
+        return isinstance(item, Device) and item.bracket
+
+    def held(after: Device | None, before: Device | None) -> list[Device | Spacer]:
+        """What is between two devices, with the brackets that it needs."""
+        site = (before or after or items[0]).site
+        if after and before and not any(isinstance(i, Spacer) for i in between):
+            if between:
+                return between
+            here = Face(after.part, "right", spacing)
+            gap = rules.between(before.part, "left", spacing, (here,))
+            one = _end_bracket(site)
+            if gap > width_of(one):
+                return [one, _end_bracket(site)]
+            terminals = any(
+                isinstance(d.part, RailPart) and d.part.terminal for d in (after, before)
+            )
+            return [one] if gap or terminals else []
+        first = after and not (between and is_bracket(between[0]))
+        final = before and not (between and is_bracket(between[-1]))
+        return [
+            *([_end_bracket(site)] if first else []),
+            *between,
+            *([_end_bracket(site)] if final else []),
+        ]
+
     for item in items:
-        here = isinstance(item, Device) and item.bracket
-        if owed and not here:
-            out.append(owed)
-        owed = None
-        name = (
-            item.part.ends if isinstance(item, Device) and isinstance(item.part, RailPart) else ""
-        )
-        if name and isinstance(item, Device):
-            before = out[-1] if out else None
-            if not (isinstance(before, Device) and before.bracket):
-                out.append(Device("", PARTS[name], name, 1, item.site))
-            owed = Device("", PARTS[name], name, 1, item.site)
-        out.append(item)
-    return [*out, owed] if owed else out
+        if isinstance(item, Device) and not item.bracket:
+            out += [*held(last, item), item]
+            last, between = item, []
+        else:
+            between.append(item)
+    return [*out, *(held(last, None) if last else between)]
 
 
 def spacer(size: float | None = None, *, grow: float | None = None) -> None:
