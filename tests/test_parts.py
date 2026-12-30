@@ -1,10 +1,11 @@
 import pytest
 
-from dinrail._parts import PARTS, RailPart
+from dinrail.hardware import PARTS
+from dinrail.hardware.generic import OnRail
 
-RAIL_PARTS = [p for p in PARTS.values() if isinstance(p, RailPart)]
+RAIL_PARTS = [p for p in PARTS.values() if isinstance(p, OnRail)]
 
-# The full height that each maker's drawing prints. `above` and `below` are entered separately.
+# The full height that each maker's drawing prints.
 PRINTED_HEIGHT = {
     "GMCB-3D-1": 81.0,
     "PSR-24-120-3": 124.0,
@@ -35,7 +36,7 @@ PRINTED_HEIGHT = {
 
 
 @pytest.mark.parametrize("name", PRINTED_HEIGHT)
-def test_above_and_below_add_up_to_the_printed_height(name):
+def test_the_height_is_the_printed_one(name):
     part = PARTS[name]
     assert part.height == pytest.approx(PRINTED_HEIGHT[name], abs=0.05)
 
@@ -55,7 +56,7 @@ def test_every_published_gap_cites_the_maker(part):
 @pytest.mark.parametrize("name", ["C0-10DD2E-D", "C2-03CPU"])
 def test_click_modules_share_a_rail(name):
     cpu, card = PARTS[name], PARTS["C0-04THM"]
-    assert isinstance(cpu, RailPart) and isinstance(card, RailPart)
+    assert isinstance(cpu, OnRail) and isinstance(card, OnRail)
     assert cpu.above == pytest.approx(card.above, abs=0.2)
 
 

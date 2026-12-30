@@ -1,7 +1,6 @@
 """The layout against sizes worked out by hand from the makers' numbers, in mm."""
 
 import runpy
-from dataclasses import replace
 from pathlib import Path
 from typing import Any
 from xml.etree import ElementTree
@@ -9,7 +8,7 @@ from xml.etree import ElementTree
 import pytest
 
 from dinrail import BackPanel, LayoutError, Spacing, bracket, device, dinrail, duct, row, spacer
-from dinrail._parts import PARTS, Needs, RailPart
+from dinrail.hardware.generic import Breaker, Needs
 
 EXAMPLE = Path(__file__).parent.parent / "examples" / "tumbler.py"
 STARTER = "SC-E04P-24VAC+SZ-A11T+TK26E"
@@ -197,11 +196,11 @@ def test_a_pin_that_takes_what_a_part_needs_is_an_error():
 
 
 def test_space_that_nobody_measured_is_mentioned():
-    breaker = PARTS["GMCB-3D-1"]
-    assert isinstance(breaker, RailPart)
+    needs = Needs(unmeasured="its lid lifts up")
+    breaker = Breaker("MINE", width=2, height=3, center=1.5, needs=needs)
     with BackPanel(width=20, height=20, grid=0) as panel:
         with dinrail():
-            device("X1", part=replace(breaker, needs=Needs(unmeasured="its lid lifts up")))
+            device("X1", part=breaker)
     note = "Check X1 by hand: its lid lifts up, and its size isn't known."
     assert note in texts(panel.layout(), "info")
 

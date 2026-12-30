@@ -32,6 +32,7 @@ A layout goes through these steps, and each one only reads what the steps before
 ## Rules
 
 - Never type the dimensions of a part from memory. Enter them from the maker's drawing, and cite it.
+- `hardware/generic.py` has the types of parts, with no maker and no size. `hardware/automationdirect.py` has parts that you can buy, and uses only the names that `generic` exports.
 - Use American spelling.
 - The repo is public. Reference drawings stay in the working tree, and `.gitignore` excludes `*.pdf`. Never force-add one.
 
