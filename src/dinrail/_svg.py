@@ -11,7 +11,7 @@ def as_svg(scene: Scene) -> str:
     wide, high = _n(scene.width), _n(scene.height)
     return "\n".join(
         [
-            f'<svg xmlns="http://www.w3.org/2000/svg" width="{wide}mm" height="{high}mm" '
+            f'<svg xmlns="http://www.w3.org/2000/svg" class="dinrail" width="{wide}mm" height="{high}mm" '
             f'viewBox="{_n(scene.x)} {_n(scene.y)} {wide} {high}">',
             f"<style>{_css()}</style>",
             *(_shape(shape) for shape in scene.shapes),
@@ -22,16 +22,17 @@ def as_svg(scene: Scene) -> str:
 
 
 def _css() -> str:
-    rules = [f".{name} {{ {_look(style)} }}" for name, style in STYLES.items()]
+    """Every rule is for a dinrail drawing only, so it changes nothing else on a page that has one."""
+    rules = [f".dinrail .{name} {{ {_look(style)} }}" for name, style in STYLES.items()]
     font = "font-family: Arial, Helvetica, sans-serif"
     return "\n".join(
         [
             *rules,
             *(
-                f".{k} {{ stroke: {m.stroke}; stroke-width: {_n(m.width)} }}"
+                f".dinrail .{k} {{ stroke: {m.stroke}; stroke-width: {_n(m.width)} }}"
                 for k, m in MARKS.items()
             ),
-            f"text {{ {font}; text-anchor: middle; dominant-baseline: central }}",
+            f".dinrail text {{ {font}; text-anchor: middle; dominant-baseline: central }}",
         ]
     )
 
