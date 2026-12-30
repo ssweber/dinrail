@@ -87,8 +87,8 @@ The shop marks a panel with a tape, so 8 1/4 in is better than 8.15. The referen
 
 In a small box, a deep device in the door, such as a PID controller, can hit what is mounted behind it. The front view doesn't show this, so dinrail works it out:
 
-- The enclosure states the room between the panel and the closed door.
-- A device in the door reaches back by its depth behind the door, plus the room for its plugs and wires. What stands behind it reaches forward by the rail's height plus its own depth.
+- The user states the room between the panel and the closed door: `Door(panel=panel, depth=8)`. Makers don't print it, so measure it.
+- A device in the door reaches back by its depth from the outside of the door. Its plugs and wires need room too, which is only checked where the maker states it. What stands behind it reaches forward by the rail's height plus its own depth.
 - Where the two overlap in the front view, what is left between them is the gap. dinrail compares it with the gaps that the makers recommend, such as the 2 in between a CLICK PLC and a device in the door.
 - The door's layout is seen from outside, as the panel's is, so both views line up when the door is closed.
 
@@ -184,7 +184,7 @@ The margin and the 0.5 in are the shop's defaults, to be tuned with use. A small
 1. **Back panel**: rails, wire duct and devices, with their tags.
 2. **Dimensions**: the centerlines of rails and ducts, cut lengths, the gaps between devices, and the holes of the parts that are screwed to the panel. Centerlines and holes are measured from the top left corner of the panel.
 3. **Cut list**: rail and duct by type and length, the parts, and the holes, as CSV files. `panel.save_lists("tumbler")` writes them.
-4. **Door layout**: pushbuttons, lamps and the HMI, with their cutouts.
+4. **Door layout**: pushbuttons, lamps and the HMI, with their cutouts. The user gives each one its place, `at=(x, y)`: the center of its cutout, from the top left corner of the door. `door.save_lists("door")` writes the cutouts and the parts.
 5. **Files**: SVG, with export to PDF and DXF. The DXF is full size.
 
 ## Findings

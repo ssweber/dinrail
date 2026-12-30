@@ -17,10 +17,11 @@ from pathlib import Path
 from types import TracebackType
 from typing import TYPE_CHECKING, Self, TypeVar
 
-from ._parts import INCH, PLATES, UNITS, LayoutError, OnRail, ScrewedDown
+from ._parts import INCH, PLATES, UNITS, InDoor, LayoutError, OnRail, ScrewedDown
 from .hardware import END_BRACKET, PARTS
 
 if TYPE_CHECKING:
+    from ._door import DoorLayout
     from ._layout import Layout
 
 X, Y = 0, 1
@@ -301,6 +302,85 @@ class BackPanel(_Block):
             file.write_text(as_csv(rows(layout)), encoding="utf-8", newline="\n")
 
 
+@dataclass(eq=False)
+class DoorDevice:
+    """A device in the door, with the center of its cutout, in mm."""
+
+    tag: str
+    part: InDoor
+    name: str
+    site: Site
+    label: str
+    at: tuple[float, float]
+
+
+class Door(_Block):
+    """The door of an enclosure, seen from the outside. Each device has its place, `at=(x, y)`: the
+    center of its cutout, from the top left corner.
+
+    With the `panel` behind it and the `depth` from the panel to the closed door, dinrail works out
+    how much room is left between them. The panel is centered behind the door.
+    """
+
+    def __init__(
+        self,
+        *,
+        width: float,
+        height: float,
+        panel: BackPanel | None = None,
+        depth: float | None = None,
+        units: str | None = None,
+        title: str = "",
+        notes: Sequence[str] = (),
+    ) -> None:
+        super().__init__(_site())
+        if _stack:
+            raise LayoutError("A Door can't be inside another block.")
+        self.units = units or (panel.units if panel else "in")
+        if self.units not in UNITS:
+            raise LayoutError(f'units must be "in" or "mm", not {units!r}.')
+        if (panel is None) != (depth is None):
+            raise LayoutError("Give the panel and the depth from it to the door, or neither.")
+        unit = UNITS[self.units]
+        self.width = _positive("width", width) * unit
+        self.height = _positive("height", height) * unit
+        self.panel = panel
+        self.depth = None if depth is None else _positive("depth", depth) * unit
+        self.title = title
+        self.notes = (notes,) if isinstance(notes, str) else tuple(notes)
+        self.devices: list[DoorDevice] = []
+
+    def layout(self) -> DoorLayout:
+        """Return the place of every device, the room behind it, and the findings."""
+        from ._door import arrange_door
+
+        return arrange_door(self)
+
+    def save(self, path: str | Path) -> DoorLayout:
+        """Write the drawing as SVG, print the findings, and return the layout."""
+        from ._draw_door import scene_of_door
+        from ._svg import as_svg
+
+        layout = self.layout()
+        svg = as_svg(scene_of_door(layout))
+        Path(path).write_text(svg, encoding="utf-8", newline="\n")
+        for finding in layout.findings:
+            print(finding, file=sys.stderr)
+        return layout
+
+    def save_lists(self, path: str | Path) -> None:
+        """Write the cutouts and the parts as CSV: `save_lists("door")` writes door-cutouts.csv and
+        door-parts.csv.
+        """
+        from ._door import cutouts, door_parts
+        from ._lists import as_csv
+
+        base = Path(path)
+        for name, rows in (("cutouts", cutouts(self)), ("parts", door_parts(self))):
+            file = base.with_name(f"{base.name}-{name}.csv")
+            file.write_text(as_csv(rows), encoding="utf-8", newline="\n")
+
+
 def row(*, grow: float = 0) -> Box:
     """Place the items inside from left to right."""
     return _add(Box(_site(), along=X, grow=_not_negative("grow", grow)))
@@ -367,20 +447,44 @@ def duct(size: str, *, at: float | None = None) -> None:
 
 
 def device(
-    tag: str, *, part: str | OnRail | ScrewedDown | None = None, count: int = 1, label: str = ""
+    tag: str,
+    *,
+    part: str | OnRail | ScrewedDown | InDoor | None = None,
+    count: int = 1,
+    label: str = "",
+    at: tuple[float, float] | None = None,
 ) -> None:
     """A device by its tag. It clips onto the rail that it is in. Outside a rail, it is screwed to
     the panel. `count` is for parts that stand side by side under one tag, such as terminals.
     `label` says what it is for, such as "Motion controller", and is drawn with the tag.
+
+    In a `Door`, `at` is the center of its cutout, from the left and from the top of the door.
     """
     if count < 1:
         raise LayoutError(f"count must be 1 or more, not {count!r}.")
-    if part is not None and not isinstance(part, str | OnRail | ScrewedDown):
+    if part is not None and not isinstance(part, str | OnRail | ScrewedDown | InDoor):
         raise LayoutError(
             f"part must be a part number or a part such as Relay(width=1, height=3), not {part!r}."
         )
     known = PARTS.get(part) if isinstance(part, str) else part
     name = part if isinstance(part, str) else part.part if part else ""
+    door = _stack[0] if _stack else None
+    if isinstance(door, Door):
+        if not isinstance(known, InDoor):
+            why = "goes on the panel" if known else "has no size that dinrail knows"
+            raise LayoutError(f"{tag} {why}. A door takes parts such as Hmi and PushButton.")
+        if count != 1:
+            raise LayoutError(f"{tag}: in a door, each device has a tag and a place of its own.")
+        if at is None or len(at) != 2:
+            raise LayoutError(f"{tag} needs a place in the door, such as at=(12, 6).")
+        unit = UNITS[door.units]
+        spot = (_not_negative("at", at[0]) * unit, _not_negative("at", at[1]) * unit)
+        door.devices.append(DoorDevice(tag, known, name, _site(), label, spot))
+        return
+    if isinstance(known, InDoor):
+        raise LayoutError(f"{tag} goes in a door. Put it inside `with Door(...):`.")
+    if at is not None:
+        raise LayoutError(f"{tag}: at= is for a device in a door. On a panel, the order decides.")
     _add(Device(tag, known, name, count, _site(), label))
 
 

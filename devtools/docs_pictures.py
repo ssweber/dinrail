@@ -18,7 +18,7 @@ import tempfile
 from pathlib import Path
 
 from dinrail._looks import LOOKS
-from dinrail._scene import Line, Rect, Scene
+from dinrail._scene import Circle, Line, Rect, Scene
 from dinrail._svg import as_svg
 
 SITE = Path(__file__).resolve().parent.parent / "docs" / "site"
@@ -29,27 +29,35 @@ IMAGES = SITE / "images"
 SIZES = {
     "breaker": (54, 81, 3),
     "contactor": (45, 80, 1),
+    "controller": (48, 48, 1),
     "disconnect": (60, 90, 1),
     "drive": (50, 90, 1),
     "ethernet switch": (30, 90, 5),
     "fuse": (54, 81, 3),
+    "hmi": (100, 72, 1),
     "motor protector": (45, 90, 1),
     "overload": (45, 65, 1),
+    "pilot light": (30, 30, 1),
     "plc": (55, 85, 1),
     "plc card": (28, 85, 1),
     "power block": (75, 85, 3),
     "power supply": (40, 95, 1),
+    "pushbutton": (30, 30, 1),
     "relay": (27, 78, 1),
+    "selector": (30, 30, 1),
     "starter": (45, 100, 1),
     "terminal": (6, 45, 1),
     "timer": (24, 78, 1),
     "transformer": (75, 90, 1),
 }
 
+ROUND = ("pilot light", "pushbutton", "selector")
+
 # A picture of a panel after the change that its page tells the reader to make.
 # Its file is the one that the code saves under the name at the end.
 CHANGED = {
     "pump-20-sizes.svg": ("quickstart.md", "height=26", "height=20", "pump-sizes.svg"),
+    "door-too-shallow.svg": ("door.md", "depth=8", "depth=6", "door.svg"),
     "pump-too-small.svg": ("quickstart.md", "height=26", "height=18", "pump.svg"),
 }
 
@@ -74,7 +82,10 @@ def drawn(code: str) -> dict[str, str]:
 
 def look(name: str) -> str:
     w, h, ways = SIZES[name]
-    shapes = (*LOOKS[name](w, h, ways), Rect("outline", 0, 0, w, h))
+    outline = (
+        Circle("outline", w / 2, h / 2, w / 2) if name in ROUND else Rect("outline", 0, 0, w, h)
+    )
+    shapes = (*LOOKS[name](w, h, ways), outline)
     return as_svg(Scene(-1, -1, w + 2, h + 2, shapes))
 
 

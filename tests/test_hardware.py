@@ -228,4 +228,4 @@ def test_a_look_can_be_another_or_none():
 def test_every_type_but_a_bracket_has_a_look():
     types = [getattr(generic, name) for name in generic.__all__]
     plain = {t.__name__ for t in types if hasattr(t, "look") and not t.look}
-    assert plain == {"OnRail", "ScrewedDown", "EndBracket"}
+    assert plain == {"OnRail", "ScrewedDown", "InDoor", "EndBracket"}

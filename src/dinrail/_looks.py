@@ -170,20 +170,54 @@ def _disconnect(w: float, h: float, n: int) -> list[Shape]:
     return [*_across(w, end, h - end), plate, handle]
 
 
+def _hmi(w: float, h: float, n: int) -> list[Shape]:
+    edge = 0.1 * min(w, h)
+    return [Rect(DARK, edge, edge, w - 2 * edge, h - 2 * edge)]
+
+
+def _controller(w: float, h: float, n: int) -> list[Shape]:
+    """Two rows of digits above its keys."""
+    key, y = 0.15 * w, 0.76 * h
+    keys = [Rect(LINE, (0.11 + 0.21 * i) * w, y, key, 0.11 * h, radius=1) for i in range(4)]
+    return [Rect(DARK, 0.15 * w, 0.14 * h, 0.7 * w, 0.46 * h), *keys]
+
+
+def _ring(w: float, h: float, size: float, style: str = LINE) -> Shape:
+    return Circle(style, w / 2, h / 2, size * min(w, h) / 2)
+
+
+def _pushbutton(w: float, h: float, n: int) -> list[Shape]:
+    return [_ring(w, h, 0.8, DARK)]
+
+
+def _selector(w: float, h: float, n: int) -> list[Shape]:
+    wide, high = 0.2 * min(w, h), 0.74 * min(w, h)
+    return [_ring(w, h, 0.8), Rect(DARK, (w - wide) / 2, (h - high) / 2, wide, high, radius=1)]
+
+
+def _pilot_light(w: float, h: float, n: int) -> list[Shape]:
+    return [_ring(w, h, 0.8), _ring(w, h, 0.55)]
+
+
 LOOKS: dict[str, Look] = {
     "breaker": _breaker,
     "contactor": _contactor,
+    "controller": _controller,
     "disconnect": _disconnect,
     "drive": _drive,
     "ethernet switch": _ethernet_switch,
     "fuse": _fuse,
+    "hmi": _hmi,
     "motor protector": _motor_protector,
     "overload": _overload,
+    "pilot light": _pilot_light,
     "plc": _plc,
     "plc card": _plc_card,
     "power block": _power_block,
     "power supply": _power_supply,
+    "pushbutton": _pushbutton,
     "relay": _relay,
+    "selector": _selector,
     "starter": _starter,
     "terminal": _terminal,
     "timer": _timer,

@@ -1,0 +1,215 @@
+"""Draw a door as a sheet of plain shapes, full size, seen from the outside.
+
+The numbers at the top and at the left go to the centers of the cutouts. What is on the panel behind
+the door is in light gray.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+
+from ._check import show
+from ._door import DoorLayout, door_parts, front, name_of
+from ._layout import NEAR
+from ._lists import Row, on_tape
+from ._looks import LOOKS, moved
+from ._paper import LETTER, Paper, column_widths, spread, wrap
+from ._scene import Circle, Line, Rect, Scene, Shape, Text
+from ._tree import Device, DoorDevice
+
+
+def scene_of_door(layout: DoorLayout) -> Scene:
+    return _DoorSheet(layout).draw()
+
+
+@dataclass
+class _DoorSheet(Paper):
+    layout: DoorLayout
+    out: list[Shape] = field(default_factory=list)
+
+    def __post_init__(self) -> None:
+        self.door = self.layout.door
+        self.em = max(6.0, max(self.door.width, self.door.height) / 62)
+        self.errors = [f for f in self.layout.findings if f.level == "error"]
+        self.wrong = {item for f in self.errors for item in f.items}
+
+    def size(self, mm: float) -> str:
+        return on_tape(self.door.units, mm)
+
+    def draw(self) -> Scene:
+        em, door = self.em, self.door
+        self.behind()
+        above, before = (self.numbers(axis) for axis in (0, 1))
+        for device in door.devices:
+            self.device(device)
+        for device in door.devices:
+            self.name(device)
+        self.out.append(Rect("panel", 0, 0, door.width, door.height))
+        self.overall()
+        left, top = -before - 2 * em, -above - 2 * em
+        column = door.width + 6 * em
+        wide, low = self.column(column)
+        if self.errors:
+            top -= 3.6 * em
+            count = len(self.errors)
+            text = f"DO NOT CUT. {count} error{'s' * (count > 1)}, listed at the right."
+            middle = (left + column + wide) / 2
+            self.out.append(Rect("error-banner", left, top + em, column + wide - left, 2.6 * em))
+            self.out.append(Text("banner-text", middle, top + 2.3 * em, text, 1.6 * em))
+        low = max(low, door.height + 5 * em)
+        width, height = column + wide + em - left + em, low - top + em
+        paper = Rect("paper", left - em, top, width, height)
+        return Scene(left - em, top, width, height, (paper, *self.out))
+
+    def behind(self) -> None:
+        """What is on the panel, under everything else."""
+        for p in self.layout.panel:
+            if isinstance(p.item, Device) and p.item.bracket:
+                continue
+            self.out.append(Rect("behind", p.x, p.y, p.width, p.height))
+            if isinstance(p.item, Device):
+                flat = p.width > 0.6 * p.height
+                room = (p.width if flat else p.height) / (0.68 * len(p.item.tag))
+                size = min(0.8 * self.em, 0.9 * room, 0.8 * (p.height if flat else p.width))
+                x, y = p.x + p.width / 2, p.y + p.height / 2
+                self.out.append(Text("behind-tag", x, y, p.item.tag, size, turned=not flat))
+
+    def device(self, device: DoorDevice) -> None:
+        part, (x, y) = device.part, device.at
+        left, top, right, bottom = front(device)
+        mark = "error" if device in self.wrong else ""
+        if part.round:
+            self.out.append(Circle("device", x, y, part.width / 2))
+        else:
+            self.out.append(Rect("device", left, top, right - left, bottom - top, mark=mark))
+        if part.look:
+            shapes = LOOKS[part.look](part.width, part.height, part.ways)
+            self.out += [moved(shape, left, top) for shape in shapes]
+        wide, high = part.cutout
+        if part.round:
+            self.out.append(Circle("cutout", x, y, wide / 2))
+            if mark:
+                box = (left, top, right - left, bottom - top)
+                self.out.append(Rect("outline", *box, mark=mark))
+        else:
+            self.out.append(Rect("cutout", x - wide / 2, y - high / 2, wide, high))
+        n = 0.5 * self.em
+        self.out.append(Line("hole", ((x - n, y), (x + n, y))))
+        self.out.append(Line("hole", ((x, y - n), (x, y + n))))
+
+    def name(self, device: DoorDevice) -> None:
+        """The tag and the label below the device, where they hide none of it."""
+        em, x = self.em, device.at[0]
+        y = front(device)[3] + em
+        self.out.append(Text("tag", x, y, device.tag, 1.1 * em, halo=True))
+        if device.label:
+            room = max(device.part.width, 6 * em)
+            for i, line in enumerate(wrap(device.label, room / (LETTER * 0.75 * em))):
+                at = y + (1.05 + 0.85 * i) * em
+                self.out.append(Text("detail", x, at, line, 0.75 * em, halo=True))
+
+    def numbers(self, axis: int) -> float:
+        """The numbers of the centers, at the top (0) or at the left (1). Return how far they reach."""
+        em = self.em
+        found: dict[float, float] = {}  # each center, and the farthest device that has it
+        for device in self.door.devices:
+            at = round(device.at[axis], 3)
+            found[at] = max(found.get(at, 0.0), device.at[1 - axis])
+        if not found:
+            return 0.0
+
+        def spot(along: float, out: float) -> tuple[float, float]:
+            return (along, out) if axis == 0 else (out, along)
+
+        jog = 1.6 * em
+        for at, place, _ in spread(((at, "") for at in found), 1.5 * em):
+            points = (spot(at, found[at]), spot(at, -jog / 2), spot(place, -jog))
+            self.out.append(Line("dim", points))
+            where, anchor = spot(place, -jog - 0.3 * em), "start" if axis == 0 else "end"
+            self.out.append(Text("size", *where, self.size(at), em, anchor, turned=axis == 0))
+        longest = max(len(self.size(at)) for at in found)
+        return jog + 0.3 * em + LETTER * longest * em
+
+    def overall(self) -> None:
+        door, em = self.door, self.em
+        y, x = door.height + 2.4 * em, door.width + 2.4 * em
+        self.span("dim", (0, y), (door.width, y))
+        self.span("dim", (x, 0), (x, door.height))
+        for at in (0, door.width):
+            self.out.append(Line("dim", ((at, door.height + 0.5 * em), (at, y + 0.5 * em))))
+        for at in (0, door.height):
+            self.out.append(Line("dim", ((door.width + 0.5 * em, at), (x + 0.5 * em, at))))
+        wide, high = f"{self.size(door.width)} wide", f"{self.size(door.height)} high"
+        self.out.append(Text("size", door.width / 2, y, wide, em, halo=True))
+        self.out.append(Text("size", x, door.height / 2, high, em, turned=True, halo=True))
+        self.out.append(Circle("origin", 0, 0, 0.35 * em))
+        self.out.append(Text("size", -0.5 * em, -0.8 * em, "0,0", 0.8 * em, "end"))
+
+    # ---- The column ----
+
+    def column(self, x: float) -> tuple[float, float]:
+        door, em = self.door, self.em
+        small = 0.78 * em
+        parts: list[Row] = [
+            (tags, n, name or "not chosen yet", what)
+            for name, n, what, tags in door_parts(door)[1:]
+        ]
+        lists: list[tuple[str, list[Row]]] = [
+            ("Cutouts, by their centers", self.cutout_rows()),
+            ("Behind the door", self.behind_rows()),
+            ("Parts", [("Tag", "Qty", "Part", ""), *parts]),
+        ]
+        tables = [(name, rows, column_widths(rows, small)) for name, rows in lists if len(rows) > 1]
+        wide = max(34 * em, *(sum(widths) for _, _, widths in tables), 0)
+        y = 0.0
+        self.out.append(Text("head", x, y + 0.8 * em, door.title or "Door", 1.7 * em, "start"))
+        y += 2.6 * em
+        about = [
+            ("Door", f"{self.size(door.width)} x {self.size(door.height)} {door.units}"),
+            ("Sizes", "inches" if door.units == "in" else "mm"),
+            ("Seen from", "the outside"),
+        ]
+        if door.depth is not None:
+            about.append(
+                ("Room", f"{self.size(door.depth)} {door.units} from the panel to the door")
+            )
+        for name, value in about:
+            self.out.append(Text("head", x, y, name, small, "start"))
+            self.out.append(Text("text", x + 7 * em, y, value, small, "start"))
+            y += 1.4 * small
+        y += 0.6 * em
+        if self.errors:
+            y = self.lines("Errors", "error-text", [f.text for f in self.errors], x, y, wide, small)
+        for name, rows, widths in tables:
+            y = self.table(name, rows, widths, x, y, wide, small)
+        if door.notes:
+            y = self.lines("Notes", "head", list(door.notes), x, y, wide, small)
+        return wide, y
+
+    def cutout_rows(self) -> list[Row]:
+        rows: list[Row] = [("Tag", "From left", "From top", "Cutout")]
+        for device in self.door.devices:
+            part, unit = device.part, device.part.unit
+            wide, high = (f"{round(mm / unit, 3):g}" for mm in part.cutout)
+            hole = f"{wide} {part.units} round" if part.round else f"{wide} x {high} {part.units}"
+            rows.append((device.tag, *(self.size(mm) for mm in device.at), hole))
+        return rows
+
+    def behind_rows(self) -> list[Row]:
+        """The room behind each device, to what is nearest, and what the makers ask for."""
+        layout, rows = self.layout, [("Tag", "Reaches in", "Behind it", "Room left", "Recommended")]
+        if self.door.depth is None:
+            return []
+        for device in self.door.devices:
+            deep = device.part.depth
+            if deep is None:
+                rows.append((device.tag, "not known", "", "check it", ""))
+                continue
+            near = layout.nearest(device)
+            free = self.door.depth - deep if near is None or near.free is None else near.free
+            what = name_of(near.other) if near else "the back panel"
+            left = show(self.door, free) if free > -NEAR else f"hits by {show(self.door, -free)}"
+            blind = any(b.device is device and b.free is None for b in layout.behind)
+            asked = show(self.door, near.maker) if near and near.maker else ""
+            rows.append((device.tag, show(self.door, deep), what, left + "?" * blind, asked))
+        return list(rows)
