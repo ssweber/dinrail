@@ -96,9 +96,12 @@ class Fuse(OnRail):
 
 
 class PowerSupply(OnRail):
+    """A DC power supply. It doesn't count as a part that gives off heat, because makers of PLCs sell
+    supplies that clip onto the PLC. `heat=True` changes that for a hot one.
+    """
+
     what = "Power supply"
     look = "power supply"
-    heat = True
 
 
 class Plc(OnRail):

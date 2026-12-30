@@ -32,15 +32,15 @@ def test_the_drawing_dimensions_each_centerline_from_the_corner(panel):
     texts = words(panel.layout())
     # Down and across, each number with what it is the center of.
     pairs = set(zip(texts, texts[1:], strict=False))
-    for at in ("1 3/4", "13", "26 1/4", "19 7/8"):
+    for at in ("1 3/4", "13 5/8", "26 1/4", "19 7/8"):
         assert (at, "center of duct") in pairs
     assert ("8 1/4", "center of rail") in pairs
-    assert ("18 7/8", "center of rail") in pairs
+    assert ("18 3/4", "center of rail") in pairs
     assert ("23 1/8", "center of rail") in pairs
     # The length of each rail is along the rail, and the transformer is screwed on by its edges.
     assert {"rail, cut 12 3/4", "rail, cut 16 1/2", "rail, cut 25"} <= set(texts)
     assert ("15 3/8", "left of T1") in pairs
-    assert ("4 11/16", "top of T1") in pairs
+    assert ("5", "top of T1") in pairs
 
 
 def test_the_cut_list_groups_equal_lengths(panel):
@@ -58,9 +58,9 @@ def test_the_cut_list_groups_equal_lengths(panel):
 
 def test_the_holes_are_centered_on_the_transformer(panel):
     # Its left edge is at 1 + 1.5 + 12.875 = 15.375, and it is 82.6 mm wide, so its center is at
-    # 431.825 mm. Its row is from 2.5 to 12.25, so 7.375 down. The slots are 66.8 x 63.5 mm apart.
+    # 431.825 mm. Its row is from 2.5 to 12.875, so 7.6875 down. The slots are 66.8 x 63.5 mm apart.
     spots = {(r[2], r[3]) for r in holes(panel.layout())[1:]}
-    assert spots == {(x, y) for x in ("15.686", "18.316") for y in ("6.125", "8.625")}
+    assert spots == {(x, y) for x in ("15.686", "18.316") for y in ("6.438", "8.938")}
 
 
 def test_the_parts_list_counts_terminals_and_joins_their_tags(panel):
@@ -68,10 +68,10 @@ def test_the_parts_list_counts_terminals_and_joins_their_tags(panel):
     assert ("KN-T12GRY", 22, "Terminal block", "TB1 TB2 TB3") in rows
     starter = "Contactor, auxiliary block and overload"
     assert ("SC-E04P-24VAC+SZ-A11T+TK26E", 2, starter, "C1 C2") in rows
-    # A cover for each of three groups. The brackets are 4 on the top rail, 4 on the lower one and 4
+    # A cover for each of three groups. The brackets are 5 on the top rail, 4 on the lower one and 4
     # on the vertical one.
     assert ("KN-ECT6GRY", 3, "End cover", "") in rows
-    assert ("KN-EB3", 12, "End bracket", "") in rows
+    assert ("KN-EB3", 13, "End bracket", "") in rows
 
 
 def test_the_lists_are_written_as_csv(panel, tmp_path):

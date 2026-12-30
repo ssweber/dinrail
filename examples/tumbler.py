@@ -18,14 +18,14 @@ with BackPanel(width=28, height=27, title="Tumbler, example only") as panel:
                     bracket()
                     device("CB1", part="GMCB-3D-1")
                     device("PWS1", part="PSR-24-120-3")
+                    device("PLC1", part="C0-10DD2E-D")
+                    device("AI2", part="C0-04THM")
                 device("T1", part="PH50MLI")  # screwed to the panel
             duct("1.5x3")
             with dinrail(grow=1):
                 device("ZL1", part="ZL-RTB20")
                 device("R4", part="KPR-SCE-24VACDC-1")
                 device("R5-8", part="RS4N-DE")
-                device("PLC1", part="C0-10DD2E-D")
-                device("AI2", part="C0-04THM")
                 spacer()
                 device("C1", part=STARTER)
                 device("C2", part=STARTER)

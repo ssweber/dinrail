@@ -85,6 +85,8 @@ Use these by their number, as in `device("CB1", part="GMCB-3D-1")`.
 | `011419-00` | Thermostat |
 | `787-1668-106-000` | Electronic circuit breaker, 8 channels |
 | `BW125JAGU-3P040SB` | Molded case circuit breaker, 40 A |
+| `C0-00AC` | CLICK power supply, 0.5 A |
+| `C0-01AC` | CLICK power supply, 1.3 A |
 | `C0-04THM` | CLICK temperature input module |
 | `C0-10DD2E-D` | CLICK PLC |
 | `C2-03CPU` | CLICK PLUS PLC |

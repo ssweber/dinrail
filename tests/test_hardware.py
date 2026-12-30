@@ -88,7 +88,7 @@ def test_a_part_keeps_its_own_unit_on_any_panel():
 
 
 def test_a_type_knows_how_its_parts_behave():
-    assert Contactor(**SIZE).heat and PowerSupply(**SIZE).heat
+    assert Contactor(**SIZE).heat and not PowerSupply(**SIZE).heat
     assert not Relay(**SIZE).heat and Relay(**SIZE, heat=True).heat
     assert Transformer(width=1, height=1).heat and Drive(width=1, height=1).heat
     assert Terminal(**SIZE).terminal and EndBracket(**SIZE).bracket

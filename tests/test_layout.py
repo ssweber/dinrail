@@ -47,16 +47,19 @@ def tumbler():
 # Each room is in mm from the makers' numbers, then in inches, up to the next 1/8.
 #
 # Row 1. Above: the PSR reaches 63.5 and asks for 80, so 143.5 = 5.65, up to 5.75.
-#        Below: 60.5 + 40 = 100.5 = 3.96, up to 4. T1 is 135.1 high and has 50.8 on both sides,
-#        which is 236.7 = 9.32, less than the 9.75 of the rail.
-# Row 2. Above: the CLICK CPU reaches 44.4 and asks for 76.2 to duct, so 120.6 = 4.748, up to 4.75.
-#        Below: the overload reaches 80.6 and has the shop's 50.8, so 131.4 = 5.17, up to 5.25.
-# Down:  3 ducts of 1.5 + 9.75 + 10 = 24.25. The panel has 27 - 2 = 25.
-#        The 0.75 that is left goes to row 2, 0.375 on each side of its rail.
+#        Below: the CLICK reaches 85 - 44.3 = 40.7 and asks for 76.2 to duct, so 116.9 = 4.602, up
+#        to 4.625. T1 is 135.1 high and has 50.8 on both sides, which is 236.7 = 9.32, less than
+#        the 10.375 of the rail.
+# Row 2. Above: R4 reaches 49.3 and has the shop's 50.8, so 100.1 = 3.94, up to 4.
+#        Below: the overload reaches 80.6 and has 50.8 too, so 131.4 = 5.17, up to 5.25.
+# Down:  3 ducts of 1.5 + 10.375 + 9.25 = 24.125. The panel has 27 - 2 = 25.
+#        Half of the 0.875 that is left goes above the rail of row 2, down to the grid: 0.375.
 #
 # Terminals. Left: 23.4 + 38.1 = 61.5 = 2.42, up to 2.5. Right: 20.8 + 38.1 = 58.9 = 2.32, up to 2.375.
-# Across: 26 - 3 ducts of 1.5 - 4.875 = 16.625 for the two rows. Row 2 needs 369.7, plus the 3 in to
-#         the overload, less 2 of the 4 brackets in it.
+# Across: 26 - 3 ducts of 1.5 - 4.875 = 16.625 for the two rows. In row 1, T1 is 82.6 wide and has 1/2
+#         to the duct: 95.3 = 3.75, which leaves 12.875 for the rail. On it are TB1 with its cover,
+#         31.3, CB1, 54.4, PWS1, 38, PLC1, 53.5, AI2, 27, and 4 brackets of 8 before the end of AI2,
+#         so 236.2.
 
 
 def inches(*values):
@@ -66,19 +69,38 @@ def inches(*values):
 def test_rails_are_where_the_hand_calculation_puts_them(tumbler):
     assert lines(tumbler) == inches(
         1 + 1.5 + 5.75,
-        1 + 1.5 + 9.75 + 1.5 + 0.375 + 4.75,
+        1 + 1.5 + 10.375 + 1.5 + 0.375 + 4,
         28 - 1 - 1.5 - 2.375,
     )
 
 
 def test_ducts_are_where_the_hand_calculation_puts_them(tumbler):
     across = sorted(p.y for p in ducts(tumbler) if not p.vertical)
-    assert across == inches(1, 1 + 1.5 + 9.75, 27 - 1 - 1.5)
+    assert across == inches(1, 1 + 1.5 + 10.375, 27 - 1 - 1.5)
 
 
-def test_the_row_of_the_plc_keeps_heat_away_from_it(tumbler):
-    card, starter = placed(tumbler, "AI2"), placed(tumbler, "C1")
-    assert starter.x - (card.x + card.width) == near(76.2 + 16.625 * 25.4 - 369.7 - 2 * BRACKET)
+def test_the_transformer_keeps_its_heat_away_from_the_plc(tumbler):
+    card, transformer = placed(tumbler, "AI2"), placed(tumbler, "T1")
+    gap = transformer.x - (card.x + card.width)
+    assert gap == near(12.875 * 25.4 - 236.2)
+    assert gap > 76.2
+
+
+def test_a_power_supply_can_stand_beside_a_plc(tumbler):
+    # The PSR asks for 5, and a bracket is in there.
+    supply, plc = placed(tumbler, "PWS1"), placed(tumbler, "PLC1")
+    assert plc.x - (supply.x + supply.width) == near(BRACKET)
+
+
+@pytest.mark.parametrize("part", ["C0-00AC", "C0-01AC"])
+def test_a_supply_of_the_click_clips_onto_it(part):
+    with BackPanel(width=20, height=20, grid=0) as panel, dinrail():
+        device("PS1", part=part)
+        device("PLC1", part="C0-10DD2E-D")
+    layout = panel.layout()
+    supply, plc = placed(layout, "PS1"), placed(layout, "PLC1")
+    assert plc.x == near(supply.x + 34.9)
+    assert supply.y == near(plc.y + 0.1)
 
 
 def test_devices_hang_from_the_line(tumbler):
@@ -104,10 +126,10 @@ def changed(old, new):
 def test_a_panel_that_is_too_small_says_what_it_needs():
     layout = changed("BackPanel(width=28, height=27", 'BackPanel("NP2424"')
     (error,) = texts(layout, "error")
-    # Across: 4.5 + 4.875 + 15.25 + 2. The devices of the lower rail take 369.7 mm and two more
-    # brackets, so 385.7 mm, which is 15.19 in. Down: 4.5 + 9.75 + 10 + 2.
-    assert "needs a back panel of 26.63 x 26.25 in, and this one is 21.00 x 21.00 in" in error
-    assert "takes 10.00 in, mostly for C1" in error
+    # Across: 4.5 + 4.875 + 16.125 + 2. The top rail has 236.2 mm, then 76.2 to T1, 82.6 for T1 and
+    # 12.7 to the duct, so 407.7 mm, which is 16.05 in. Down: 4.5 + 10.375 + 9.25 + 2.
+    assert "needs a back panel of 27.50 x 26.13 in, and this one is 21.00 x 21.00 in" in error
+    assert "takes 10.38 in, mostly for PWS1" in error
 
 
 def spots(layout):
@@ -115,8 +137,8 @@ def spots(layout):
 
 
 def test_a_device_added_in_free_space_moves_nothing(tumbler):
-    supply = 'device("PWS1", part="PSR-24-120-3")'
-    after = spots(changed(supply, supply + '; device("CB2", part="GMCB-3D-1")'))
+    relays = 'device("R5-8", part="RS4N-DE")'
+    after = spots(changed(relays, relays + '; device("CB2", part="GMCB-3D-1")'))
     assert after.pop("CB2")
     assert after == spots(tumbler)
 
@@ -125,21 +147,21 @@ def test_a_device_added_in_free_space_moves_nothing(tumbler):
 #
 # Tight has 25.4 above and below every part. In inches, up to the next 1/8:
 # Row 1: T1 needs 135.1 + 50.8 = 185.9 = 7.32, so 7.375. The PSR needs 3.5 + 3.5.
-# Row 2: the CLICK reaches 44.4 and its battery door needs 38.1, so 82.5 = 3.248, so 3.25.
-#        The overload reaches 80.6, so 106.0 = 4.17, so 4.25.
-# Down:   4.5 + 7.375 + 7.5 + 2 = 21.375.
+# Row 2: R4 reaches 49.3, so 74.7 = 2.94, so 3. The overload reaches 80.6, so 106.0 = 4.17, so 4.25.
+# Down:   4.5 + 7.375 + 7.25 + 2 = 21.125.
 # Terminals: 23.4 + 25.4 = 1.92, so 2, and 20.8 + 25.4 = 1.82, so 1.875.
-# Across: 4.5 + 3.875 + 14.625 + 2 = 25. The heat gaps stay.
+# Across: 4.5 + 3.875 + 16.125 + 2 = 26.5. The heat gap to T1 stays.
 
 
 def test_tight_spacing_saves_room_and_lists_what_it_goes_under():
     size = "BackPanel(width=28, height=27"
     layout = changed(size, 'BackPanel(width=10, height=10, spacing="tight"')
-    assert "needs a back panel of 25.63 x 21.38 in" in texts(layout, "error")[0]
+    assert "needs a back panel of 26.50 x 21.13 in" in texts(layout, "error")[0]
     layout = changed(size, 'BackPanel(width=27, height=21.5, spacing="tight"')
     (warning,) = texts(layout, "warning")
     # Half of the 0.125 that is left is less than a step of the grid, so the rail stays.
-    assert "PLC1 has 1.50 of 3.00 in above it" in warning
+    # The rail is 3.625 below the duct, half of the row of T1 on the grid, and the CLICK reaches 44.3.
+    assert "PLC1 has 1.88 of 3.00 in above it" in warning
     assert "CB1" not in warning
     assert not texts(layout, "error")
 
