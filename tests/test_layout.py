@@ -8,13 +8,14 @@ from xml.etree import ElementTree
 
 import pytest
 
-from dinrail import BackPanel, LayoutError, Spacing, device, dinrail, duct, row, spacer
+from dinrail import BackPanel, LayoutError, Spacing, bracket, device, dinrail, duct, row, spacer
 from dinrail._parts import PARTS, Needs, RailPart
 
 EXAMPLE = Path(__file__).parent.parent / "examples" / "tumbler.py"
 STARTER = "SC-E04P-24VAC+SZ-A11T+TK26E"
 MARGIN = 25.4
 DUCT = 38.1
+BRACKET = 8  # wide, and one stands at each end of a group of devices
 
 
 def near(value):
@@ -77,7 +78,7 @@ def test_ducts_are_where_the_hand_calculation_puts_them(tumbler):
 
 def test_the_row_of_the_plc_keeps_heat_away_from_it(tumbler):
     card, starter = placed(tumbler, "AI2"), placed(tumbler, "C1")
-    assert starter.x - (card.x + card.width) == near(76.2 + 15.625 * 25.4 - 369.7)
+    assert starter.x - (card.x + card.width) == near(76.2 + 15.625 * 25.4 - 369.7 - 2 * BRACKET)
 
 
 def test_devices_hang_from_the_line(tumbler):
@@ -103,8 +104,9 @@ def changed(old, new):
 def test_a_panel_that_is_too_small_says_what_it_needs():
     layout = changed("BackPanel(width=27, height=27", 'BackPanel("NP2424"')
     (error,) = texts(layout, "error")
-    # Across: 4.5 + 4.875 + 14.625 + 2. Down: 4.5 + 9.75 + 10 + 2.
-    assert "needs a back panel of 26.00 x 26.25 in, and this one is 21.00 x 21.00 in" in error
+    # Across: 4.5 + 4.875 + 15.25 + 2. The devices of the lower rail take 369.7 mm and two brackets,
+    # so 385.7 mm, which is 15.19 in. Down: 4.5 + 9.75 + 10 + 2.
+    assert "needs a back panel of 26.62 x 26.25 in, and this one is 21.00 x 21.00 in" in error
     assert "takes 10.00 in, mostly for C1" in error
 
 
@@ -133,7 +135,7 @@ def test_a_device_added_in_free_space_moves_nothing(tumbler):
 def test_tight_spacing_saves_room_and_lists_what_it_goes_under():
     size = "BackPanel(width=27, height=27"
     layout = changed(size, 'BackPanel(width=10, height=10, spacing="tight"')
-    assert "needs a back panel of 25.00 x 21.38 in" in texts(layout, "error")[0]
+    assert "needs a back panel of 25.62 x 21.38 in" in texts(layout, "error")[0]
     layout = changed(size, 'BackPanel(width=27, height=21.5, spacing="tight"')
     (warning,) = texts(layout, "warning")
     # Half of the 0.125 that is left is less than a step of the grid, so the rail stays.
@@ -241,7 +243,7 @@ def test_a_spacer_on_a_rail_pushes_the_next_device_to_the_end():
             spacer()
             device("CB2", part="GMCB-3D-1")
     last = placed(panel.layout(), "CB2")
-    assert last.x + last.width == near(508 - MARGIN)
+    assert last.x + last.width == near(508 - MARGIN - BRACKET)
 
 
 def test_a_rail_fills_unless_it_has_a_length():
@@ -260,7 +262,7 @@ def test_a_rail_that_is_too_short_is_an_error():
             device("CB1", part="GMCB-3D-1")
             device("CB2", part="GMCB-3D-1")
     assert texts(panel.layout(), "error") == [
-        "The rail is 4.00 in long, and its devices need 4.28 in."
+        "The rail is 4.00 in long, and its devices need 4.91 in."  # 2 x 54.4 + 2 x 8
     ]
 
 
@@ -275,7 +277,7 @@ def test_a_vertical_rail_makes_a_quarter_turn_clockwise():
     first, second = placed(layout, "CB1"), placed(layout, "CB2")
     line = MARGIN + 25.4 + 50.8 + 39.8
     assert lines(layout) == [near(line)]
-    assert (first.y, second.y) == (near(MARGIN), near(MARGIN + 54.4))
+    assert (first.y, second.y) == (near(MARGIN + BRACKET), near(MARGIN + BRACKET + 54.4))
     assert first.x + first.width - line == near(41.2)  # the top of the breaker faces right
 
 
@@ -397,7 +399,7 @@ def test_wrong_devices_are_found_and_still_drawn():
     assert "T1 (PH50MLI) doesn't clip onto a rail" in transformer
     assert "CB1 is already placed at" in twice
     assert "CB2 (GMCB-3D-1) clips onto a rail" in loose
-    assert sum(hasattr(p.item, "tag") for p in layout.placed) == 5
+    assert sum(bool(getattr(p.item, "tag", "")) for p in layout.placed) == 5
 
 
 def test_a_finding_names_the_line_of_the_layout_file():
@@ -480,10 +482,10 @@ def test_each_group_of_terminals_gets_an_end_bracket_on_both_sides():
         device("TB2", part="KN-T12GRY", count=2)  # shares the one between them
         spacer(1)
         device("TB3", part="KN-T12GRY")
-    assert tags_of(panel) == ["CB1", "|", "TB1", "|", "TB2", "|", "|", "TB3", "|"]
+    assert tags_of(panel) == ["|", "CB1", "|", "TB1", "|", "TB2", "|", "|", "TB3", "|"]
     layout = panel.layout()
-    # 25.4 margin, the breaker of 54.4 and a bracket of 8. The cover adds 1.3 to four terminals.
-    assert placed(layout, "TB1").x == near(25.4 + 54.4 + 8)
+    # 25.4 margin, the breaker of 54.4 and a bracket of 8 on both sides of it. The cover adds 1.3 to four terminals.
+    assert placed(layout, "TB1").x == near(25.4 + 8 + 54.4 + 8)
     assert placed(layout, "TB1").width == near(4 * 5 + 1.3)
     # The spacer of 1 in is between the brackets.
     after = placed(layout, "TB2").x + 2 * 5 + 1.3
@@ -496,6 +498,59 @@ def test_a_bracket_that_you_place_yourself_is_not_doubled():
         device("TB1", part="KN-T12GRY", count=4)
         device("EB2", part="KN-EB3")
     assert tags_of(panel) == ["EB1", "TB1", "EB2"]
+
+
+def fitted(*parts, **options):
+    """What is on a rail with these parts, where a number is a spacer and "|" a bracket."""
+    with BackPanel(width=36, height=20, **options) as panel, dinrail():
+        for i, part in enumerate(parts):
+            if part == "|":
+                bracket()
+            elif isinstance(part, int):
+                spacer(part)
+            else:
+                device(f"D{i}", part=part)
+    return panel
+
+
+CLICK, CARD, BREAKER, SUPPLY = "C0-10DD2E-D", "C0-04THM", "GMCB-3D-1", "PSR-24-120-3"
+
+
+@pytest.mark.parametrize(
+    ("parts", "tags"),
+    [
+        ((CLICK, CARD, CARD), ["|", "D0", "D1", "D2", "|"]),  # they lock together, but can slide
+        ((BREAKER, 2, BREAKER), ["|", "D0", "|", "|", "D2", "|"]),
+        ((BREAKER, "|", BREAKER), ["|", "D0", "|", "D2", "|"]),
+        ((BREAKER, "|", "|", BREAKER), ["|", "D0", "|", "|", "D3", "|"]),  # as a wider space
+        (("|", BREAKER, "|", 2, BREAKER), ["|", "D1", "|", "|", "D4", "|"]),  # yours isn't doubled
+        ((BREAKER, SUPPLY), ["|", "D0", "|", "D1", "|"]),  # the maker asks for 5 mm
+        ((SUPPLY, STARTER), ["|", "D0", "|", "|", "D1", "|"]),  # and for 25 mm to a hot part
+    ],
+)
+def test_brackets_hold_what_could_slide(parts, tags):
+    assert tags_of(fitted(*parts)) == tags
+
+
+def between(panel, a, b):
+    first, second = (placed(panel.layout(), tag) for tag in (a, b))
+    return second.x - first.x - first.width
+
+
+def test_a_bracket_fills_the_gap_that_a_maker_asks_for():
+    assert between(fitted(BREAKER, SUPPLY), "D0", "D1") == near(8)  # 5 asked
+    assert between(fitted(BREAKER, SUPPLY, end_brackets=False), "D0", "D1") == near(5)
+
+
+def test_a_bracket_does_not_hide_a_hot_neighbor():
+    for parts, last in ((SUPPLY, STARTER), "D1"), ((SUPPLY, "|", STARTER), "D2"):
+        assert between(fitted(*parts), "D0", last) == near(25)
+
+
+def test_a_bracket_belongs_on_a_rail():
+    with pytest.raises(LayoutError, match="clips onto a rail"):
+        with BackPanel(width=20, height=20):
+            bracket()
 
 
 def test_end_brackets_can_be_left_out():

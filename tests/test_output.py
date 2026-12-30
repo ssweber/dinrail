@@ -62,9 +62,10 @@ def test_the_parts_list_counts_terminals_and_joins_their_tags(panel):
     assert ("KN-T12GRY", 22, "Terminal block", "TB1 TB2 TB3") in rows
     starter = "Contactor, auxiliary block and overload"
     assert ("SC-E04P-24VAC+SZ-A11T+TK26E", 2, starter, "C1 C2") in rows
-    # Three groups, each with a cover and a bracket on both sides.
+    # A cover for each of three groups. The brackets are 4 on the top rail, 4 on the lower one and 4
+    # on the vertical one.
     assert ("KN-ECT6GRY", 3, "End cover", "") in rows
-    assert ("KN-EB3", 6, "End bracket", "") in rows
+    assert ("KN-EB3", 12, "End bracket", "") in rows
 
 
 def test_the_lists_are_written_as_csv(panel, tmp_path):
