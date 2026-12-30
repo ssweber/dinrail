@@ -94,7 +94,8 @@ with Panel(width=21, height=27):
 - `Panel` and `Door` are the outer blocks. They are capitalized, as `Sheet` is in ferrule and `Panel` is in pycmore. The blocks and calls inside them are lower case.
 - A panel stacks its items from top to bottom. `row` and `column` nest as in pycmore.
 - `duct` is one word for both directions. The block that it sits in decides: it runs across in a panel or a column, and down in a row. The nesting decides which duct runs the full length and which one butts against it.
-- You arrange the devices, and dinrail keeps your order. The usual habits are line voltage at the top and terminals at the bottom, and the examples follow them.
+- `rail` follows the same rule as `duct`: it runs across in a panel or a column, and down in a row. A rail that runs down holds the field terminals at the side of the panel, with a duct on each side of it: one for the field wires, one for the panel's own. Its parts make a quarter turn with it. A part that the maker wants upright gets a warning there.
+- You arrange the devices, and dinrail keeps your order. The examples follow the usual habits: line voltage at the top, the bus bar or terminals that feed the control breaker to its left, and field terminals at the bottom or down one side.
 - `grow` shares the space that is left. On a rail, a `spacer()` does this, and it marks the room for later devices.
 - A `rail` with `grow` puts its extra height half above and half below the devices.
 - The panel has a fixed size. dinrail never moves a device to another rail and never picks a larger panel. When a layout doesn't fit, the finding gives the size that it needs at the recommended spacing.
@@ -158,6 +159,20 @@ The real Tumbler box is not the target. It is built at the minimum size. It is s
 
 **Done:** the drawing matches the hand calculation, and a panel builder reads the dimensions without asking a question.
 
+## Reference layouts
+
+Published drawings say what is normal. They stay on our own disks, never in the repo.
+
+| Drawing | What it shows |
+| --- | --- |
+| [AutomationDirect AMC demo panel](https://cdn.automationdirect.com/static/video-resources/VID-EN-0019%20Build%20Control%20Panel/VID-EN-0019_BOM_Schematics_Wiring_Etc.pdf), PDF page 9 | a full subpanel, in inches. The centerlines of rails and ducts are dimensioned from the top edge. 3 in between the motion controller and the duct. Terminals at the bottom. |
+| [Precision Digital UL 508A panel](https://predig.com/files/PDEA-A5PVA6-PL-1FGYRH-H-R.pdf), sheet 6 | a small subpanel. The rail centerlines are dashed and dimensioned from the bottom edge. The duct lengths are dimensioned. 1 in between the breaker and the duct. |
+| [LANL E-6055](https://engstandards.lanl.gov/drawings_details/IC_pdf/E-6055-r0_IC.pdf) | the panel and its door, side by side. The 480 V and 120 V terminal strips run down the right side, along a vertical duct. |
+| [Hybrid PLC text, chapter 9](https://hybridplc.org/wp-content/uploads/chap9_S.pdf), pages 18 and 19 | a terminal strip down one side with a duct on both sides, one of them kept for field wires |
+| [AutomationDirect design guide](https://support.automationdirect.com/docs/controlsystemdesign.pdf), pages 20 and 21 | higher voltages toward the top, away from the electronics |
+
+The AMC panel is a second answer key: its layout, written in dinrail, should give the dimensions that the sheet prints. A photo of the real Tumbler box shows the opposite case, a panel packed at the minimum size.
+
 ## Order of work
 
 1. Part data for the first example: sizes, rail positions and gaps, each with its source.
@@ -194,5 +209,5 @@ A trial on 2026-12-30 showed that this can work, and that it isn't ready:
 Each has a suggested answer.
 
 1. **Units.** Parts in mm, as makers print them, and the panel in inches or mm? *Suggested: a part is always in mm. `Panel(..., units="in")` sets the unit of every other number in the file and of the drawing.*
-2. **Where dimensions start.** *Suggested: the top left corner of the panel.*
+2. **Where dimensions start.** The AMC sheet measures down from the top edge, and Precision Digital up from the bottom. *Suggested: the top left corner of the panel, to the centerline of each rail and duct.*
 3. **Holes in rail and duct.** Do you want each screw position, or only the centerline and the length? *Suggested: only the centerline and the length at first. Devices that are screwed to the panel get their holes.*
