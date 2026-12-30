@@ -101,7 +101,7 @@ def changed(old, new):
 
 
 def test_a_panel_that_is_too_small_says_what_it_needs():
-    layout = changed("BackPanel(width=27, height=27)", 'BackPanel("NP2424")')
+    layout = changed("BackPanel(width=27, height=27", 'BackPanel("NP2424"')
     (error,) = texts(layout, "error")
     # Across: 4.5 + 4.875 + 14.625 + 2. Down: 4.5 + 9.75 + 10 + 2.
     assert "needs a back panel of 26.00 x 26.25 in, and this one is 21.00 x 21.00 in" in error
@@ -462,4 +462,69 @@ def test_the_drawing_is_full_size_and_always_the_same(tumbler, tmp_path, capsys)
     width = float(root.attrib["width"].removesuffix("mm"))
     assert width == near(float(root.attrib["viewBox"].split()[2]))
     words = {t.text for t in root.iter("{http://www.w3.org/2000/svg}text")}
-    assert {"CB1", "PLC1", "TB3", "R5-8"} <= words
+    assert {"CB1", "PLC1", "TB3 (6)", "R5-8"} <= words
+
+
+# ---- End brackets, end covers and room for a screwdriver ----
+
+
+def tags_of(panel):
+    (rail,) = [p.item for p in panel.layout().placed if p.line is not None]
+    return [d.tag or "|" for d in rail.devices]
+
+
+def test_each_group_of_terminals_gets_an_end_bracket_on_both_sides():
+    with BackPanel(width=20, height=20) as panel, dinrail():
+        device("CB1", part="GMCB-3D-1")
+        device("TB1", part="KN-T12GRY", count=4)
+        device("TB2", part="KN-T12GRY", count=2)  # shares the one between them
+        spacer(1)
+        device("TB3", part="KN-T12GRY")
+    assert tags_of(panel) == ["CB1", "|", "TB1", "|", "TB2", "|", "|", "TB3", "|"]
+    layout = panel.layout()
+    # 25.4 margin, the breaker of 54.4 and a bracket of 8. The cover adds 1.3 to four terminals.
+    assert placed(layout, "TB1").x == near(25.4 + 54.4 + 8)
+    assert placed(layout, "TB1").width == near(4 * 5 + 1.3)
+    # The spacer of 1 in is between the brackets.
+    after = placed(layout, "TB2").x + 2 * 5 + 1.3
+    assert placed(layout, "TB3").x == near(after + 8 + 25.4 + 8)
+
+
+def test_a_bracket_that_you_place_yourself_is_not_doubled():
+    with BackPanel(width=20, height=20) as panel, dinrail():
+        device("EB1", part="KN-EB3")
+        device("TB1", part="KN-T12GRY", count=4)
+        device("EB2", part="KN-EB3")
+    assert tags_of(panel) == ["EB1", "TB1", "EB2"]
+
+
+def test_end_brackets_can_be_left_out():
+    with BackPanel(width=20, height=20, end_brackets=False) as panel, dinrail():
+        device("TB1", part="KN-T12GRY", count=4)
+    assert tags_of(panel) == ["TB1"]
+
+
+def test_a_bracket_asks_for_no_space_above_or_below():
+    def height(brackets):
+        with BackPanel(width=20, height=20, end_brackets=brackets) as panel:
+            duct("1x3")
+            with dinrail():
+                device("TB1", part="KN-T12GRY", count=4)
+            duct("1x3")
+        return lines(panel.layout())
+
+    assert height(True) == height(False)
+
+
+@pytest.mark.parametrize(
+    ("spacing", "gap"), [("normal", 0.5), ("tight", 0.5), (Spacing(2, 1, beside=1), 1)]
+)
+def test_a_screwed_down_part_keeps_room_to_the_duct_beside_it(spacing, gap):
+    with BackPanel(width=20, height=20, spacing=spacing, grid=0) as panel:
+        with row(grow=1):
+            with dinrail():
+                device("CB1", part="GMCB-3D-1")
+            device("T1", part="PH50MLI")
+            duct("1x3")
+    t1 = placed(panel.layout(), "T1")
+    assert t1.x + t1.width == near((20 - 1 - 1 - gap) * 25.4)

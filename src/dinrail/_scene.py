@@ -14,24 +14,39 @@ class Style:
     width: float = 0.0
     fill: str = ""
     dash: tuple[float, ...] = ()
+    bold: bool = False
+    see_through: bool = False  # half of what is behind it shows
 
 
 STYLES = {
-    "panel": Style("#000", 0.8, "#fff"),
-    "margin": Style("#999", 0.25, dash=(3, 2)),
-    "bolt": Style("#000", 0.4, "#fff"),
-    "duct": Style("#666", 0.35, "#d9dbdf"),
-    "rail": Style("#998", 0.25, "#efe9d2"),
-    "device": Style("#000", 0.45, "#fff"),
-    "unit": Style("#000", 0.15),
-    "line": Style("#c00", 0.25, dash=(8, 1.5, 1.5, 1.5)),
-    "hole": Style("#06c", 0.35),
-    "dim": Style("#06c", 0.2),
-    "tag": Style(fill="#000"),
-    "size": Style(fill="#06c"),
-    "length": Style(fill="#333"),
+    "paper": Style(fill="#fff"),
+    "panel": Style("#000", 1.4),
+    "margin": Style("#777", 0.35, dash=(4, 3)),
+    "bolt": Style("#000", 0.6, "#fff"),
+    "duct": Style("#555", 0.5, "#d9dbdf"),
+    "rail": Style("#776", 0.4, "#e6dcb8"),
+    "device": Style("#000", 0.7, "#fff"),
+    "unit": Style("#000", 0.2),
+    "center": Style("#c00", 0.3, dash=(10, 2, 2, 2)),
+    "hole": Style("#04a", 0.6),
+    "dim": Style("#04a", 0.35),
+    "bar": Style("#000", 0.5, "#000"),
+    "rule": Style("#000", 0.35),
+    "low": Style("#b45000", 0.8),
+    "outside": Style(fill="#f6b8b8", see_through=True),
+    "error-banner": Style(fill="#c00000"),
+    "warning-banner": Style(fill="#b45000"),
+    "tag": Style(fill="#000", bold=True),
+    "size": Style(fill="#04a", bold=True),
+    "detail": Style(fill="#333"),
+    "text": Style(fill="#000"),
+    "head": Style(fill="#000", bold=True),
+    "low-size": Style(fill="#b45000", bold=True),
+    "error-text": Style(fill="#c00000", bold=True),
+    "banner-text": Style(fill="#fff", bold=True),
 }
-WRONG = Style("#c00", 0.9)  # the outline of a shape that a finding is about
+Mark = Literal["", "error", "warning"]
+MARKS = {"error": Style("#c00000", 1.6), "warning": Style("#b45000", 1.4)}  # a marked outline
 
 
 @dataclass(frozen=True)
@@ -41,7 +56,7 @@ class Rect:
     y: float
     width: float
     height: float
-    wrong: bool = False
+    mark: Mark = ""
 
 
 @dataclass(frozen=True)

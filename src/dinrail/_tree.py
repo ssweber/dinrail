@@ -25,6 +25,7 @@ UNITS = {"in": INCH, "mm": 1.0}
 MARGIN = {"in": 1.0, "mm": 25.0}
 GRID = {"in": 1 / 8, "mm": 1.0}
 CUT_SHORT = {"in": 1 / 8, "mm": 3.0}
+BESIDE = {"in": 0.5, "mm": 12.0}
 RAIL_WIDTH = 35.0
 BOLT_ROOM = 0.5 * INCH  # kept free around the center of a bolt, for its nut
 
@@ -40,7 +41,8 @@ class Spacing:
     """How a shop spaces its parts, in the panel's unit.
 
     `duct` is the space above and below a part, up to the duct. `terminals` is the same for terminal
-    blocks. With `makers`, a maker's recommendation comes first, and these numbers are for the parts
+    blocks. `beside` is between a part that is screwed to the panel and the duct next to it, 1/2 in or
+    12 mm if you don't give it. With `makers`, a maker's recommendation comes first, and these numbers are for the parts
     that have none. Without it, these numbers win, and dinrail lists the recommendations that they
     go under. The space that a part needs to be used is always kept.
     """
@@ -48,6 +50,7 @@ class Spacing:
     duct: float
     terminals: float
     makers: bool = True
+    beside: float | None = None
 
 
 SPACINGS = {
@@ -81,6 +84,15 @@ class Device:
     name: str
     count: int
     site: Site
+
+    @property
+    def bracket(self) -> bool:
+        return isinstance(self.part, RailPart) and self.part.bracket
+
+    @property
+    def label(self) -> str:
+        """What a finding calls it."""
+        return self.tag or "An end bracket"
 
 
 @dataclass(eq=False)
@@ -140,6 +152,16 @@ class Rail(_Block):
     def devices(self) -> list[Device]:
         return [i for i in self.items if isinstance(i, Device)]
 
+    def __exit__(
+        self,
+        kind: type[BaseException] | None,
+        error: BaseException | None,
+        trace: TracebackType | None,
+    ) -> None:
+        if kind is None and _panel().end_brackets:
+            self.items = _with_brackets(self.items)
+        super().__exit__(kind, error, trace)
+
 
 Node = Box | Rail | Duct | Device | Spacer
 T = TypeVar("T", Box, Rail, Duct, Device, Spacer)
@@ -157,6 +179,11 @@ class BackPanel(_Block):
     Rails and ducts sit on a `grid` of 1/8 in or 1 mm, so that a tape measure can find them. A gap
     grows to reach it, and never shrinks. A rail or a duct that fits between two things is `cut_short`
     by 1/8 in or 3 mm, and its length is on the grid too. 0 turns either one off.
+
+    Each group of terminals gets an end bracket on both sides, unless `end_brackets` is False. Two
+    groups that touch share the one between them.
+
+    `title`, `drawing`, `revision` and `date` are text for the title block, printed as you write it.
     """
 
     def __init__(
@@ -170,6 +197,11 @@ class BackPanel(_Block):
         spacing: str | Spacing = "normal",
         grid: float | None = None,
         cut_short: float | None = None,
+        end_brackets: bool = True,
+        title: str = "",
+        drawing: str = "",
+        revision: str = "",
+        date: str = "",
     ) -> None:
         super().__init__(_site())
         if _stack:
@@ -205,6 +237,9 @@ class BackPanel(_Block):
         self.grid = _not_negative("grid", GRID[units] if grid is None else grid) * UNITS[units]
         short = CUT_SHORT[units] if cut_short is None else cut_short
         self.cut_short = _not_negative("cut_short", short) * UNITS[units]
+        self.end_brackets = end_brackets
+        self.title = title
+        self.stated = {"Drawing": drawing, "Revision": revision, "Date": date}
         self.body = Box(self.site, along=Y)
 
     def layout(self) -> Layout:
@@ -305,6 +340,27 @@ def device(tag: str, *, part: str | RailPart | PanelPart | None = None, count: i
     _add(Device(tag, known, name, count, _site()))
 
 
+def _with_brackets(items: list[Device | Spacer]) -> list[Device | Spacer]:
+    """Put an end bracket on each side of the terminals, where there is none yet."""
+    out: list[Device | Spacer] = []
+    owed: Device | None = None  # what goes after the group of terminals before this item
+    for item in items:
+        here = isinstance(item, Device) and item.bracket
+        if owed and not here:
+            out.append(owed)
+        owed = None
+        name = (
+            item.part.ends if isinstance(item, Device) and isinstance(item.part, RailPart) else ""
+        )
+        if name and isinstance(item, Device):
+            before = out[-1] if out else None
+            if not (isinstance(before, Device) and before.bracket):
+                out.append(Device("", PARTS[name], name, 1, item.site))
+            owed = Device("", PARTS[name], name, 1, item.site)
+        out.append(item)
+    return [*out, owed] if owed else out
+
+
 def spacer(size: float | None = None, *, grow: float | None = None) -> None:
     """Free space. Without a size, it takes a share of the space that is left."""
     unit = UNITS[_panel().units]
@@ -325,6 +381,7 @@ def _spacing(value: str | Spacing, units: str) -> Spacing:
         _not_negative("duct", value.duct) * unit,
         _not_negative("terminals", value.terminals) * unit,
         value.makers,
+        _not_negative("beside", BESIDE[units] if value.beside is None else value.beside) * unit,
     )
 
 
