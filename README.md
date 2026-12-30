@@ -27,7 +27,7 @@ with BackPanel(width=20, height=20) as panel:
 panel.save("panel.svg")
 ```
 
-`center` is from the top of the part down to the middle of the rail. Sizes are in inches, or in mm with `units="mm"`. A part can also have its maker's gaps, its holes and more: see [`generic.py`](src/dinrail/hardware/generic.py). Keep your parts in a Python file of your own and import them, as [`automationdirect.py`](src/dinrail/hardware/automationdirect.py) does.
+`center` is from the top of the part down to the middle of the rail. Sizes are in inches, or in mm with `units="mm"`. The type also picks how the part looks on the drawing: `Breaker(poles=3, ...)` has three poles, and `look=""` makes any part a plain box. A part can also have its maker's gaps, its holes and more: see [`generic.py`](src/dinrail/hardware/generic.py). Keep your parts in a Python file of your own and import them, as [`automationdirect.py`](src/dinrail/hardware/automationdirect.py) does.
 
 ## Status
 

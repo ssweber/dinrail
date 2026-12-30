@@ -22,6 +22,7 @@ from ._check import bare, show
 from ._gaps import needs_of
 from ._layout import NEAR, Clearance, Finding, Item, Layout, Placed, Side
 from ._lists import Row, cut_of, cut_span, holes_of, number, parts
+from ._looks import LOOKS, moved, turned
 from ._parts import ScrewedDown
 from ._scene import Circle, Line, Mark, Rect, Scene, Shape, Text
 from ._tree import BOLT_ROOM, RAIL_WIDTH, SPACINGS, UNITS, Device, Duct, Rail, _spacing
@@ -190,6 +191,7 @@ class _Sheet:
         )
         if device.bracket:
             self.crossed(p.x, p.y, p.width, p.height)
+        self.look(p, device)
         each = device.part.width if device.part else (p.height if p.vertical else p.width)
         for i in range(1, device.count):
             if p.vertical:
@@ -200,6 +202,18 @@ class _Sheet:
         for x, y in holes_of(p):
             self.out.append(Line("hole", ((x - 4, y), (x + 4, y))))
             self.out.append(Line("hole", ((x, y - 4), (x, y + 4))))
+
+    def look(self, p: Placed, device: Device) -> None:
+        part = device.part
+        if not part or not part.look:
+            return
+        for shape in LOOKS[part.look](part.width, part.height, part.ways):
+            for i in range(device.count):
+                along = i * part.width
+                if p.vertical:
+                    self.out.append(turned(shape, p.x, p.y + along, p.width))
+                else:
+                    self.out.append(moved(shape, p.x + along, p.y))
 
     def name(self, p: Placed, device: Device) -> None:
         text = device.tag + (f" ({device.count})" if device.count > 1 else "")
@@ -992,8 +1006,11 @@ def _box(t: Text) -> tuple[float, float, float, float]:
 
 
 def _lined(p: Placed) -> bool:
-    """Whether a device has lines behind its tag: those between its terminals, or its holes."""
-    return isinstance(p.item, Device) and (p.item.count > 1 or bool(holes_of(p)))
+    """Whether a device has lines behind its tag: its look, its holes, or those between terminals."""
+    device = p.item
+    if not isinstance(device, Device):
+        return False
+    return device.count > 1 or bool(holes_of(p)) or bool(device.part and device.part.look)
 
 
 _FLAT = {"above": "top", "below": "bottom", "left": "left", "right": "right"}

@@ -209,6 +209,7 @@ A mistake becomes a finding with `file:line` and a fix, as in ferrule. The drawi
 - Check the part number on the drawing itself. The file for T1E-1530G duct holds the drawing of T1E-1015.
 - A part also says whether it gives off heat, because its neighbors' gaps depend on that.
 - `dinrail.hardware.generic` has the types: a relay, a contactor, a terminal block, a transformer and so on. A type says how its parts behave, such as giving off heat, and never a size, because a typical size would be built from. Only `width` and `height` are required.
+- A type also has a look: a few light lines that stretch to the size, so that a breaker isn't a plain box. `poles=` and `ports=` change it, `look=` picks another, and `look=""` is a plain box. A look isn't the real part, so it shows no screws, and nothing is dimensioned to it.
 - `dinrail.hardware.automationdirect` has the parts that the examples use, and a layout names them by part number. It is an example of a file that a shop writes for itself, and uses only the public names.
 - A part gives its sizes in its own unit, inches or `units="mm"`, so that one file of parts works for every panel.
 - A part may have no part number yet, to lay out a panel before its parts are chosen.

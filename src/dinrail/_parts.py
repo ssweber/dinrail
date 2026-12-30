@@ -7,7 +7,9 @@ are kept in mm. `dinrail.hardware.generic` has the types that a layout file or a
 from __future__ import annotations
 
 from dataclasses import dataclass, replace
-from typing import Literal
+from typing import Literal, Required, TypedDict
+
+from ._looks import LOOKS
 
 INCH = 25.4
 UNITS = {"in": INCH, "mm": 1.0}
@@ -67,6 +69,8 @@ class _Part:
 
     what: str = "Device"  # what it is, in a few words, for the parts list
     heat: bool = False  # it gives off heat, so a neighbor may ask for more space
+    look: str = ""  # one of `_looks.LOOKS`. "" is a plain box.
+    ways: int = 1  # poles or ports, for its look
 
     def __init__(
         self,
@@ -78,6 +82,7 @@ class _Part:
         units: Literal["in", "mm"] = "in",
         what: str | None = None,
         heat: bool | None = None,
+        look: str | None = None,
         gaps: Gaps | None = None,
         source: str = "",
         note: str = "",
@@ -95,11 +100,51 @@ class _Part:
             self.what = what
         if heat is not None:
             self.heat = heat
+        if look is not None:
+            self.look = look
+        if self.look and self.look not in LOOKS:
+            names = ", ".join(repr(name) for name in LOOKS)
+            raise LayoutError(f'{self}: look must be "" or one of {names}, not {self.look!r}.')
         gaps = gaps or Gaps()
         self.gaps = replace(gaps, **_in_mm(gaps, self.unit))
 
     def __repr__(self) -> str:
         return f"{type(self).__name__}({self.part!r})"
+
+
+class PartOptions(TypedDict, total=False):
+    """What every part takes, for a type that adds an option of its own."""
+
+    width: Required[float]
+    height: Required[float]
+    depth: float | None
+    units: Literal["in", "mm"]
+    what: str | None
+    heat: bool | None
+    look: str | None
+    gaps: Gaps | None
+    source: str
+    note: str
+
+
+class RailOptions(PartOptions, total=False):
+    center: float | None
+    locks: str | None
+    needs: Needs | None
+    cover: Cover | None
+    clip: float
+    center_from: Literal["", "printed", "worked out", "scaled"]
+
+
+class PanelOptions(PartOptions, total=False):
+    holes: tuple[tuple[float, float], ...] | list[tuple[float, float]]
+    hole: float | tuple[float, float] | None
+
+
+def ways_of(part: _Part, name: str, ways: int) -> int:
+    if ways < 1:
+        raise LayoutError(f"{part}: {name} must be 1 or more, not {ways!r}.")
+    return ways
 
 
 class OnRail(_Part):
@@ -125,6 +170,7 @@ class OnRail(_Part):
         units: Literal["in", "mm"] = "in",
         what: str | None = None,
         heat: bool | None = None,
+        look: str | None = None,
         locks: str | None = None,
         gaps: Gaps | None = None,
         needs: Needs | None = None,
@@ -146,6 +192,7 @@ class OnRail(_Part):
             units=units,
             what=what,
             heat=heat,
+            look=look,
             gaps=gaps,
             source=source,
             note=note,
@@ -185,6 +232,7 @@ class ScrewedDown(_Part):
         units: Literal["in", "mm"] = "in",
         what: str | None = None,
         heat: bool | None = None,
+        look: str | None = None,
         gaps: Gaps | None = None,
         source: str = "",
         note: str = "",
@@ -197,6 +245,7 @@ class ScrewedDown(_Part):
             units=units,
             what=what,
             heat=heat,
+            look=look,
             gaps=gaps,
             source=source,
             note=note,

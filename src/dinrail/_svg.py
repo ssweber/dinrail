@@ -55,6 +55,8 @@ def _shape(shape: Shape) -> str:
         case Rect(style, x, y, width, height, mark):
             name = f'class="{style} {mark}"' if mark else name
             size = f'width="{_n(width)}" height="{_n(height)}"'
+            if shape.radius:
+                size += f' rx="{_n(shape.radius)}"'
             return f'<rect {name} x="{_n(x)}" y="{_n(y)}" {size}/>'
         case Line(_, ((x1, y1), (x2, y2))):
             return f'<line {name} x1="{_n(x1)}" y1="{_n(y1)}" x2="{_n(x2)}" y2="{_n(y2)}"/>'

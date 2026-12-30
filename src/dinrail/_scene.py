@@ -28,6 +28,8 @@ STYLES = {
     "device": Style("#000", 0.7, "#fff"),
     "outline": Style("#000", 0.7),
     "unit": Style("#000", 0.2),
+    "look": Style("#9298a1", 0.3),
+    "look-dark": Style("#9298a1", 0.3, "#e6e8ec"),
     "center": Style("#c00", 0.3, dash=(10, 2, 2, 2)),
     "hole": Style("#04a", 0.6),
     "dim": Style("#04a", 0.35),
@@ -60,6 +62,7 @@ class Rect:
     width: float
     height: float
     mark: Mark = ""
+    radius: float = 0.0  # of its corners
 
 
 @dataclass(frozen=True)
