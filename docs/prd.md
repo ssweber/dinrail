@@ -205,6 +205,14 @@ The AMC panel is a second answer key: its layout, written in dinrail, should giv
 5. The door.
 6. PDF and DXF.
 
+## Later: hold a panel that is built
+
+Once a panel is built, its rails and ducts are screwed down. Devices still slide along a rail.
+
+- A device added in the free space of a rail moves nothing else. This is the usual edit, so the first version has no lock.
+- A device that reaches further, or asks for a larger gap, than the others on its rail moves that rail, and what is below it. `at=` holds the centerline of a rail, and turns the lost gaps into warnings. Nothing holds a duct yet.
+- If this comes up in practice, a lock file could record where the rails and ducts are, as ferrule's does for wire numbers. An edit that needs one of them to move would then be a finding.
+
 ## Later: read a part from its STEP file
 
 Point a tool at a maker's 3D model. It finds where a DIN rail fits, and proposes `width`, `above`, `below` and `depth`. AutomationDirect has models at `https://ftp.automationdirect.com/support/drawings/3d/step/<part>.STEP`, for all 13 of the Tumbler parts that we tried.

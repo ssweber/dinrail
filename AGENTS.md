@@ -2,7 +2,7 @@
 
 Control panel layouts as code. ferrule draws the schematic, and dinrail draws the panel itself: the rails, the wire duct and the devices, to scale.
 
-**Status:** planning. The package is empty.
+**Status:** early. The layout and its SVG work. `docs/prd.md` has the order of work.
 
 ## The plan
 
