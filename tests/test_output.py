@@ -497,3 +497,18 @@ def test_a_rail_as_long_as_its_opening_is_a_warning(options, count):
         duct("1x3")
     found = [f for f in panel.layout().findings if "and so is its opening" in f.text]
     assert len(found) == count
+
+
+def test_the_white_around_a_tag_never_cuts_an_outline():
+    with BackPanel(width=20, height=20) as panel, dinrail():
+        device("CB1", part="GMCB-3D-1")
+        device("TB1", part="KN-T12GRY", count=6)
+    layout = panel.layout()
+    shapes = scene_of(layout).shapes
+    tags = {t.text: t for t in shapes if isinstance(t, Text) and t.style == "tag"}
+    assert not tags["CB1"].halo  # nothing is behind it
+    # The lines between the terminals are, so the outline goes on top.
+    assert tags["TB1 (6)"].halo
+    outline = next(s for s in shapes if isinstance(s, Rect) and s.style == "outline")
+    assert shapes.index(outline) > shapes.index(tags["TB1 (6)"])
+    assert 'stroke-linejoin="round"' in as_svg(layout)

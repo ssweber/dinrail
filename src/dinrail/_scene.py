@@ -26,6 +26,7 @@ STYLES = {
     "duct": Style("#555", 0.5, "#d9dbdf"),
     "rail": Style("#776", 0.4, "#e6dcb8"),
     "device": Style("#000", 0.7, "#fff"),
+    "outline": Style("#000", 0.7),
     "unit": Style("#000", 0.2),
     "center": Style("#c00", 0.3, dash=(10, 2, 2, 2)),
     "hole": Style("#04a", 0.6),

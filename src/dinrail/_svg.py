@@ -71,7 +71,9 @@ def _text(t: Text, name: str) -> str:
     more = f' style="text-anchor: {t.anchor}"' if t.anchor != "middle" else ""
     if t.halo:
         # Wide enough to hide a line behind the spaces too.
-        more += f' stroke="#fff" stroke-width="{_n(0.45 * t.size)}" paint-order="stroke"'
+        # Round, or else the corners of the letters have white spikes that cut what is near them.
+        more += f' stroke="#fff" stroke-width="{_n(0.62 * t.size)}" stroke-linejoin="round"'
+        more += ' paint-order="stroke"'
     if t.turned:
         more += f' transform="rotate(-90 {x} {y})"'
     return f'<text {name} x="{x}" y="{y}" font-size="{_n(t.size)}"{more}>{escape(t.text)}</text>'
