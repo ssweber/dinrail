@@ -22,7 +22,9 @@ def check(layout: Layout) -> tuple[Finding, ...]:
 
 def show(panel: BackPanel, mm: float) -> str:
     """A size in the panel's unit, as a finding prints it."""
-    return f"{mm / UNITS['in']:.2f} in" if panel.units == "in" else f"{mm:.1f} mm"
+    # A tie rounds up, on every version of Python: 26.625 may come out of the sums a hair lower.
+    value = mm / UNITS[panel.units] + 1e-6
+    return f"{value:.2f} in" if panel.units == "in" else f"{value:.1f} mm"
 
 
 def bare(panel: BackPanel, mm: float) -> str:

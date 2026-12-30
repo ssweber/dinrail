@@ -27,8 +27,9 @@ What doesn't fit keeps its size and runs past the right or the bottom edge.
 from __future__ import annotations
 
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from math import ceil, floor
+from typing import TypeVar
 
 from ._gaps import (
     ENDS,
@@ -108,9 +109,9 @@ class _Solver:
             self.placed = [_clear(p, bolt, self._up) for p in self.placed]
         return Layout(
             panel,
-            tuple(self.placed),
-            tuple(self.clearances),
-            (self.over[X], self.over[Y]),
+            tuple(_even(p) for p in self.placed),
+            tuple(_even(c) for c in self.clearances),
+            (round(self.over[X], 6), round(self.over[Y], 6)),
             tuple(self.crowded),
             self._tallest() if self.over[Y] else None,
         )
@@ -456,6 +457,17 @@ class _Solver:
 
         visit(self.panel.body, (("edge",), ("edge",)))
         return None if best is None else (best[0], best[2])
+
+
+T = TypeVar("T", Placed, Clearance)
+
+
+def _even(record: T) -> T:
+    """Drop what the sums leave behind the sixth decimal. It differs between versions of Python, and
+    it would show in a drawing where a number is just between two others.
+    """
+    numbers = {k: round(v, 6) for k, v in vars(record).items() if isinstance(v, float)}
+    return replace(record, **numbers)
 
 
 def on_bolt(placed: Placed, bolt: tuple[float, float]) -> bool:

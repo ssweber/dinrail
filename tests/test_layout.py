@@ -106,7 +106,7 @@ def test_a_panel_that_is_too_small_says_what_it_needs():
     (error,) = texts(layout, "error")
     # Across: 4.5 + 4.875 + 15.25 + 2. The devices of the lower rail take 369.7 mm and two brackets,
     # so 385.7 mm, which is 15.19 in. Down: 4.5 + 9.75 + 10 + 2.
-    assert "needs a back panel of 26.62 x 26.25 in, and this one is 21.00 x 21.00 in" in error
+    assert "needs a back panel of 26.63 x 26.25 in, and this one is 21.00 x 21.00 in" in error
     assert "takes 10.00 in, mostly for C1" in error
 
 
@@ -135,7 +135,7 @@ def test_a_device_added_in_free_space_moves_nothing(tumbler):
 def test_tight_spacing_saves_room_and_lists_what_it_goes_under():
     size = "BackPanel(width=27, height=27"
     layout = changed(size, 'BackPanel(width=10, height=10, spacing="tight"')
-    assert "needs a back panel of 25.62 x 21.38 in" in texts(layout, "error")[0]
+    assert "needs a back panel of 25.63 x 21.38 in" in texts(layout, "error")[0]
     layout = changed(size, 'BackPanel(width=27, height=21.5, spacing="tight"')
     (warning,) = texts(layout, "warning")
     # Half of the 0.125 that is left is less than a step of the grid, so the rail stays.
