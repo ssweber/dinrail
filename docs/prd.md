@@ -174,7 +174,6 @@ The margin and the 0.5 in are the shop's defaults, to be tuned with use. A small
 3. **Cut list**: rail and duct by type and length, the parts, and the holes, as CSV files. `panel.save_lists("tumbler")` writes them.
 4. **Door layout**: pushbuttons, lamps and the HMI, with their cutouts.
 5. **Files**: SVG, with export to PDF and DXF. The DXF is full size.
-6. **Link to ferrule**, which is optional. `BackPanel(..., project="pump.py")` reads the devices of a ferrule project, and `device("CB1")` finds the part number by its tag.
 
 ## Findings
 
@@ -187,7 +186,6 @@ A mistake becomes a finding with `file:line` and a fix, as in ferrule. The drawi
 - a part that uses the shop's default gap (a note)
 - a device in the door that hits what is behind it, or comes closer than a maker recommends
 - a tag that is placed twice
-- with ferrule: a device in the panel's location that is not on the layout, and a tag that the project does not have
 
 ## Part data
 
@@ -207,7 +205,7 @@ A mistake becomes a finding with `file:line` and a fix, as in ferrule. The drawi
 
 ## Constraints
 
-- The core has no runtime dependencies. DXF export is an extra, `dinrail[dxf]`, built on ezdxf. The link is an extra too, `dinrail[ferrule]`.
+- The core has no runtime dependencies. DXF export is an extra, `dinrail[dxf]`, built on ezdxf.
 - SVG, PDF and DXF come from one scene, so they show the same drawing.
 - The same file always gives the same output.
 
@@ -248,10 +246,16 @@ The AMC panel is a second answer key: its layout, written in dinrail, should giv
 2. The layout and its SVG: the centerline, the gaps, `grow`, and the finding for what doesn't fit.
 3. Dimensions and the cut list.
 4. The sheet: findings, gaps, title block and lists on the drawing.
-5. The link to ferrule.
-6. A second panel: the AMC demo, against the dimensions that its drawing prints.
+5. A second panel: the AMC demo, against the dimensions that its drawing prints.
 
 That is version 0.1. After it: more parts, the door with its depth check, PDF and DXF, a `dinrail build` command, a way to add your own parts, and the user docs.
+
+## Later: check a layout against its schematic
+
+dinrail doesn't need ferrule, and 0.1 has no link to it. Typing a part number twice costs little. What costs a lot is a device that is in the schematic and not on the panel, or a part number that differs between the two.
+
+- That takes only two lists of tags and part numbers, so neither tool has to know the other from the inside.
+- It comes when someone uses both on a real panel.
 
 ## Later: hold a panel that is built
 
