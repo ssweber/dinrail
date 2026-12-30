@@ -753,8 +753,9 @@ def test_the_amc_example_has_no_errors():
     path = Path(__file__).parents[1] / "examples" / "amc.py"
     layout = runpy.run_path(str(path))["panel"].layout()
     assert not texts(layout, "error")
-    # Their drawing has 21 end brackets too.
-    assert sum(getattr(p.item, "bracket", False) is True for p in layout.placed) == 21
+    # Their drawing has 21. Ours leaves the 20 mm that the power supply asks for on both sides of it,
+    # with a bracket at each end of the gap, and theirs has only one bracket there.
+    assert sum(getattr(p.item, "bracket", False) is True for p in layout.placed) == 23
     # The bracket between the switch and the safety modules, and the 2.00 in beside MC1.
     assert between_in(layout, "NET1", "SC1") == near(9)
     assert between_in(layout, "SC1-N2", "MC1") == near(50.8)
