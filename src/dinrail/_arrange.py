@@ -14,7 +14,7 @@ is left over is shared in steps of the grid.
 **Grow.** What is left over is shared by `grow`. A rail with no length grows along itself, and a row
 or a column grows if something in it does. If nothing grows, the space stays free at the end.
 
-**Pins.** A rail with `at=` cuts its row or column in two at its centerline. Each part is solved on
+**Pins.** A rail or a duct with `at=` cuts its row or column in two at its centerline. Each part is solved on
 its own. The pin always holds: too little room shrinks the rail's gaps, and each device that loses
 part of its gap gets a warning.
 
@@ -70,6 +70,7 @@ class _Piece:
     size: float
     grow: float
     pin: float | None = None  # the position at which this piece ends
+    rigid: bool = False  # a duct, or a row or a column: it has no gap that could give way
 
 
 @dataclass
@@ -95,6 +96,7 @@ class _Solver:
     placed: list[Placed] = field(default_factory=list)
     clearances: list[Clearance] = field(default_factory=list)
     crowded: list[tuple[Rail, float]] = field(default_factory=list)
+    clashes: list[tuple[Rail | Duct, float]] = field(default_factory=list)
     over: list[float] = field(default_factory=lambda: [0.0, 0.0])
 
     def __post_init__(self) -> None:
@@ -113,6 +115,7 @@ class _Solver:
             tuple(_even(c) for c in self.clearances),
             (round(self.over[X], 6), round(self.over[Y], 6)),
             tuple(self.crowded),
+            tuple(self.clashes),
             self._tallest() if self.over[Y] else None,
         )
 
@@ -254,7 +257,8 @@ class _Solver:
 
     def _pinned(self, box: Box) -> bool:
         return any(
-            isinstance(i, Rail) and i.along != box.along and i.at is not None for i in box.items
+            isinstance(i, Rail | Duct) and i.along != box.along and i.at is not None
+            for i in box.items
         )
 
     def _grows(self, node: Node, axis: int) -> bool:
@@ -316,11 +320,15 @@ class _Solver:
                 first, second = self._halves(item, *neighbors[i])
                 pieces.append(_Piece(i, first, item.grow / 2, item.at))
                 pieces.append(_Piece(i, second, item.grow / 2))
+            elif isinstance(item, Duct) and item.at is not None:
+                pieces.append(_Piece(i, item.width / 2, 0, item.at, rigid=True))
+                pieces.append(_Piece(i, item.width / 2, 0, rigid=True))
             else:
                 need = self._need(item, axis, *neighbors[i])
-                pieces.append(_Piece(i, need, self._share(item, axis)))
+                rigid = isinstance(item, Duct | Box | Device)
+                pieces.append(_Piece(i, need, self._share(item, axis), rigid=rigid))
         end = start[axis] + size[axis]
-        lengths = self._share_out(pieces, start[axis], end)
+        lengths = self._share_out(box, pieces, start[axis], end)
         self._overflow(axis, start[axis] + sum(lengths) - end)
         at = start[axis]
         for i, item in enumerate(box.items):
@@ -328,10 +336,15 @@ class _Solver:
             place = (at, start[other]) if axis == X else (start[other], at)
             room = (length, size[other]) if axis == X else (size[other], length)
             around = (neighbors[i], sides[other]) if axis == X else (sides[other], neighbors[i])
+            if isinstance(item, Duct) and item.at is not None:
+                # What is before it may reach into it, and the pin holds all the same.
+                length, at = item.width, item.at - item.width / 2
+                place = (at, start[other]) if axis == X else (start[other], at)
+                room = (length, size[other]) if axis == X else (size[other], length)
             self._place(item, place, room, around)
             at += length
 
-    def _share_out(self, pieces: list[_Piece], start: float, end: float) -> list[float]:
+    def _share_out(self, box: Box, pieces: list[_Piece], start: float, end: float) -> list[float]:
         """The length of each piece, after the space that is left is shared."""
         lengths = [p.size for p in pieces]
         first, begin, after_pin = 0, start, False
@@ -340,13 +353,20 @@ class _Solver:
                 continue
             part = range(first, last + 1)
             spare = piece.pin - begin - sum(lengths[i] for i in part)
+            soft = [i for i in part if not pieces[i].rigid]
             if spare < 0:
                 # The pins hold, so the gaps next to them give way.
-                ends = {first, last} if after_pin else {last}
+                ends = {soft[0], soft[-1]} if soft and after_pin else set(soft[-1:])
                 for i in ends:
                     lengths[i] += spare / len(ends)
+                if not ends:
+                    lengths[last] += spare
+                    item = box.items[piece.child]
+                    if spare < -NEAR and isinstance(item, Rail | Duct):
+                        self.clashes.append((item, -spare))
             elif not self._add_spare(pieces, lengths, part, spare):
-                lengths[last] += spare
+                # Free space belongs to the rail that it is next to, and not to a duct.
+                lengths[soft[-1] if soft else last] += spare
             first, begin, after_pin = last + 1, piece.pin, True
         part = range(first, len(pieces))
         self._add_spare(pieces, lengths, part, end - begin - sum(lengths[i] for i in part))

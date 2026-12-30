@@ -5,6 +5,7 @@ drawing: it shows the user what is wrong.
 from __future__ import annotations
 
 from collections.abc import Iterator
+from math import ceil
 from pathlib import Path
 
 from ._arrange import on_bolt
@@ -136,6 +137,19 @@ def _one_side(panel: BackPanel, c: Clearance) -> Iterator[Finding]:
     yield Finding(level, text, device.site, (device,), (c,))
 
 
+def pins(layout: Layout) -> Iterator[Finding]:
+    """A rail or a duct that is pinned where something else already is."""
+    panel, unit = layout.panel, UNITS[layout.panel.units]
+    for item, amount in layout.clashes:
+        what, at = "duct" if isinstance(item, Duct) else "rail", item.at or 0.0
+        least = ceil((at + amount) / unit * 100 - 1e-6) / 100
+        text = (
+            f"The {what} at {at / unit:g} is {show(panel, amount)} too close to what is before it. "
+            f"It fits at {least:g} or more."
+        )
+        yield Finding("error", text, item.site, (item,))
+
+
 def under_makers(layout: Layout) -> Iterator[Finding]:
     """Where a tight spacing goes under what the makers recommend, in one finding."""
     panel = layout.panel
@@ -189,4 +203,4 @@ def bolts(layout: Layout) -> Iterator[Finding]:
                 yield Finding("error", text, item.site, (item,))
 
 
-CHECKS = (devices, shop_gaps, room, under_makers, fit, bolts)
+CHECKS = (devices, shop_gaps, room, pins, under_makers, fit, bolts)

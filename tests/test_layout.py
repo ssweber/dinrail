@@ -583,3 +583,76 @@ def test_a_screwed_down_part_keeps_room_to_the_duct_beside_it(spacing, gap):
             duct("1x3")
     t1 = placed(panel.layout(), "T1")
     assert t1.x + t1.width == near((20 - 1 - 1 - gap) * 25.4)
+
+
+# ---- Pinned ducts ----
+
+
+def test_a_duct_can_be_pinned_by_its_centerline():
+    with BackPanel(width=20, height=30) as panel:
+        duct("1x3")
+        with dinrail(at=7):
+            device("CB1", part="GMCB-3D-1")
+        duct("2x3", at=12.25)
+        with dinrail(grow=1):
+            device("CB2", part="GMCB-3D-1")
+        duct("1x3", at=24)
+    layout = panel.layout()
+    assert [(p.y + p.height / 2) / 25.4 for p in ducts(layout)] == [
+        near(1.5),
+        near(12.25),
+        near(24),
+    ]
+    assert lines(layout)[0] == near(7 * 25.4)
+    # The other rail is between the ducts, from 13.25 to 23.5. Its halves need 3.625 each on the
+    # grid, and what is left is shared, 1.5 on each side.
+    assert lines(layout)[1] == near((13.25 + 3.625 + 1.5) * 25.4)
+    assert not texts(layout, "warning") + texts(layout, "error")
+
+
+def test_free_space_before_a_pinned_duct_belongs_to_the_rail():
+    with BackPanel(width=20, height=30) as panel:
+        duct("1x3")
+        with dinrail(at=8):
+            device("CB1", part="GMCB-3D-1")
+        duct("1x3", at=20)
+    layout = panel.layout()
+    (below,) = [c for c in layout.clearances if c.device.tag == "CB1" and c.side == "below"]
+    assert below.free == near((19.5 - 8) * 25.4 - 39.8)
+
+
+def test_a_pinned_duct_squeezes_the_rail_before_it_and_says_so():
+    with BackPanel(width=20, height=30) as panel:
+        duct("1x3")
+        with dinrail():
+            device("CB1", part="GMCB-3D-1")
+        duct("1x3", at=8)
+    layout = panel.layout()
+    assert (ducts(layout)[1].y + 12.7) / 25.4 == near(8)
+    # 5.5 between the ducts, and the breaker takes 3.19 of them. The shop wants 2 on both sides.
+    assert len(texts(layout, "warning")) == 2
+
+
+def test_ducts_that_are_pinned_on_top_of_each_other_are_an_error():
+    with BackPanel(width=20, height=30) as panel:
+        duct("2x3", at=5)
+        duct("2x3", at=6.5)
+    (error,) = texts(panel.layout(), "error")
+    assert (
+        error == "The duct at 6.5 is 0.50 in too close to what is before it. It fits at 7 or more."
+    )
+
+
+def test_a_duct_in_a_row_is_pinned_from_the_left():
+    with BackPanel(width=30, height=20) as panel, row(grow=1):
+        duct("1x3")
+        with dinrail():
+            device("CB1", part="GMCB-3D-1")
+        duct("1x3", at=16)
+        with dinrail():
+            device("CB2", part="GMCB-3D-1")
+    layout = panel.layout()
+    assert (ducts(layout)[1].x + 12.7) / 25.4 == near(16)
+    rails = [p for p in layout.placed if p.line is not None]
+    assert rails[0].x + rails[0].width == near(15.5 * 25.4)
+    assert rails[1].x == near(16.5 * 25.4)
