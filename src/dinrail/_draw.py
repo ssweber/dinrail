@@ -7,10 +7,10 @@ the bottom.
 
 from __future__ import annotations
 
-from ._layout import Layout, Placed
+from ._layout import Item, Layout, Placed
 from ._lists import cut_of, holes_of, number
 from ._scene import Circle, Line, Rect, Scene, Shape, Text
-from ._tree import Device, Duct, Rail, Site
+from ._tree import Device, Duct, Rail
 
 AROUND = 8.0
 TEXT = 5.0  # the height of a dimension
@@ -33,7 +33,7 @@ def scene_of(layout: Layout) -> Scene:
         Rect("panel", 0, 0, panel.width, panel.height),
         Rect("margin", m, m, panel.width - 2 * m, panel.height - 2 * m),
     ]
-    wrong = {f.site for f in layout.findings if f.level != "info"}
+    wrong = {i for f in layout.findings if f.level != "info" for i in f.items}
     for kind in (Duct, Rail):
         for p in layout.placed:
             if isinstance(p.item, kind):
@@ -111,12 +111,12 @@ def _duct_text(layout: Layout, p: Placed, duct: Duct) -> Text:
     return Text("length", x, y, text, size, turned=p.vertical)
 
 
-def _body(p: Placed, wrong: set[Site]) -> Rect:
+def _body(p: Placed, wrong: set[Item]) -> Rect:
     kind = type(p.item).__name__.lower()
-    return Rect(kind, p.x, p.y, p.width, p.height, wrong=p.item.site in wrong)
+    return Rect(kind, p.x, p.y, p.width, p.height, wrong=p.item in wrong)
 
 
-def _device(p: Placed, device: Device, wrong: set[Site]) -> list[Shape]:
+def _device(p: Placed, device: Device, wrong: set[Item]) -> list[Shape]:
     out: list[Shape] = [_body(p, wrong)]
     for i in range(1, device.count):
         if p.vertical:

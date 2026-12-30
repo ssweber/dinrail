@@ -20,6 +20,15 @@ Control panel layouts as code. ferrule draws the schematic, and dinrail draws th
 - `../pycmore/src/pycmore/ea9/_layout.py`: rows, columns, `grow`, `gap` and `padding`. Its docstring has the rules. Read it on `origin/main`.
 - `../ferrule/docs/decisions.md`: the layout of a panel is out of scope for ferrule. It belongs here.
 
+## The code
+
+A layout goes through these steps, and each one only reads what the steps before it made:
+
+1. `_tree.py` collects the `with` blocks. A value with no meaning raises `LayoutError` here, and nothing after this step raises.
+2. `_arrange.py` works out the positions, with the gap rules of `_gaps.py`. It judges nothing.
+3. `_check.py` returns the findings. Each one names the items and the clearances that it is about. A layout with errors is still drawn, so that the user can see them.
+4. `_draw.py` turns the layout into the plain shapes of `_scene.py`, and `_svg.py` writes them. A new format is a new writer. `_lists.py` makes the CSV files.
+
 ## Rules
 
 - Never type the dimensions of a part from memory. Enter them from the maker's drawing, and cite it.

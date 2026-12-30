@@ -10,6 +10,7 @@ from typing import Literal
 
 from ._tree import BackPanel, Device, Duct, Rail, Site, X
 
+Item = Duct | Rail | Device
 Side = Literal["above", "below", "left", "right"]
 Level = Literal["error", "warning", "info"]
 
@@ -23,7 +24,7 @@ _TURNED = ("to the right of", "to the left of", "above", "below")
 class Placed:
     """An item at its position. `line` is the centerline of a rail: y, or x if it is vertical."""
 
-    item: Duct | Rail | Device
+    item: Item
     x: float
     y: float
     width: float
@@ -58,7 +59,7 @@ class Finding:
     level: Level
     text: str
     site: Site
-    items: tuple[Duct | Rail | Device, ...] = ()
+    items: tuple[Item, ...] = ()
     clearances: tuple[Clearance, ...] = ()
 
     def __str__(self) -> str:
