@@ -1,0 +1,109 @@
+"""Draw the pictures of the docs site, in docs/site/images/.
+
+A picture of a panel comes from the code on its page that saves it, and the small ones on the page of
+the parts come from the looks. Run this after a change to a page or to the drawing:
+
+    uv run python devtools/docs_pictures.py
+
+`tests/test_docs.py` fails when a picture is out of date.
+"""
+
+from __future__ import annotations
+
+import contextlib
+import io
+import os
+import re
+import tempfile
+from pathlib import Path
+
+from dinrail._looks import LOOKS
+from dinrail._scene import Line, Rect, Scene
+from dinrail._svg import as_svg
+
+SITE = Path(__file__).resolve().parent.parent / "docs" / "site"
+IMAGES = SITE / "images"
+
+# The size in mm that each look is drawn at on the page, and its poles or ports. These are for the
+# picture only, and aren't the sizes of a real part.
+SIZES = {
+    "breaker": (54, 81, 3),
+    "contactor": (45, 80, 1),
+    "disconnect": (60, 90, 1),
+    "drive": (50, 90, 1),
+    "ethernet switch": (30, 90, 5),
+    "fuse": (54, 81, 3),
+    "motor protector": (45, 90, 1),
+    "overload": (45, 65, 1),
+    "plc": (55, 85, 1),
+    "plc card": (28, 85, 1),
+    "power block": (75, 85, 3),
+    "power supply": (40, 95, 1),
+    "relay": (27, 78, 1),
+    "starter": (45, 100, 1),
+    "terminal": (6, 45, 1),
+    "timer": (24, 78, 1),
+    "transformer": (75, 90, 1),
+}
+
+# A picture of a panel after the change that its page tells the reader to make.
+CHANGED = {"pump-too-small.svg": ("quickstart.md", "height=26", "height=18")}
+
+
+def blocks(page: Path) -> list[str]:
+    """The Python code of a page, in order. Each one is a layout file of its own."""
+    return re.findall(r"^```python\n(.*?)^```", page.read_text(encoding="utf-8"), re.M | re.S)
+
+
+def drawn(code: str) -> dict[str, str]:
+    """Run a layout file in an empty folder, and return the drawings that it saves."""
+    before = Path.cwd()
+    with tempfile.TemporaryDirectory() as folder:
+        os.chdir(folder)
+        try:
+            with contextlib.redirect_stderr(io.StringIO()):
+                exec(compile(code, "layout.py", "exec"), {"__name__": "__main__"})
+        finally:
+            os.chdir(before)
+        return {p.name: p.read_text(encoding="utf-8") for p in Path(folder).glob("*.svg")}
+
+
+def look(name: str) -> str:
+    w, h, ways = SIZES[name]
+    shapes = (*LOOKS[name](w, h, ways), Rect("outline", 0, 0, w, h))
+    return as_svg(Scene(-1, -1, w + 2, h + 2, shapes))
+
+
+def end_bracket() -> str:
+    w, h = 9, 45
+    cross = (Line("unit", ((0, 0), (w, h))), Line("unit", ((0, h), (w, 0))))
+    return as_svg(Scene(-1, -1, w + 2, h + 2, (*cross, Rect("outline", 0, 0, w, h))))
+
+
+def pictures() -> dict[str, str]:
+    """Every picture of the site, by the name of its file."""
+    found = {f"look-{name.replace(' ', '-')}.svg": look(name) for name in LOOKS}
+    found["look-end-bracket.svg"] = end_bracket()
+    for page in sorted(SITE.glob("*.md")):
+        for code in blocks(page):
+            found |= drawn(code)
+    for name, (page, old, new) in CHANGED.items():
+        code = blocks(SITE / page)[0]
+        assert old in code
+        (found[name],) = drawn(code.replace(old, new)).values()
+    return found
+
+
+def main() -> None:
+    IMAGES.mkdir(exist_ok=True)
+    wanted = pictures()
+    for old in IMAGES.glob("*.svg"):
+        if old.name not in wanted:
+            old.unlink()
+    for name, text in wanted.items():
+        (IMAGES / name).write_text(text, encoding="utf-8", newline="\n")
+    print(f"Drew {len(wanted)} pictures in {IMAGES}.")
+
+
+if __name__ == "__main__":
+    main()

@@ -53,6 +53,7 @@ __all__ = [
     "EthernetSwitch",
     "Fuse",
     "Gaps",
+    "MotorProtector",
     "Needs",
     "OnRail",
     "Overload",
@@ -134,6 +135,14 @@ class Contactor(OnRail):
 class Overload(OnRail):
     what = "Overload relay"
     look = "overload"
+    heat = True
+
+
+class MotorProtector(OnRail):
+    """A manual motor starter: a breaker with a knob, and the overload built in."""
+
+    what = "Motor protector"
+    look = "motor protector"
     heat = True
 
 

@@ -42,3 +42,8 @@ A layout goes through these steps, and each one only reads what the steps before
 - **Test**: `make test`
 - **Lint**: `make lint` (`ruff check --fix`, `ruff format`, `ty check`). It edits files. CI runs `uv run python devtools/lint.py --check`.
 - **Build**: `make build`
+- **Docs site**: `make docs` draws the pictures from the code on the pages, and builds the site
+
+## The docs site
+
+The pages are in `docs/site`, and the site is https://pyrung.com/dinrail/. Keep them simple and straight to the point: one example that runs, its picture, and a line on how to read it. Leave out what the drawing or a message already tells the reader. Mention a trap only if they won't find it while they build.

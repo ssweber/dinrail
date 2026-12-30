@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="56mm" height="83mm" viewBox="-1 -1 56 83">
+<style>.paper { fill: #fff }
+.panel { fill: none; stroke: #000; stroke-width: 1.4 }
+.margin { fill: none; stroke: #777; stroke-width: 0.35; stroke-dasharray: 4 3 }
+.bolt { fill: #fff; stroke: #000; stroke-width: 0.6 }
+.duct { fill: #d9dbdf; stroke: #555; stroke-width: 0.5 }
+.rail { fill: #e6dcb8; stroke: #776; stroke-width: 0.4 }
+.device { fill: #fff; stroke: #000; stroke-width: 0.7 }
+.outline { fill: none; stroke: #000; stroke-width: 0.7 }
+.unit { fill: none; stroke: #000; stroke-width: 0.2 }
+.look { fill: none; stroke: #9298a1; stroke-width: 0.3 }
+.look-dark { fill: #e6e8ec; stroke: #9298a1; stroke-width: 0.3 }
+.center { fill: none; stroke: #c00; stroke-width: 0.3; stroke-dasharray: 10 2 2 2 }
+.hole { fill: none; stroke: #04a; stroke-width: 0.6 }
+.dim { fill: none; stroke: #04a; stroke-width: 0.35 }
+.bar { fill: #000; stroke: #000; stroke-width: 0.5 }
+.rule { fill: none; stroke: #000; stroke-width: 0.35 }
+.low { fill: none; stroke: #b45000; stroke-width: 0.8 }
+.keep { fill: none; stroke: #777; stroke-width: 0.35; stroke-dasharray: 1.5 1.5 }
+.origin { fill: #fff; stroke: #04a; stroke-width: 0.5 }
+.outside { fill: #f6b8b8; opacity: 0.5 }
+.error-banner { fill: #c00000 }
+.warning-banner { fill: #b45000 }
+.tag { fill: #000; font-weight: bold }
+.size { fill: #04a; font-weight: bold }
+.detail { fill: #333 }
+.text { fill: #000 }
+.head { fill: #000; font-weight: bold }
+.low-size { fill: #b45000; font-weight: bold }
+.error-text { fill: #c00000; font-weight: bold }
+.banner-text { fill: #fff; font-weight: bold }
+.error { stroke: #c00000; stroke-width: 1.6 }
+.warning { stroke: #b45000; stroke-width: 1.4 }
+text { font-family: Arial, Helvetica, sans-serif; text-anchor: middle; dominant-baseline: central }</style>
+<line class="look" x1="18" y1="0" x2="18" y2="81"/>
+<line class="look" x1="36" y1="0" x2="36" y2="81"/>
+<line class="look" x1="0" y1="12" x2="54" y2="12"/>
+<line class="look" x1="0" y1="69" x2="54" y2="69"/>
+<rect class="look-dark" x="7.56" y="13.77" width="38.88" height="6.48" rx="1"/>
+<rect class="outline" x="0" y="0" width="54" height="81"/>
+</svg>
