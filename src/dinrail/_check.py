@@ -11,6 +11,7 @@ from pathlib import Path
 from ._arrange import on_bolt
 from ._gaps import ENDS, needs_of, no_makers_gap, shop_gap
 from ._layout import NEAR, Clearance, Finding, Layout
+from ._lists import between_ends
 from ._parts import PanelPart, RailPart
 from ._tree import UNITS, BackPanel, Box, Device, Duct, Node, Rail, Site, Spacing, X, Y
 
@@ -103,6 +104,12 @@ def room(layout: Layout) -> Iterator[Finding]:
                 f"{show(layout.panel, crowded[rail])}."
             )
             yield Finding("error", text, rail.site, (rail,))
+        if layout.panel.cut_short and rail.length is not None and between_ends(layout, placed):
+            text = (
+                f"The rail is {show(layout.panel, rail.length)} long, and so is its opening. "
+                f"Make it shorter, or let it grow, and it is cut to drop in."
+            )
+            yield Finding("warning", text, rail.site, (rail,))
         for clearance in layout.clearances:
             if clearance.rail is rail:
                 yield from _one_side(layout.panel, clearance)
