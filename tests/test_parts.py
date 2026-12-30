@@ -32,6 +32,10 @@ PRINTED_HEIGHT = {
     "MOSAIC-M1": 113.6,
     "MOSAIC-MOR4S8": 113.6,
     "P1-RX": 77.0,
+    "781-1C-SKT": 67.6,
+    "782-2C-SKT": 79.2,
+    "783-3C-SKT": 79.0,
+    "784-4C-SKT-1": 79.2,
 }
 
 
@@ -65,3 +69,19 @@ def test_every_need_says_why_and_cites_the_maker(part):
     needs = part.needs
     if any(v is not None for v in (needs.above, needs.below, needs.left, needs.right)):
         assert needs.why and needs.source.startswith("https://")
+
+
+ICE_CUBES = [p for p in RAIL_PARTS if p.what.startswith("Ice cube")]
+
+
+@pytest.mark.parametrize("part", ICE_CUBES, ids=lambda p: p.part)
+def test_an_ice_cube_relay_has_the_size_of_its_socket(part):
+    socket = PARTS[part.socket]
+    assert isinstance(socket, OnRail) and not socket.socket
+    for size in ("width", "height", "above", "depth", "clip"):
+        assert getattr(part, size) == getattr(socket, size)
+
+
+def test_there_are_six_coils_for_each_socket():
+    assert len(ICE_CUBES) == 24
+    assert len({p.socket for p in ICE_CUBES}) == 4

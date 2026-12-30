@@ -176,13 +176,15 @@ class OnRail(_Part):
         gaps: Gaps | None = None,
         needs: Needs | None = None,
         cover: Cover | None = None,
+        socket: str = "",
         clip: float = 0.0,
         center_from: Literal["", "printed", "worked out", "scaled"] = "",
         source: str = "",
         note: str = "",
     ) -> None:
         """`needs` is the space that the part can't be used without. `cover` closes a group of
-        terminals. `clip` is how far a release clip or a plug reaches past the bottom.
+        terminals. `socket` is the part number of the socket that a relay plugs into: the sizes
+        are those of the socket, and `depth` is with the relay in it. `clip` is how far a release clip or a plug reaches past the bottom.
         `center_from` says how `center` is known from the maker's drawing.
         """
         super().__init__(
@@ -211,6 +213,7 @@ class OnRail(_Part):
         needs = needs or Needs()
         self.needs = replace(needs, **_in_mm(needs, self.unit))
         self.cover = replace(cover, width=cover.width * self.unit) if cover else None
+        self.socket = socket
         self.clip, self.center_from = clip * self.unit, center_from
 
 

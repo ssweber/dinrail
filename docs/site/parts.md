@@ -7,7 +7,7 @@ from dinrail import *
 from dinrail.hardware.generic import Breaker, Relay, Transformer
 
 MAIN = Breaker("MY-BREAKER", poles=3, width=2.1, height=3.2, center=1.6)
-ICE_CUBE = Relay("MY-RELAY", width=1.1, height=3.1, center=1.4)
+ICE_CUBE = Relay("MY-RELAY", socket="MY-SOCKET", width=1.1, height=3.1, center=1.4)
 CONTROL = Transformer("MY-TRANSFORMER", units="mm", width=80, height=110)
 
 with BackPanel(width=18, height=14, title="My own parts") as panel:
@@ -40,6 +40,7 @@ A part can also have these:
 | `holes=[(0.5, 0.5), (0.5, 3.5)]`, `hole=0.2` | for a part that is screwed to the panel: its holes from its top left corner, and their diameter |
 | `cutout=0.89`, `cutout=(4, 2.8)` | for a part in the door: a diameter, or a width and a height |
 | `depth=3.1` | from the rail, the panel or the outside of the door |
+| `socket="MY-SOCKET"` | for a plug-in relay: the part number of its socket, for the parts list |
 | `cover=Cover("MY-COVER", 0.06)` | for terminals: the end cover that closes a group, and its width |
 | `heat=True` | it gives off heat, so a neighbor may ask for more space |
 | `look="timer"` | the look of another type. `look=""` is a plain box. |
@@ -59,7 +60,7 @@ The type picks the look, which stretches to your size. For anything else, use `O
 | ![](images/look-power-supply.svg) | `PowerSupply` | A power supply |
 | ![](images/look-plc.svg) | `Plc` | A PLC |
 | ![](images/look-plc-card.svg) | `PlcCard` | An input or output card of a PLC |
-| ![](images/look-relay.svg) | `Relay` | A relay. For an ice cube relay, give the size of the socket. |
+| ![](images/look-relay.svg) | `Relay` | A relay. For an ice cube relay, give the size of its socket. |
 | ![](images/look-timer.svg) | `Timer` | A timer relay |
 | ![](images/look-contactor.svg) | `Contactor` | A contactor |
 | ![](images/look-overload.svg) | `Overload` | An overload relay |
@@ -96,6 +97,34 @@ Use these by their number, as in `device("CB1", part="GMCB-3D-1")`.
 | Part | What it is |
 | --- | --- |
 | `011419-00` | Thermostat |
+| `781-1C-120A` | Ice cube relay, SPDT, 120 VAC |
+| `781-1C-12A` | Ice cube relay, SPDT, 12 VAC |
+| `781-1C-12D` | Ice cube relay, SPDT, 12 VDC |
+| `781-1C-240A` | Ice cube relay, SPDT, 240 VAC |
+| `781-1C-24A` | Ice cube relay, SPDT, 24 VAC |
+| `781-1C-24D` | Ice cube relay, SPDT, 24 VDC |
+| `781-1C-SKT` | Relay socket |
+| `782-2C-120A` | Ice cube relay, DPDT, 120 VAC |
+| `782-2C-12A` | Ice cube relay, DPDT, 12 VAC |
+| `782-2C-12D` | Ice cube relay, DPDT, 12 VDC |
+| `782-2C-240A` | Ice cube relay, DPDT, 240 VAC |
+| `782-2C-24A` | Ice cube relay, DPDT, 24 VAC |
+| `782-2C-24D` | Ice cube relay, DPDT, 24 VDC |
+| `782-2C-SKT` | Relay socket |
+| `783-3C-120A` | Ice cube relay, 3PDT, 120 VAC |
+| `783-3C-12A` | Ice cube relay, 3PDT, 12 VAC |
+| `783-3C-12D` | Ice cube relay, 3PDT, 12 VDC |
+| `783-3C-240A` | Ice cube relay, 3PDT, 240 VAC |
+| `783-3C-24A` | Ice cube relay, 3PDT, 24 VAC |
+| `783-3C-24D` | Ice cube relay, 3PDT, 24 VDC |
+| `783-3C-SKT` | Relay socket |
+| `784-4C-120A` | Ice cube relay, 4PDT, 120 VAC |
+| `784-4C-12A` | Ice cube relay, 4PDT, 12 VAC |
+| `784-4C-12D` | Ice cube relay, 4PDT, 12 VDC |
+| `784-4C-240A` | Ice cube relay, 4PDT, 240 VAC |
+| `784-4C-24A` | Ice cube relay, 4PDT, 24 VAC |
+| `784-4C-24D` | Ice cube relay, 4PDT, 24 VDC |
+| `784-4C-SKT-1` | Relay socket |
 | `787-1668-106-000` | Electronic circuit breaker, 8 channels |
 | `BW125JAGU-3P040SB` | Molded case circuit breaker, 40 A |
 | `C0-00AC` | CLICK power supply, 0.5 A |

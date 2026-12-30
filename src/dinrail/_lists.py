@@ -113,6 +113,10 @@ def parts(layout: Layout) -> list[Row]:
         count[key] += device.count
         if isinstance(device.part, OnRail) and (cover := device.part.cover):
             count[cover.part, cover.what] += 1
+        if isinstance(device.part, OnRail) and device.part.socket:
+            key = (device.part.socket, "Relay socket")
+            tags.setdefault(key, []).append(device.tag)
+            count[key] += device.count
     rows: list[Row] = [
         (key[0], count[key], key[1], " ".join(tags.get(key, []))) for key in sorted(count)
     ]
