@@ -24,6 +24,8 @@ if TYPE_CHECKING:
 X, Y = 0, 1
 UNITS = {"in": INCH, "mm": 1.0}
 MARGIN = {"in": 1.0, "mm": 25.0}
+GRID = {"in": 1 / 8, "mm": 1.0}
+CUT_SHORT = {"in": 1 / 8, "mm": 3.0}
 RAIL_WIDTH = 35.0
 BOLT_ROOM = 0.5 * INCH  # kept free around the center of a bolt, for its nut
 
@@ -152,6 +154,10 @@ class BackPanel(_Block):
     Give the part number of a panel that dinrail knows, such as `BackPanel("NP2424")`, or its
     `width` and `height`. `margin` stays free along every edge: 1 in, or 25 mm with `units="mm"`.
     `spacing` is "normal", "tight" or a `Spacing` of your own.
+
+    Rails and ducts sit on a `grid` of 1/8 in or 1 mm, so that a tape measure can find them. A gap
+    grows to reach it, and never shrinks. A rail or a duct that fits between two things is `cut_short`
+    by 1/8 in or 3 mm, and its length is on the grid too. 0 turns either one off.
     """
 
     def __init__(
@@ -163,6 +169,8 @@ class BackPanel(_Block):
         units: str = "in",
         margin: float | None = None,
         spacing: str | Spacing = "normal",
+        grid: float | None = None,
+        cut_short: float | None = None,
     ) -> None:
         super().__init__(_site())
         if _stack:
@@ -195,6 +203,9 @@ class BackPanel(_Block):
         self.margin = _not_negative("margin", MARGIN[units] if margin is None else margin)
         self.margin *= UNITS[units]
         self.spacing = _spacing(spacing, units)
+        self.grid = _not_negative("grid", GRID[units] if grid is None else grid) * UNITS[units]
+        short = CUT_SHORT[units] if cut_short is None else cut_short
+        self.cut_short = _not_negative("cut_short", short) * UNITS[units]
         self.body = Box(self.site, along=Y)
 
     def layout(self) -> Layout:

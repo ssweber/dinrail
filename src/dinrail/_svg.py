@@ -10,7 +10,7 @@ from __future__ import annotations
 from html import escape
 
 from ._arrange import Layout, Placed
-from ._lists import holes_of, length_of, number
+from ._lists import cut_of, holes_of, number
 from ._tree import Device, Duct, Rail, Site
 
 AROUND = 8.0
@@ -88,7 +88,7 @@ def _dimensions(layout: Layout, right: float, bottom: float) -> list[str]:
             middle = p.x + p.width / 2 if p.vertical else p.y + p.height / 2
             lines[not p.vertical].add((middle, f"{number(layout, middle)} duct"))
         elif isinstance(p.item, Rail) and p.line is not None:
-            size = f"{p.item.type}, {number(layout, length_of(p))} long"
+            size = f"{p.item.type}, cut {number(layout, cut_of(layout, p))}"
             lines[not p.vertical].add((p.line, f"{number(layout, p.line)} rail {size}"))
         elif isinstance(p.item, Device):
             for x, y in holes_of(p):
@@ -135,10 +135,12 @@ def _size_text(x: float, y: float, text: str, anchor: str, *, turn: bool = False
 
 def _duct_text(layout: Layout, p: Placed, duct: Duct) -> str:
     x, y = p.x + p.width / 2, p.y + p.height / 2
-    text = f"{duct.size}, {number(layout, length_of(p))} long"
+    text = f"{duct.size}, cut {number(layout, cut_of(layout, p))}"
     if p.shortened:
         text += f", starts at {number(layout, p.y if p.vertical else p.x)}"
-    size = min(TEXT, 0.8 * duct.width, 0.9 * length_of(p) / (0.55 * len(text)))
+    size = min(
+        TEXT, 0.8 * duct.width, 0.9 * (p.height if p.vertical else p.width) / (0.55 * len(text))
+    )
     spin = f' transform="rotate(-90 {_n(x)} {_n(y)})"' if p.vertical else ""
     return f'<text class="length" x="{_n(x)}" y="{_n(y)}" font-size="{_n(size)}"{spin}>{escape(text)}</text>'
 

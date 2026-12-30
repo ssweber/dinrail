@@ -6,22 +6,55 @@ import csv
 import io
 from collections import Counter
 from collections.abc import Iterable
+from fractions import Fraction
+from math import floor
 
-from ._arrange import Layout, Placed
+from ._arrange import NEAR, Layout, Placed
 from ._parts import PanelPart
 from ._tree import UNITS, Device, Duct, Rail
 
 Row = tuple[str | int, ...]
 
 
-def length_of(placed: Placed) -> float:
-    return placed.height if placed.vertical else placed.width
+def cut_of(layout: Layout, placed: Placed) -> float:
+    """The length to cut. A rail or a duct that ends against something is cut short, to drop in."""
+    axis = int(placed.vertical)
+    start, size = _span(placed, axis)
+    if isinstance(placed.item, Rail) and placed.item.length is not None:
+        return size
+    panel = layout.panel
+    if any(_ends_at(placed, other, axis) for other in layout.placed):
+        size -= panel.cut_short
+    return floor((size + NEAR) / panel.grid) * panel.grid if panel.grid else size
+
+
+def _span(placed: Placed, axis: int) -> tuple[float, float]:
+    return (placed.y, placed.height) if axis else (placed.x, placed.width)
+
+
+def _ends_at(placed: Placed, other: Placed, axis: int) -> bool:
+    """Whether an end of an item is against another item."""
+    (a, along), (b, other_along) = _span(placed, axis), _span(other, axis)
+    (c, across), (d, other_across) = _span(placed, 1 - axis), _span(other, 1 - axis)
+    beside = min(c + across, d + other_across) - max(c, d) > NEAR
+    return beside and (abs(b + other_along - a) < NEAR or abs(a + along - b) < NEAR)
 
 
 def number(layout: Layout, mm: float) -> str:
-    """A size in the panel's unit, as the drawing and the lists print it."""
-    places = 2 if layout.panel.units == "in" else 1
-    return f"{mm / UNITS[layout.panel.units]:.{places}f}"
+    """A size in the panel's unit, as the drawing prints it: 8 1/4 if a tape measure shows it."""
+    if layout.panel.units == "mm":
+        return f"{mm:.1f}".removesuffix(".0")
+    inches = mm / UNITS["in"]
+    steps = round(inches * 16)
+    if abs(inches - steps / 16) > 0.01:
+        return f"{inches:.2f}"
+    whole, rest = divmod(Fraction(steps, 16), 1)
+    return " ".join(str(n) for n in (whole, rest) if n) or "0"
+
+
+def decimal(layout: Layout, mm: float) -> str:
+    """A size in the panel's unit, as the lists print it, for a spreadsheet."""
+    return f"{mm / UNITS[layout.panel.units]:.3f}".rstrip("0").rstrip(".")
 
 
 def holes_of(placed: Placed) -> list[tuple[float, float]]:
@@ -39,9 +72,9 @@ def cuts(layout: Layout) -> list[Row]:
     count: Counter[tuple[str, str, str]] = Counter()
     for placed in layout.placed:
         if isinstance(placed.item, Duct):
-            count["duct", placed.item.size, number(layout, length_of(placed))] += 1
+            count["duct", placed.item.size, decimal(layout, cut_of(layout, placed))] += 1
         elif isinstance(placed.item, Rail):
-            count["rail", placed.item.type, number(layout, length_of(placed))] += 1
+            count["rail", placed.item.type, decimal(layout, cut_of(layout, placed))] += 1
     order = sorted(count, key=lambda k: (k[0], k[1], -float(k[2])))
     rows: list[Row] = [(*key, layout.panel.units, count[key]) for key in order]
     return [("item", "type", "length", "unit", "count"), *rows]
@@ -68,7 +101,7 @@ def holes(layout: Layout) -> list[Row]:
         for x, y in holes_of(placed):
             assert isinstance(placed.item, Device) and isinstance(placed.item.part, PanelPart)
             wide, high = placed.item.part.slot
-            sizes = [number(layout, mm) for mm in (x, y, wide, high)]
+            sizes = [decimal(layout, mm) for mm in (x, y, wide, high)]
             rows.append((placed.item.tag, placed.item.name, *sizes, layout.panel.units))
     return [("tag", "part", "from left", "from top", "slot width", "slot height", "unit"), *rows]
 

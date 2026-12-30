@@ -73,6 +73,15 @@ The rules:
 - Each part states its needs `above`, `below`, `left` and `right`. These are sides of the part, not of the panel, so they turn with it on a vertical rail.
 - Some makers show that something needs space, and give no number. The battery door on top of a CLICK is scaled from the picture in its manual, by the 23 mm battery in it: 32 mm. With room for fingers, the CLICK needs 1.5 in. If a number can't be had, the part says so, and a note asks you to check it by hand.
 
+## Numbers that a tape measure can find
+
+The shop marks a panel with a tape, so 8 1/4 in is better than 8.15. The reference sheets do the same: 12.25, 28.88 and 11.88 in are all eighths.
+
+- **Rails and ducts sit on a grid**, of 1/8 in or 1 mm. The room of each item is rounded up to it, so a gap can grow a little, and never shrinks. `BackPanel(grid=...)` changes it, and 0 turns it off. A rail with `at=` stays where you put it.
+- **A rail or a duct that ends against something is cut short**, by 1/8 in or 3 mm, so that it drops in. Then its length is rounded down to the grid. `cut_short=` changes it. What touches nothing isn't cut short, and a rail with a `length` has exactly that length.
+- The drawing prints fractions of an inch, and the lists print decimals for a spreadsheet.
+- We know no shop's habit for mm. The 1 mm and 3 mm are a first guess.
+
 ## Depth: what the door brings with it
 
 In a small box, a deep device in the door, such as a PID controller, can hit what is mounted behind it. The front view doesn't show this, so dinrail works it out:

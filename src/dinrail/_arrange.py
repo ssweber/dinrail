@@ -9,6 +9,9 @@ A gap comes from three places: what the maker recommends (`Gaps`), what the shop
 and what the part can't do without (`Needs`). The spacing says which of the first two counts. The
 third always does.
 
+**Grid.** The room of each item is rounded up to the panel's grid, so rails and ducts land on it. What
+is left over is shared in steps of the grid.
+
 **Grow.** What is left over is shared by `grow`. A rail with no length grows along itself, and a row
 or a column grows if something in it does. If nothing grows, the space stays free at the end.
 
@@ -25,6 +28,7 @@ What doesn't fit keeps its size and runs past the right or the bottom edge.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from math import ceil, floor
 from typing import Literal
 
 from ._parts import INCH, Gaps, Needs, PanelPart, RailPart
@@ -52,6 +56,7 @@ ENDS: tuple[Side, Side] = ("left", "right")
 UNKNOWN = 1 * INCH  # stands in for each size of a part that has none: drawn, and an error
 DUCT_END = 3 * INCH  # how much of a duct's end may go to clear a bolt
 EPS = 1e-6
+NEAR = 0.1  # less than anyone can measure on a panel, and more than makers lose by rounding
 
 
 @dataclass(frozen=True)
@@ -188,6 +193,16 @@ class _Solver:
         self._clear_bolts()
         return Layout(panel, tuple(self.placed), tuple(self.findings))
 
+    # ---- The grid ----
+
+    def _up(self, mm: float) -> float:
+        grid = self.panel.grid
+        return ceil((mm - NEAR) / grid) * grid if grid else mm
+
+    def _down(self, mm: float) -> float:
+        grid = self.panel.grid
+        return floor((mm + NEAR) / grid) * grid if grid else mm
+
     # ---- Gaps ----
 
     def _maker(self, part: Part, side: Side, other: _Neighbor) -> float | None:
@@ -271,13 +286,17 @@ class _Solver:
     def _halves(self, rail: Rail, before: _Neighbors, after: _Neighbors) -> tuple[float, float]:
         """The room that a rail needs on each side of its centerline."""
         if not rail.devices:
-            half = RAIL_WIDTH / 2
+            half = self._up(RAIL_WIDTH / 2)
             return half, half
         first, second = _across(rail)
         parts = [d.part for d in rail.devices]
         return (
-            max(reach(p, first) + self._gap(p, first, rail.spacing, before) for p in parts),
-            max(reach(p, second) + self._gap(p, second, rail.spacing, after) for p in parts),
+            self._up(
+                max(reach(p, first) + self._gap(p, first, rail.spacing, before) for p in parts)
+            ),
+            self._up(
+                max(reach(p, second) + self._gap(p, second, rail.spacing, after) for p in parts)
+            ),
         )
 
     def _run(self, rail: Rail, before: _Neighbors, after: _Neighbors) -> _Run:
@@ -300,18 +319,18 @@ class _Solver:
 
     def _need(self, node: Node, axis: int, before: _Neighbors, after: _Neighbors) -> float:
         if isinstance(node, Spacer):
-            return node.size
+            return self._up(node.size)
         if isinstance(node, Duct):
-            return 0.0 if axis == node.along else node.width
+            return 0.0 if axis == node.along else self._up(node.width)
         if isinstance(node, Device):
             first, second = ("above", "below") if axis == Y else ENDS
             size = _height_of(node) if axis == Y else width_of(node)
             shop = self.panel.spacing
             before_it = self._gap(node.part, first, shop, before)
-            return size + before_it + self._gap(node.part, second, shop, after)
+            return self._up(size + before_it + self._gap(node.part, second, shop, after))
         if isinstance(node, Rail):
             if axis == node.along:
-                return max(node.length or 0.0, self._run(node, before, after).size)
+                return self._up(max(node.length or 0.0, self._run(node, before, after).size))
             return 0.0 if node.at is not None else sum(self._halves(node, before, after))
         if axis != node.along:
             needs = [
@@ -431,15 +450,20 @@ class _Solver:
         total = sum(pieces[i].grow for i in part)
         if spare <= 0 or not total:
             return False
+        target = spare + sum(lengths[i] for i in part)
         for i in part:
-            lengths[i] += spare * pieces[i].grow / total
+            lengths[i] += self._down(spare * pieces[i].grow / total)
+        # What the grid left over goes to the last piece that grows.
+        last = max(i for i in part if pieces[i].grow)
+        lengths[last] += target - sum(lengths[i] for i in part)
         return True
 
     def _place_rail(self, rail: Rail, start, size, sides) -> None:
         along, across = rail.along, 1 - rail.along
         first, second = self._halves(rail, *sides[across])
         room = size[across]
-        line = start[across] + first + (room - first - second) / 2 if rail.at is None else rail.at
+        spare_half = self._down((room - first - second) / 2)
+        line = start[across] + first + spare_half if rail.at is None else rail.at
         run = self._run(rail, *sides[along])
         length = max(size[along], run.size) if rail.length is None else rail.length
         self._overflow(along, run.size - size[along])
@@ -496,7 +520,7 @@ class _Solver:
         return f"{self._show(width).split()[0]} x {self._show(height)}"
 
     def _overflow(self, axis: int, amount: float) -> None:
-        if amount > EPS:
+        if amount > NEAR:
             self.over[axis] = max(self.over[axis], amount)
 
     def _check_devices(self, node: Node, *, on_rail: bool, tags: dict[str, Site]) -> None:
@@ -557,25 +581,25 @@ class _Solver:
         need = max(self._need_beside(part, side, o) for o in others)
         asked = self._gap(part, side, rail.spacing, others)
         maker = max((self._maker(part, side, o) or 0.0) for o in others)
-        if free < -EPS:
+        if free < -NEAR:
             # Along a rail, this means that the layout doesn't fit, which has its own finding.
             if side not in ENDS:
                 text = f"{device.tag} reaches {self._show(-free)} into what is next to it."
                 self._find("error", text, device.site)
-        elif free < need - EPS:
+        elif free < need - NEAR:
             text = (
                 f"{device.tag} has {self._show(free)} free {where} it, "
                 f"and {_needs_of(part).why} can't do with less than {self._show(need)}."
             )
             self._find("error", text, device.site)
-        elif free < asked - EPS and side not in ENDS:
+        elif free < asked - NEAR and side not in ENDS:
             whose = "maker" if rail.spacing.makers and maker > asked - EPS else "shop"
             text = (
                 f"{device.tag} has {self._show(free)} free {where} it. "
                 f"By the {whose}'s gap, it should have {self._show(asked)}."
             )
             self._find("warning", text, device.site)
-        elif free < maker - EPS and not rail.spacing.makers:
+        elif free < maker - NEAR and not rail.spacing.makers:
             numbers = f"{self._show(free).split()[0]} of {self._show(maker)} {where} it"
             self.under.setdefault(device.tag, []).append(numbers)
 
@@ -648,7 +672,7 @@ class _Solver:
             axis = placed.item.along
             from_start = bolt[axis] + BOLT_ROOM - low[axis]
             from_end = low[axis] + size[axis] - bolt[axis] + BOLT_ROOM
-            cut = min(from_start, from_end)
+            cut = self._up(min(from_start, from_end))
             if cut <= min(DUCT_END, size[axis]):
                 spot, body = list(low), list(size)
                 body[axis] -= cut
