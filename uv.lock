@@ -62,12 +62,12 @@ docs = [
 ]
 
 [package.metadata]
-requires-dist = [{ name = "ezdxf", marker = "extra == 'dxf'", specifier = ">=1.4" }]
+requires-dist = [{ name = "ezdxf", marker = "extra == 'dxf'", specifier = "==1.4.5" }]
 provides-extras = ["dxf"]
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "ezdxf", specifier = ">=1.4" },
+    { name = "ezdxf", specifier = "==1.4.5" },
     { name = "pytest", specifier = ">=8.3.5" },
     { name = "ruff", specifier = ">=0.16.0" },
     { name = "ty", specifier = ">=1.0" },

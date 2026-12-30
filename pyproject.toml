@@ -39,7 +39,7 @@ classifiers = [
 dependencies = []
 
 [project.optional-dependencies]
-dxf = ["ezdxf>=1.4"]
+dxf = ["ezdxf==1.4.5"]
 
 [project.scripts]
 dinrail = "dinrail._cli:main"
@@ -49,7 +49,7 @@ dinrail = "dinrail._cli:main"
 
 [dependency-groups]
 dev = [
-    "ezdxf>=1.4",
+    "ezdxf==1.4.5",
     "pytest>=8.3.5",
     "ruff>=0.16.0",
     "ty>=1.0",
