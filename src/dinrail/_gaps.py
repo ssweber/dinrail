@@ -47,7 +47,9 @@ def reach(part: Part, side: Side) -> float:
 
 
 def width_of(device: Device) -> float:
-    return (device.part.width if device.part else UNKNOWN) * device.count
+    part = device.part
+    cover = part.cover.width if isinstance(part, RailPart) and part.cover else 0.0
+    return (part.width if part else UNKNOWN) * device.count + cover
 
 
 def height_of(device: Device) -> float:
@@ -63,13 +65,25 @@ def needs_of(part: Part) -> Needs:
 
 
 def shop_gap(part: Part, spacing: Spacing) -> float:
+    """The space that the shop keeps above and below a part."""
+    if isinstance(part, RailPart) and part.bracket:
+        return 0.0
     terminal = isinstance(part, RailPart) and part.terminal
     return spacing.terminals if terminal else spacing.duct
 
 
+def shop_beside(part: Part, spacing: Spacing, other: Neighbor) -> float:
+    """The space that the shop keeps beside a part: for a screwdriver, between a part that is
+    screwed to the panel and a duct.
+    """
+    return (spacing.beside or 0.0) if isinstance(part, PanelPart) and other == "duct" else 0.0
+
+
 def no_makers_gap(part: Part) -> bool:
     gaps = gaps_of(part)
-    return part is not None and gaps.above is None and gaps.below is None and gaps.duct is None
+    if part is None or (isinstance(part, RailPart) and part.bracket):
+        return False
+    return gaps.above is None and gaps.below is None and gaps.duct is None
 
 
 def sides_across(rail: Rail) -> tuple[Side, Side]:
@@ -111,7 +125,10 @@ class GapRules:
     def asked_by(self, part: Part, side: Side, spacing: Spacing, other: Neighbor) -> float:
         """The gap that a part asks for on one side of it."""
         maker, need = self.maker(part, side, other), self.need(part, side, other)
-        shop = 0.0 if other == "edge" or side in ENDS else shop_gap(part, spacing)
+        if side in ENDS:
+            shop = shop_beside(part, spacing, other)
+        else:
+            shop = 0.0 if other == "edge" else shop_gap(part, spacing)
         if maker is None:
             return max(shop, need)
         if spacing.makers:

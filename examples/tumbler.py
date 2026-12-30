@@ -7,7 +7,7 @@ from dinrail import *
 
 STARTER = "SC-E04P-24VAC+SZ-A11T+TK26E"  # a contactor with its auxiliary block and overload
 
-with BackPanel(width=27, height=27) as panel:
+with BackPanel(width=27, height=27, title="Tumbler, example only") as panel:
     with row(grow=1):
         duct("1.5x3")
         with column(grow=1):

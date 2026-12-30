@@ -10,7 +10,7 @@ from fractions import Fraction
 from math import floor
 
 from ._layout import NEAR, Layout, Placed
-from ._parts import PanelPart
+from ._parts import PanelPart, RailPart
 from ._tree import UNITS, Device, Duct, Rail
 
 Row = tuple[str | int, ...]
@@ -18,26 +18,39 @@ Row = tuple[str | int, ...]
 
 def cut_of(layout: Layout, placed: Placed) -> float:
     """The length to cut. A rail or a duct that ends against something is cut short, to drop in."""
+    return cut_span(layout, placed)[1]
+
+
+def cut_span(layout: Layout, placed: Placed) -> tuple[float, float]:
+    """Where a rail or a duct starts along itself, and its length. One that ends against something
+    at both ends sits in the middle of its opening.
+    """
     axis = int(placed.vertical)
     start, size = _span(placed, axis)
     if isinstance(placed.item, Rail) and placed.item.length is not None:
-        return size
+        return start, size
     panel = layout.panel
-    if any(_ends_at(placed, other, axis) for other in layout.placed):
-        size -= panel.cut_short
-    return floor((size + NEAR) / panel.grid) * panel.grid if panel.grid else size
+    at_start, at_end = (
+        any(_ends_at(placed, other, axis, end) for other in layout.placed) for end in (0, 1)
+    )
+    cut = size - panel.cut_short if at_start or at_end else size
+    if panel.grid:
+        cut = floor((cut + NEAR) / panel.grid) * panel.grid
+    spare = size - cut
+    return start + (spare / 2 if at_start and at_end else spare if at_start else 0.0), cut
 
 
 def _span(placed: Placed, axis: int) -> tuple[float, float]:
     return (placed.y, placed.height) if axis else (placed.x, placed.width)
 
 
-def _ends_at(placed: Placed, other: Placed, axis: int) -> bool:
-    """Whether an end of an item is against another item."""
+def _ends_at(placed: Placed, other: Placed, axis: int, end: int) -> bool:
+    """Whether the start (0) or the end (1) of an item is against another item."""
     (a, along), (b, other_along) = _span(placed, axis), _span(other, axis)
     (c, across), (d, other_across) = _span(placed, 1 - axis), _span(other, 1 - axis)
-    beside = min(c + across, d + other_across) - max(c, d) > NEAR
-    return beside and (abs(b + other_along - a) < NEAR or abs(a + along - b) < NEAR)
+    if min(c + across, d + other_across) - max(c, d) <= NEAR:
+        return False
+    return abs(a + along - b if end else b + other_along - a) < NEAR
 
 
 def number(layout: Layout, mm: float) -> str:
@@ -81,17 +94,26 @@ def cuts(layout: Layout) -> list[Row]:
 
 
 def parts(layout: Layout) -> list[Row]:
-    """Each part number, with how many there are and their tags."""
+    """Each part number, with how many there are, what it is and the tags."""
     tags: dict[str, list[str]] = {}
     count: Counter[str] = Counter()
+    what: dict[str, str] = {}
     for placed in layout.placed:
-        if isinstance(placed.item, Device):
-            tags.setdefault(placed.item.name, []).append(placed.item.tag)
-            count[placed.item.name] += placed.item.count
-    rows: list[Row] = [(name, count[name], " ".join(tags[name])) for name in sorted(tags)]
+        if not isinstance(placed.item, Device):
+            continue
+        device = placed.item
+        tags.setdefault(device.name, []).extend([device.tag] if device.tag else [])
+        count[device.name] += device.count
+        what[device.name] = device.part.what if device.part else ""
+        if isinstance(device.part, RailPart) and (cover := device.part.cover):
+            count[cover.part] += 1
+            what[cover.part] = cover.what
+    rows: list[Row] = [
+        (name, count[name], what[name], " ".join(tags.get(name, []))) for name in sorted(count)
+    ]
     if layout.panel.name:
-        rows.insert(0, (layout.panel.name, 1, "back panel"))
-    return [("part", "count", "tags"), *rows]
+        rows.insert(0, (layout.panel.name, 1, "Back panel", ""))
+    return [("part", "count", "what", "tags"), *rows]
 
 
 def holes(layout: Layout) -> list[Row]:

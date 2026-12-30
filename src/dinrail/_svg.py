@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from html import escape
 
-from ._scene import STYLES, WRONG, Circle, Line, Rect, Scene, Shape, Style, Text
+from ._scene import MARKS, STYLES, Circle, Line, Rect, Scene, Shape, Style, Text
 
 
 def as_svg(scene: Scene) -> str:
@@ -27,7 +27,10 @@ def _css() -> str:
     return "\n".join(
         [
             *rules,
-            f".wrong {{ stroke: {WRONG.stroke}; stroke-width: {_n(WRONG.width)} }}",
+            *(
+                f".{k} {{ stroke: {m.stroke}; stroke-width: {_n(m.width)} }}"
+                for k, m in MARKS.items()
+            ),
             f"text {{ {font}; text-anchor: middle; dominant-baseline: central }}",
         ]
     )
@@ -39,14 +42,18 @@ def _look(style: Style) -> str:
         look += f"; stroke: {style.stroke}; stroke-width: {_n(style.width)}"
     if style.dash:
         look += f"; stroke-dasharray: {' '.join(_n(d) for d in style.dash)}"
+    if style.bold:
+        look += "; font-weight: bold"
+    if style.see_through:
+        look += "; opacity: 0.5"
     return look
 
 
 def _shape(shape: Shape) -> str:
     name = f'class="{shape.style}"'
     match shape:
-        case Rect(style, x, y, width, height, wrong):
-            name = f'class="{style} wrong"' if wrong else name
+        case Rect(style, x, y, width, height, mark):
+            name = f'class="{style} {mark}"' if mark else name
             size = f'width="{_n(width)}" height="{_n(height)}"'
             return f'<rect {name} x="{_n(x)}" y="{_n(y)}" {size}/>'
         case Line(_, ((x1, y1), (x2, y2))):
@@ -63,7 +70,8 @@ def _text(t: Text, name: str) -> str:
     x, y = _n(t.x), _n(t.y)
     more = f' style="text-anchor: {t.anchor}"' if t.anchor != "middle" else ""
     if t.halo:
-        more += ' stroke="#fff" stroke-width="1.5" paint-order="stroke"'
+        # Wide enough to hide a line behind the spaces too.
+        more += f' stroke="#fff" stroke-width="{_n(0.45 * t.size)}" paint-order="stroke"'
     if t.turned:
         more += f' transform="rotate(-90 {x} {y})"'
     return f'<text {name} x="{x}" y="{y}" font-size="{_n(t.size)}"{more}>{escape(t.text)}</text>'

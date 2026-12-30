@@ -137,6 +137,24 @@ panel.save("panel.svg")
 - A rail with `grow` puts its extra room half above and half below the devices. `grow` never sets the length of a rail.
 - The panel has a fixed size. dinrail never moves a device to another rail and never picks a larger panel. When a layout doesn't fit, the finding gives the size that it needs at the recommended spacing, and names the part that takes the most room.
 
+## The sheet
+
+The shop builds from a print, and nobody sees the terminal there. So the sheet itself says what the panel is and what is wrong with it.
+
+- **A layout with findings is always drawn**, so that you can see the problem. A red banner says "DO NOT BUILD" when there is an error, and an orange one says "CHECK FIRST" when there is a warning. The findings are listed beside the drawing.
+- **A layout that doesn't fit has no dimensions and no cut list.** What is past the edge of the panel is red.
+- **Too little space is drawn where it is**, with both numbers: "1.12 of 3.15".
+- Each rail and duct is drawn at the length that it is cut to, in the middle of its opening.
+- The gaps between the devices of a rail are dimensioned. Devices with no number between them touch.
+- The column at the right has the title block, the parts, the cut list, the holes and the notes. `title=`, `drawing=`, `revision=` and `date=` print what you write, and dinrail never adds today's date, so the same file always gives the same drawing.
+- The text grows with the panel, because the sheet is printed to fit the paper. A bar of 10 in or 200 mm gives the scale of a print.
+
+## End brackets, end covers and room for a screwdriver
+
+- Each group of terminals gets an end bracket on both sides. Two groups that touch share the one between them. `end_brackets=False` turns this off, and a bracket that you place yourself isn't doubled.
+- Terminals that are open on one side get one end cover for each group. Its 1.3 mm counts.
+- A part that is screwed to the panel keeps 1/2 in to the duct beside it, or 12 mm. `Spacing(beside=...)` changes it.
+
 ## The back panel: margin and bolts
 
 What counts is the usable space. A back panel is smaller than its enclosure, and bolts hold it at the corners. The [NP2424](https://cdn.automationdirect.com/static/drawings/2d/NP2424.pdf) for a 24 x 24 in enclosure is 21 x 21 in. Each of its four 0.56 in holes is centered 0.88 in from both edges.
@@ -150,7 +168,7 @@ The margin and the 0.5 in are the shop's defaults, to be tuned with use. A small
 ## In scope
 
 1. **Back panel**: rails, wire duct and devices, with their tags.
-2. **Dimensions**: the centerlines of rails and ducts, cut lengths, and the holes of the parts that are screwed to the panel. All are measured from the top left corner of the panel.
+2. **Dimensions**: the centerlines of rails and ducts, cut lengths, the gaps between devices, and the holes of the parts that are screwed to the panel. Centerlines and holes are measured from the top left corner of the panel.
 3. **Cut list**: rail and duct by type and length, the parts, and the holes, as CSV files. `panel.save_lists("tumbler")` writes them.
 4. **Door layout**: pushbuttons, lamps and the HMI, with their cutouts.
 5. **Files**: SVG, with export to PDF and DXF. The DXF is full size.
@@ -175,7 +193,7 @@ A mistake becomes a finding with `file:line` and a fix, as in ferrule. The drawi
 - The rail's position is the hard one to find. AutomationDirect has a 2D drawing for most part numbers, at `https://cdn.automationdirect.com/static/drawings/2d/<part>.pdf`. The position comes from one of these, best first, and the part says which:
   1. **Printed.** PSR-24-120-3: 63.5 mm above and 60.5 mm below. Its instruction sheet leaves this out.
   2. **Worked out from printed numbers.** SC-E04P-24VAC: 44.5 mm above and 35.5 mm below. The drawing's centerline is halfway between terminals 49 mm apart, the top edge is 20 mm above the upper ones, and the height is 80 mm.
-  3. **Scaled from the drawing**, when it shows the rail or its slot with no dimension: GMCB-3D-1, C0-10DD2E-D, C0-04THM, KN-T12GRY, KPR-SCE-24VACDC-1, RS4N-DE and ZL-RTB20. First check the scale against two printed dimensions. The same address with `.zip` holds a DWG of the drawing, which is better to scale from than the PDF.
+  3. **Scaled from the drawing**, when it shows the rail or its slot with no dimension: GMCB-3D-1, C0-10DD2E-D, C0-04THM, KN-T12GRY, KN-EB3, KPR-SCE-24VACDC-1, RS4N-DE and ZL-RTB20. First check the scale against two printed dimensions. The same address with `.zip` holds a DWG of the drawing, which is better to scale from than the PDF.
   4. **Measured on the part.**
 - A centerline on a drawing isn't always the rail's. On the C2-03CPU it is halfway between the screw holes, 1.8 mm above the rail.
 - A part without a rail position is a finding, never a guess at the middle.
@@ -227,9 +245,11 @@ The AMC panel is a second answer key: its layout, written in dinrail, should giv
 1. Part data for the first example: sizes, rail positions and gaps, each with its source.
 2. The layout and its SVG: the centerline, the gaps, `grow`, and the finding for what doesn't fit.
 3. Dimensions and the cut list.
-4. The link to ferrule.
-5. The door.
-6. PDF and DXF.
+4. The sheet: findings, gaps, title block and lists on the drawing.
+5. The link to ferrule.
+6. A second panel: the AMC demo, against the dimensions that its drawing prints.
+
+That is version 0.1. After it: more parts, the door with its depth check, PDF and DXF, a `dinrail build` command, a way to add your own parts, and the user docs.
 
 ## Later: hold a panel that is built
 

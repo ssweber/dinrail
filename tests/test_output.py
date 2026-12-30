@@ -1,6 +1,7 @@
 """The dimensions and the lists of the example, against the hand calculation in test_layout.py."""
 
 import runpy
+from itertools import pairwise
 from pathlib import Path
 from xml.etree import ElementTree
 
@@ -9,6 +10,7 @@ import pytest
 from dinrail import BackPanel, column, device, dinrail, duct, row, spacer
 from dinrail._draw import scene_of
 from dinrail._lists import cuts, holes, parts
+from dinrail._scene import Rect, Text
 from dinrail._svg import as_svg
 
 EXAMPLE = Path(__file__).parent.parent / "examples" / "tumbler.py"
@@ -26,35 +28,43 @@ def words(layout):
 
 def test_the_drawing_dimensions_each_centerline_from_the_corner(panel):
     texts = words(panel.layout())
-    assert {"1 3/4 duct", "13 duct", "25 1/4 duct", "18 7/8 duct"} <= set(texts)
-    assert "8 1/4 rail 35x7.5, cut 12 1/4" in texts
-    assert "18 7/8 rail 35x7.5, cut 15 1/2" in texts
-    assert "22 1/8 rail 35x7.5, cut 25" in texts
+    # Down and across, each number with what it is the center of.
+    pairs = set(zip(texts, texts[1:], strict=False))
+    for at in ("1 3/4", "13", "25 1/4", "18 7/8"):
+        assert (at, "center of duct") in pairs
+    assert ("8 1/4", "center of rail, cut 11 3/4") in pairs
+    assert ("18 7/8", "center of rail, cut 15 1/2") in pairs
+    assert ("22 1/8", "center of rail, cut 25") in pairs
 
 
 def test_the_cut_list_groups_equal_lengths(panel):
-    # 15.625 between the ducts, and 3.25 less beside the transformer. Both are cut 1/8 short.
+    # 15.625 between the ducts, and 3.75 less beside the transformer and its 1/2 to the duct. Both
+    # are cut 1/8 short.
     # What runs from margin to margin touches nothing, so it isn't.
     assert cuts(panel.layout())[1:] == [
         ("duct", "1.5x3", "25", "in", 3),
         ("duct", "1.5x3", "15.5", "in", 3),
         ("rail", "35x7.5", "25", "in", 1),
         ("rail", "35x7.5", "15.5", "in", 1),
-        ("rail", "35x7.5", "12.25", "in", 1),
+        ("rail", "35x7.5", "11.75", "in", 1),
     ]
 
 
 def test_the_holes_are_centered_on_the_transformer(panel):
-    # Its left edge is at 1 + 1.5 + 12.375 = 14.875, and it is 82.6 mm wide, so its center is at
-    # 419.125 mm. Its row is from 2.5 to 12.25, so 7.375 down. The slots are 66.8 x 63.5 mm apart.
+    # Its left edge is at 1 + 1.5 + 11.875 = 14.375, and it is 82.6 mm wide, so its center is at
+    # 406.425 mm. Its row is from 2.5 to 12.25, so 7.375 down. The slots are 66.8 x 63.5 mm apart.
     spots = {(r[2], r[3]) for r in holes(panel.layout())[1:]}
-    assert spots == {(x, y) for x in ("15.186", "17.816") for y in ("6.125", "8.625")}
+    assert spots == {(x, y) for x in ("14.686", "17.316") for y in ("6.125", "8.625")}
 
 
 def test_the_parts_list_counts_terminals_and_joins_their_tags(panel):
     rows = parts(panel.layout())
-    assert ("KN-T12GRY", 22, "TB1 TB2 TB3") in rows
-    assert ("SC-E04P-24VAC+SZ-A11T+TK26E", 2, "C1 C2") in rows
+    assert ("KN-T12GRY", 22, "Terminal block", "TB1 TB2 TB3") in rows
+    starter = "Contactor, auxiliary block and overload"
+    assert ("SC-E04P-24VAC+SZ-A11T+TK26E", 2, starter, "C1 C2") in rows
+    # Three groups, each with a cover and a bracket on both sides.
+    assert ("KN-ECT6GRY", 3, "End cover", "") in rows
+    assert ("KN-EB3", 6, "End bracket", "") in rows
 
 
 def test_the_lists_are_written_as_csv(panel, tmp_path):
@@ -72,9 +82,9 @@ def test_a_shortened_duct_says_where_it_starts_and_how_long_it_is():
             spacer()
     layout = small.layout()
     # The bolts keep 1.38 free, so 1.5 at each end of 21.
-    assert "1.5x3, cut 18, starts at 1 1/2" in words(layout)
+    assert "1.5x3 duct, cut 18, starts at 1 1/2" in words(layout)
     assert cuts(layout)[1:] == [("duct", "1.5x3", "18", "in", 1)]
-    assert ("NP2424", 1, "back panel") in parts(layout)
+    assert ("NP2424", 1, "Back panel", "") in parts(layout)
 
 
 def test_a_panel_in_mm_is_dimensioned_in_mm():
@@ -82,8 +92,8 @@ def test_a_panel_in_mm_is_dimensioned_in_mm():
         duct("40x60")
     layout = metric.layout()
     texts = words(layout)
-    assert "45 duct" in texts and "40x60, cut 480" in texts
-    assert any(t and t.startswith("Dimensions in mm") for t in texts)
+    assert "45" in texts and "40x60 duct, cut 480" in texts and "530 wide" in texts
+    assert any(t and t.startswith("Sizes are in mm") for t in texts)
 
 
 @pytest.mark.parametrize(
@@ -118,14 +128,10 @@ def test_dimensions_that_are_close_do_not_overlap():
                 duct("0.1x3")
                 with dinrail():
                     device("CB1", part="GMCB-3D-1")
-    root = ElementTree.fromstring(as_svg(scene_of(close.layout())))
-    spots = sorted(
-        float(t.attrib["y"])
-        for t in root.iter("{http://www.w3.org/2000/svg}text")
-        if float(t.attrib["x"]) < 0
-    )
-    assert len(spots) == 3
-    assert all(b - a >= 6 for a, b in zip(spots, spots[1:], strict=False))
+    texts = [t for t in scene_of(close.layout()).shapes if isinstance(t, Text)]
+    down = sorted((t.y, t.size) for t in texts if t.style == "size" and t.anchor == "end")
+    assert len(down) == 3
+    assert all(b - a >= size for (a, size), (b, _) in pairwise(down))
 
 
 def test_the_drawing_marks_only_the_device_that_a_finding_is_about():
@@ -134,7 +140,7 @@ def test_the_drawing_marks_only_the_device_that_a_finding_is_about():
             device(name, part=name)  # three devices from one line of the file
     svg = as_svg(scene_of(panel.layout()))
     # The tag of the first device is used twice, so the third is wrong too.
-    assert svg.count('class="device wrong"') == 2
+    assert svg.count('class="device error"') == 2
 
 
 def test_a_finding_names_its_devices_and_its_clearances():
@@ -149,3 +155,106 @@ def test_a_finding_names_its_devices_and_its_clearances():
         ("PWS1", "below"),
     }
     assert all(c.free < c.maker for c in found.clearances)
+
+
+# ---- What the sheet says ----
+
+
+def drawn(panel):
+    """The texts of a sheet, and the styles of its shapes."""
+    shapes = scene_of(panel.layout()).shapes
+    return [t.text for t in shapes if isinstance(t, Text)], [s.style for s in shapes]
+
+
+def test_a_layout_that_does_not_fit_says_so_and_has_nothing_to_build_from():
+    with BackPanel(width=10, height=6) as low:
+        duct("2x3")
+        with dinrail():
+            device("CB1", part="GMCB-3D-1")
+        duct("2x3")
+    texts, styles = drawn(low)
+    # 2 margins, 2 ducts, and 2 above and below a breaker of 1.62 + 1.57, each on the grid.
+    assert "DOES NOT FIT. DO NOT BUILD. It needs 10 x 13 1/4 in, and has 10 x 6." in texts
+    assert not [t for t in texts if "cut" in t.lower() or "center of" in t]
+    assert "outside" in styles
+
+
+def test_an_error_and_a_warning_have_a_banner():
+    for part, spacing, banner, style in (
+        ("NOPE", "normal", "DO NOT BUILD. 1 error, listed at the right.", "error-banner"),
+        ("PSR-24-120-3", "tight", "CHECK FIRST. 1 warning, listed at the right.", "warning-banner"),
+    ):
+        with BackPanel(width=20, height=20, spacing=spacing) as panel:
+            duct("1x3")
+            with dinrail():
+                device("X1", part=part)
+            duct("1x3")
+        texts, styles = drawn(panel)
+        assert banner in texts
+        assert style in styles
+
+
+def test_a_good_layout_has_no_banner(panel):
+    assert not [s for s in drawn(panel)[1] if "banner" in s]
+
+
+def test_a_tight_gap_shows_what_there_is_and_what_there_should_be():
+    with BackPanel(width=20, height=20, spacing="tight") as panel:
+        duct("1x3")
+        with dinrail():
+            device("PWS1", part="PSR-24-120-3")
+        duct("1x3")
+    assert "of 3.15" in drawn(panel)[0]  # 80 mm
+
+
+def test_a_cut_piece_is_drawn_at_its_length_in_the_middle_of_its_opening():
+    with BackPanel(width=20, height=20) as panel:
+        with row(grow=1):
+            duct("1x3")
+            with column(grow=1):
+                duct("1x3")
+            duct("1x3")
+    ducts = [
+        r for r in scene_of(panel.layout()).shapes if isinstance(r, Rect) and r.style == "duct"
+    ]
+    (across,) = [r for r in ducts if r.width > r.height]
+    assert across.x == pytest.approx((2 + 1 / 16) * 25.4)
+    assert across.width == pytest.approx(15.875 * 25.4)
+
+
+def test_the_gaps_between_devices_are_dimensioned():
+    with BackPanel(width=20, height=20) as panel, dinrail():
+        device("CB1", part="GMCB-3D-1")
+        device("CB2", part="GMCB-3D-1")
+        spacer(1.25)
+        device("CB3", part="GMCB-3D-1")
+    sizes = [
+        t.text for t in scene_of(panel.layout()).shapes if isinstance(t, Text) and t.style == "size"
+    ]
+    assert sizes.count("1 1/4") == 1
+    assert "0" not in sizes
+
+
+def test_the_title_block_prints_what_is_stated():
+    with BackPanel(width=20, height=20, title="Dryer", drawing="E-104", date="May 4") as panel:
+        duct("1x3")
+    texts, _ = drawn(panel)
+    assert {"Dryer", "Drawing", "E-104", "Date", "May 4", "20 x 20 in"} <= set(texts)
+    assert "Revision" not in texts
+
+
+def test_slim_devices_side_by_side_keep_their_tags_apart():
+    with BackPanel(width=20, height=20) as panel, dinrail():
+        for i in range(3):
+            device(f"K{i}", part="KPR-SCE-24VACDC-1")
+    tags = [t for t in scene_of(panel.layout()).shapes if isinstance(t, Text) and t.style == "tag"]
+    assert all(t.turned and t.size <= 6.0 for t in tags)  # they are 6 mm wide
+
+
+def test_the_sheet_never_prints_a_folder():
+    with BackPanel(width=20, height=20) as panel, dinrail():
+        device("CB1", part="GMCB-3D-1")
+        device("CB1", part="GMCB-3D-1")
+    text = " ".join(drawn(panel)[0])
+    assert "already placed at test_output.py:" in text
+    assert str(Path(__file__).parent) not in text

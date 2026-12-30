@@ -5,6 +5,7 @@ drawing: it shows the user what is wrong.
 from __future__ import annotations
 
 from collections.abc import Iterator
+from pathlib import Path
 
 from ._arrange import on_bolt
 from ._gaps import ENDS, needs_of, no_makers_gap, shop_gap
@@ -22,7 +23,8 @@ def show(panel: BackPanel, mm: float) -> str:
     return f"{mm / UNITS['in']:.2f} in" if panel.units == "in" else f"{mm:.1f} mm"
 
 
-def _bare(panel: BackPanel, mm: float) -> str:
+def bare(panel: BackPanel, mm: float) -> str:
+    """The same, without the unit."""
     return show(panel, mm).split()[0]
 
 
@@ -44,8 +46,11 @@ def devices(layout: Layout) -> Iterator[Finding]:
     tags: dict[str, Site] = {}
     for device, rail, _ in _devices(layout.panel):
         tag, name, part = device.tag, device.name, device.part
+        if device.bracket and not tag:
+            continue
         if tag in tags:
-            text = f"{tag} is already placed at {tags[tag]}."
+            first = tags[tag]
+            text = f"{tag} is already placed at {Path(first.file).name}:{first.line}."
             yield Finding("error", text, device.site, (device,))
         tags.setdefault(tag, device.site)
         if part is None:
@@ -106,20 +111,20 @@ def _one_side(panel: BackPanel, c: Clearance) -> Iterator[Finding]:
             return
         level, text = (
             "error",
-            f"{device.tag} reaches {show(panel, -c.free)} into what is next to it.",
+            f"{device.label} reaches {show(panel, -c.free)} into what is next to it.",
         )
     elif c.free < c.need - NEAR:
         why = needs_of(device.part).why
         level = "error"
         text = (
-            f"{device.tag} has {free} free {c.where} it, "
+            f"{device.label} has {free} free {c.where} it, "
             f"and {why} can't do with less than {show(panel, c.need)}."
         )
     elif c.free < c.asked - NEAR and c.side not in ENDS:
         whose = "maker" if c.rail.spacing.makers and c.maker > c.asked - 1e-6 else "shop"
         level = "warning"
         text = (
-            f"{device.tag} has {free} free {c.where} it. "
+            f"{device.label} has {free} free {c.where} it. "
             f"By the {whose}'s gap, it should have {show(panel, c.asked)}."
         )
     else:
@@ -139,7 +144,7 @@ def under_makers(layout: Layout) -> Iterator[Finding]:
         each = "; ".join(
             f"{tag} has "
             + ", ".join(
-                f"{_bare(panel, c.free)} of {show(panel, c.maker)} {c.where} it" for c in some
+                f"{bare(panel, c.free)} of {show(panel, c.maker)} {c.where} it" for c in some
             )
             for tag, some in under.items()
         )
@@ -155,12 +160,12 @@ def fit(layout: Layout) -> Iterator[Finding]:
         return
     text = (
         f"The layout doesn't fit. It needs a back panel of "
-        f"{_bare(panel, panel.width + wider)} x {show(panel, panel.height + higher)}, "
-        f"and this one is {_bare(panel, panel.width)} x {show(panel, panel.height)}."
+        f"{bare(panel, panel.width + wider)} x {show(panel, panel.height + higher)}, "
+        f"and this one is {bare(panel, panel.width)} x {show(panel, panel.height)}."
     )
     if layout.tallest:
         height, device = layout.tallest
-        text += f" The highest row takes {show(panel, height)}, mostly for {device.tag}."
+        text += f" The tallest row takes {show(panel, height)}, mostly for {device.label}."
     yield Finding("error", text, panel.site)
 
 
@@ -175,7 +180,7 @@ def bolts(layout: Layout) -> Iterator[Finding]:
             if on_bolt(placed, bolt):
                 item = placed.item
                 what = "duct" if isinstance(item, Duct) else "rail"
-                name = item.tag if isinstance(item, Device) else f"The {what}"
+                name = item.label if isinstance(item, Device) else f"The {what}"
                 text = f"{name} covers the panel's bolt {where}."
                 yield Finding("error", text, item.site, (item,))
 
