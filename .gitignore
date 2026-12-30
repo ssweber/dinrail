@@ -182,9 +182,10 @@ cython_debug/
 .aider*
 .codemap*
 
-# Reference drawings stay local: never commit PDFs.
+# Reference drawings stay local: never commit PDFs or CAD files from a maker.
 *.pdf
 *.PDF
+/reference/
 
 # Local sandbox for spikes and mocks
 scratchpad/
