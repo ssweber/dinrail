@@ -21,7 +21,9 @@ part of its gap gets a warning.
 **Vertical rails** turn a quarter turn clockwise. The first device is at the top, and what was the
 top of a device faces right.
 
-What doesn't fit keeps its size and runs past the right or the bottom edge.
+**Fit.** On a panel that is too small for the recommended gaps, the largest gaps to a duct give way
+first: none is larger than the largest size with which it all fits. They stop at the tight spacing.
+What doesn't fit then keeps its size and runs past the right or the bottom edge.
 """
 
 from __future__ import annotations
@@ -47,6 +49,8 @@ from ._parts import INCH
 from ._tree import (
     BOLT_ROOM,
     RAIL_WIDTH,
+    SPACINGS,
+    UNITS,
     BackPanel,
     Box,
     Device,
@@ -58,6 +62,7 @@ from ._tree import (
     Y,
 )
 
+STEP = {"in": 1 / 16, "mm": 1.0}  # of the largest gap, on a panel that is too small
 DUCT_END = 3 * INCH  # how much of a duct's end may go to clear a bolt
 EPS = 1e-6
 
@@ -87,12 +92,36 @@ class _Run:
 
 
 def arrange(panel: BackPanel) -> Layout:
-    return _Solver(panel).solve()
+    full = _Solver(panel).solve()
+    if not any(full.over):
+        return full
+    step = STEP[panel.units] * UNITS[panel.units]
+    least = round(SPACINGS[panel.units]["tight"].duct * UNITS[panel.units] / step)
+    largest = max((c.asked for c in full.clearances), default=0.0)
+    most: list[float | None] = [None, None]
+    for axis in (X, Y):
+        if not full.over[axis]:
+            continue
+        most[axis] = least * step
+        if _Solver(panel, (most[X], most[Y])).solve().over[axis] >= full.over[axis] - NEAR:
+            most[axis] = None  # It is something else that takes the space, such as a pinned rail.
+            continue
+        low, high = least, max(least, ceil(largest / step))  # in steps
+        while low < high:  # the largest that fits, or else the least
+            middle = (low + high + 1) // 2
+            most[axis] = middle * step
+            if _Solver(panel, (most[X], most[Y])).solve().over[axis]:
+                high = middle - 1
+            else:
+                low = middle
+        most[axis] = low * step
+    return _Solver(panel, (most[X], most[Y])).solve()
 
 
 @dataclass
 class _Solver:
     panel: BackPanel
+    most: tuple[float | None, float | None] = (None, None)  # the largest gap to a duct, by axis
     placed: list[Placed] = field(default_factory=list)
     clearances: list[Clearance] = field(default_factory=list)
     crowded: list[tuple[Rail, float]] = field(default_factory=list)
@@ -101,7 +130,7 @@ class _Solver:
     screwed: list[tuple] = field(default_factory=list)  # to the panel: their places and neighbors
 
     def __post_init__(self) -> None:
-        self.rules = GapRules(self.panel.margin)
+        self.rules = tuple(GapRules(self.panel.margin, most) for most in self.most)
 
     def solve(self) -> Layout:
         panel, m = self.panel, self.panel.margin
@@ -119,6 +148,7 @@ class _Solver:
             tuple(self.crowded),
             tuple(self.clashes),
             self._tallest() if self.over[Y] else None,
+            most=self.most,
         )
 
     # ---- The grid ----
@@ -176,19 +206,14 @@ class _Solver:
             half = self._up(RAIL_WIDTH / 2)
             return half, half
         first, second = sides_across(rail)
+        rules = self.rules[1 - rail.along]
         parts = [d.part for d in rail.devices]
         return (
             self._up(
-                max(
-                    reach(p, first) + self.rules.between(p, first, rail.spacing, before)
-                    for p in parts
-                )
+                max(reach(p, first) + rules.between(p, first, rail.spacing, before) for p in parts)
             ),
             self._up(
-                max(
-                    reach(p, second) + self.rules.between(p, second, rail.spacing, after)
-                    for p in parts
-                )
+                max(reach(p, second) + rules.between(p, second, rail.spacing, after) for p in parts)
             ),
         )
 
@@ -196,6 +221,7 @@ class _Solver:
         """An end bracket asks for nothing. It takes its width out of the gap that it stands in, so
         the devices on both sides of it are still neighbors.
         """
+        rules = self.rules[rail.along]
         gaps, grow, widths = [0.0], [0.0], []
         previous: Device | None = None
         filled = 0.0  # since the previous device, by spacers and brackets
@@ -213,7 +239,7 @@ class _Solver:
                 others = (
                     before if previous is None else (Face(previous.part, "right", rail.spacing),)
                 )
-                short = self.rules.between(item.part, "left", rail.spacing, others) - filled
+                short = rules.between(item.part, "left", rail.spacing, others) - filled
                 # Brackets stay with their devices, so what is missing goes on their far side.
                 slot = len(gaps) - 1
                 if previous is None and brackets:
@@ -226,7 +252,7 @@ class _Solver:
             gaps.append(0.0)
             grow.append(0.0)
         if previous is not None:
-            short = self.rules.between(previous.part, "right", rail.spacing, after) - filled
+            short = rules.between(previous.part, "right", rail.spacing, after) - filled
             gaps[-1] += max(0.0, short)
         return _Run(gaps, grow, widths)
 
@@ -239,8 +265,9 @@ class _Solver:
             first, second = UPRIGHT if axis == Y else ENDS
             size = height_of(node) if axis == Y else width_of(node)
             shop = self.panel.spacing
-            before_it = self.rules.between(node.part, first, shop, before)
-            return self._up(size + before_it + self.rules.between(node.part, second, shop, after))
+            rules = self.rules[axis]
+            before_it = rules.between(node.part, first, shop, before)
+            return self._up(size + before_it + rules.between(node.part, second, shop, after))
         if isinstance(node, Rail):
             if axis == node.along:
                 return self._up(max(node.length or 0.0, self._run(node, before, after).size))
@@ -306,8 +333,9 @@ class _Solver:
         body = (width_of(node), height_of(node))
         corner = []
         for axis, names in ((X, ENDS), (Y, UPRIGHT)):
-            before = self.rules.between(node.part, names[0], self.panel.spacing, sides[axis][0])
-            after = self.rules.between(node.part, names[1], self.panel.spacing, sides[axis][1])
+            rules = self.rules[axis]
+            before = rules.between(node.part, names[0], self.panel.spacing, sides[axis][0])
+            after = rules.between(node.part, names[1], self.panel.spacing, sides[axis][1])
             spare = size[axis] - body[axis] - before - after
             self._overflow(axis, -spare)
             corner.append(start[axis] + before + max(0.0, spare) / 2)
@@ -445,7 +473,8 @@ class _Solver:
     ) -> None:
         if not others:
             return  # The neighbor counts this gap.
-        part, rules = device.part, self.rules
+        part, along = device.part, rail.along if rail else X
+        rules = self.rules[along if side in ENDS else 1 - along]
         spacing = rail.spacing if rail else self.panel.spacing
         self.clearances.append(
             Clearance(
@@ -455,6 +484,7 @@ class _Solver:
                 free,
                 need=max(rules.need(part, side, o) for o in others),
                 asked=rules.between(part, side, spacing, others),
+                full=GapRules(rules.margin).between(part, side, spacing, others),
                 maker=max((rules.maker(part, side, o) or 0.0) for o in others),
                 spacing=spacing,
             )
@@ -496,7 +526,7 @@ class _Solver:
                 total = sum(self._halves(node, *sides))
                 for device in node.devices:
                     for side, others in zip(names, sides, strict=True):
-                        room = reach(device.part, side) + self.rules.between(
+                        room = reach(device.part, side) + self.rules[Y].between(
                             device.part, side, node.spacing, others
                         )
                         if best is None or (total, room) > best[:2]:

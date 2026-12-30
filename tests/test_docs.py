@@ -46,5 +46,8 @@ def test_the_page_of_the_parts_is_complete():
 def test_the_quickstart_quotes_the_real_finding():
     text = " ".join((SITE / "quickstart.md").read_text(encoding="utf-8").split())
     drawing = pictures()["pump-too-small.svg"]
-    assert "It needs a back panel of 16.00 x 25.63 in, and this one is 16.00 x 18.00 in." in text
-    assert "It needs 16 x 25 5/8 in, and has 16 x 18." in drawing
+    assert (
+        "It needs a back panel of at least 16.00 x 19.38 in, and this one is 16.00 x 18.00 in."
+        in text
+    )
+    assert "It needs at least 16 x 19 3/8 in, and has 16 x 18." in drawing

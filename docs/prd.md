@@ -55,7 +55,8 @@ The rules:
 - **A part with no published gap uses the shop's default**: 2 in to duct, or 1.5 in for a terminal block, and none to its neighbors on the rail, so they butt together. The drawing's notes list these parts.
 - **A gap above or below a part counts up to the duct**, not only up to the next solid device. This is the safe reading of a maker's "free space", and it takes the most room.
 - **The end of a rail needs no gap to the duct beside it**, except where the maker asks for one.
-- **You can go tighter, and dinrail says so.** Many real panels are built at the minimum size. A stated spacing wins over the recommendation, and a warning lists each recommendation that it goes under, with both numbers.
+- **The recommendations are a target, and the panel decides.** Few real panels have room for all of them. On a panel that is too small, the largest gaps to a duct give way first, until everything fits: none is larger than one common limit, which is as large as the panel allows. They stop at 1 in, or 25 mm. Only the direction that is too small shrinks.
+- **A gap that is smaller than its maker recommends is listed, and isn't a warning.** That holds for a panel that is too small and for a stated spacing. A pinned rail that takes space away is a warning, because nobody asked for that.
 
 ### Three kinds of space
 
@@ -67,7 +68,7 @@ The rules:
 
 - `BackPanel(..., spacing="tight")` chooses the spacing, and `dinrail(spacing=...)` changes it for one rail.
 - `"normal"` follows the makers, and has 2 in to duct and 1.5 in for terminal blocks where they say nothing.
-- `"tight"` is 1 in to duct for everything. It goes under the makers' recommendations above, below and next to a duct. It keeps their gaps between neighbors on a rail, so a PLC stays away from heat.
+- `"tight"` is 1 in to duct for everything. It goes under the makers' recommendations above, below and next to a duct. It keeps their gaps between neighbors on a rail, so a PLC stays away from heat. It is also as far as gaps shrink to fit a panel.
 - `Spacing(duct=1.5, terminals=1)` is a shop's own. It follows the makers unless it has `makers=False`.
 - **What a part needs is kept in every spacing.** Only a pinned rail can take it away, and that is an error.
 - Each part states its needs `above`, `below`, `left` and `right`. These are sides of the part, not of the panel, so they turn with it on a vertical rail.
@@ -138,7 +139,8 @@ panel.save("panel.svg")
 - You arrange the devices, and dinrail keeps your order. The examples follow the usual habits: line voltage at the top, the bus bar or terminals that feed the control breaker to its left, and field terminals at the bottom or down one side.
 - `grow` shares the space that is left. On a rail, a `spacer()` does this, and it marks the room for later devices.
 - A rail with `grow` puts its extra room half above and half below the devices. `grow` never sets the length of a rail.
-- The panel has a fixed size. dinrail never moves a device to another rail and never picks a larger panel. When a layout doesn't fit, the finding gives the size that it needs at the recommended spacing, and names the part that takes the most room.
+- The panel has a fixed size. dinrail never moves a device to another rail and never picks a larger panel. When a layout doesn't fit even with the smallest gaps, the finding gives the size that it needs, the next common size that it fits, and the part that takes the most room.
+- `save_sizes` draws the layout on its panel and on the next two common sizes, to help choose. It is for the designer, so it is a file of its own and not a part of the sheet. The sizes are the enclosures that AutomationDirect has the most of in stock.
 
 ## The sheet
 
@@ -146,7 +148,7 @@ The shop builds from a print, and nobody sees the terminal there. So the sheet i
 
 - **A layout with findings is always drawn**, so that you can see the problem. A red banner says "DO NOT BUILD" when there is an error, and an orange one says "CHECK FIRST" when there is a warning. The findings are listed beside the drawing.
 - **A layout that doesn't fit has no dimensions and no cut list.** What is past the edge of the panel is red.
-- **Too little space is drawn where it is**, with both numbers: "1.12 of 3.15".
+- **Too little space beside a pinned rail is drawn where it is**, with both numbers: "1.12 of 3.15". Gaps that are small by choice, or to fit the panel, are in a table.
 - **A number stands on the side from which nothing hides what it is for.** With two columns of rails, the left column has its numbers at the left of the panel, and the right column at the right. A column in the middle has them at the start of its own rails and ducts. Ducts in rows work the same way, with the top and the bottom. A thin line runs from each number to its piece.
 - **What the drawing can show isn't a note.** The corner that every number starts from and the margin are marked on the panel. The cut list says what opening a piece fits in. The space that a part needs, such as for a battery door, is drawn with its reason. The notes are only what someone has to do, and your own lines from `notes=`.
 - Each rail and duct is drawn at the length that it is cut to, in the middle of its opening.

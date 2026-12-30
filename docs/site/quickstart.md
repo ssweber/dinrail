@@ -30,6 +30,7 @@ with BackPanel(width=16, height=26, title="Pump panel") as panel:
 
 panel.save("pump.svg")
 panel.save_lists("pump")
+panel.save_sizes("pump-sizes.svg")
 ```
 
 `BackPanel` takes the size of the back panel, not of the enclosure. `spacer()` takes the free space on the rail, so the terminals go to the right end.
@@ -46,17 +47,24 @@ Open `pump.svg` in a browser:
 
 `save_lists` writes the cuts, the parts and the holes as CSV files.
 
+## Choose the size
+
+The gaps to the duct shrink to fit the panel that you give, down to 1 in. `save_sizes` draws your panel beside the next two common sizes. With `height=20`:
+
+[![The pump panel at 20 in, and in enclosures of 24 x 20 and 30 x 24 in](images/pump-20-sizes.svg)](images/pump-20-sizes.svg)
+
+The drawing lists each gap that is smaller than its maker recommends.
+
 ## When it doesn't fit
 
-Change `height=26` to `height=18` and run it again:
+Change it to `height=18` and run it again:
 
 ```text
-error: The layout doesn't fit. It needs a back panel of 16.00 x 25.63 in, and this one is
-16.00 x 18.00 in. The tallest row takes 9.75 in, mostly for PS1.
+error: The layout doesn't fit. It needs a back panel of at least 16.00 x 19.38 in, and this one
+is 16.00 x 18.00 in. The tallest row takes 7.00 in, mostly for PS1. The next common size that it
+fits is 17 x 21 in, in an enclosure 24 high and 20 wide.
 ```
 
 [![The same panel, too small, with a red banner](images/pump-too-small.svg)](images/pump-too-small.svg)
-
-Take a larger panel, or add `spacing="tight"` to `BackPanel`. The drawing then lists each gap that is smaller than its maker recommends.
 
 Next: [Layouts](layouts.md) and [Parts](parts.md).

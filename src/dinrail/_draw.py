@@ -15,7 +15,7 @@ from __future__ import annotations
 
 from collections import Counter
 from collections.abc import Iterable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Literal
 
 from ._check import bare, show
@@ -25,7 +25,8 @@ from ._lists import Row, cut_of, cut_span, holes_of, number, parts
 from ._looks import LOOKS, moved, turned
 from ._parts import ScrewedDown
 from ._scene import Circle, Line, Mark, Rect, Scene, Shape, Text
-from ._tree import BOLT_ROOM, RAIL_WIDTH, SPACINGS, UNITS, Device, Duct, Rail, _spacing
+from ._sizes import larger
+from ._tree import BOLT_ROOM, RAIL_WIDTH, SPACINGS, UNITS, Device, Duct, Rail, X, Y, _spacing
 
 LETTER = 0.56  # the usual width of a letter, as a share of its size
 CAPITAL = 0.68  # of a tag or a part number
@@ -36,6 +37,52 @@ End = Literal["start", "end", "middle"]
 
 def scene_of(layout: Layout) -> Scene:
     return _Sheet(layout).draw()
+
+
+def sizes_of(layout: Layout) -> Scene:
+    """The layout beside the same one on the next two common sizes, all to one scale."""
+    panel, unit = layout.panel, UNITS[layout.panel.units]
+    found = [(None, layout), *larger(panel)]
+    em = max(max(one.panel.width, one.panel.height) for _, one in found) / 36
+    base = max(one.panel.height + one.over[Y] for _, one in found) + 2 * em
+    shapes: list[Shape] = []
+    x = 0.0
+    for size, one in found:
+        sheet = _Sheet(one)
+        sheet.em = 0.8 * em
+        sheet.panel(plain=True)
+        shapes += [_shifted(shape, x, base - 2 * em - one.panel.height) for shape in sheet.out]
+        gaps = [c.free for c in one.clearances if c.asked < c.full - NEAR]
+        lines = ["Your panel"]
+        if size:
+            high, wide = (f"{mm / unit:g}" for mm in (size.box_height, size.box_width))
+            lines = [f"Enclosure {high} high, {wide} wide"]
+        lines.append(
+            f"Panel {sheet.size(one.panel.height)} high, {sheet.size(one.panel.width)} wide"
+        )
+        if any(one.over):
+            lines.append("Does not fit")
+        elif one.shrunk:
+            lines.append(f"Gaps down to {sheet.size(min(gaps))} {panel.units}")
+        elif panel.spacing.makers:
+            lines.append("Recommended gaps")
+        for i, text in enumerate(lines):
+            style = "text" if i else "head"
+            shapes.append(Text(style, x, base + 1.5 * i * em, text, em, "start"))
+        words = max(LETTER * len(text) * em for text in lines)
+        x += max(one.panel.width + one.over[X], words) + 3 * em
+    top = min(base - 2 * em - one.panel.height for _, one in found) - 2 * em
+    if panel.title:
+        shapes.append(Text("head", 0, top, panel.title, 1.5 * em, "start"))
+    left, top = -2 * em, top - 2 * em
+    wide, high = x - left, base + 4.5 * em - top
+    return Scene(left, top, wide, high, (Rect("paper", left, top, wide, high), *shapes))
+
+
+def _shifted(shape: Shape, x: float, y: float) -> Shape:
+    if isinstance(shape, Line):
+        return replace(shape, points=tuple((x + u, y + v) for u, v in shape.points))
+    return replace(shape, x=x + shape.x, y=y + shape.y)
 
 
 @dataclass
@@ -91,7 +138,8 @@ class _Sheet:
 
     # ---- The panel ----
 
-    def panel(self) -> None:
+    def panel(self, plain: bool = False) -> None:
+        """The panel and what is on it. A `plain` one has nothing to build from."""
         panel, placed, m = self.layout.panel, self.layout.placed, self.layout.panel.margin
         if m:
             inside = (panel.width - 2 * m, panel.height - 2 * m)
@@ -100,7 +148,7 @@ class _Sheet:
             for p in placed:
                 if isinstance(p.item, kind):
                     self.material(p)
-        if self.fits:
+        if self.fits and not plain:
             self.leaders()
         for p in placed:
             if isinstance(p.item, Device):
@@ -111,7 +159,7 @@ class _Sheet:
         if not self.fits:
             self.outside()
         for p in placed:
-            if isinstance(p.item, Duct):
+            if isinstance(p.item, Duct) and not plain:
                 self.duct_text(p, p.item)
         for p in placed:  # after all of them, so that none covers the tag of its neighbor
             if isinstance(p.item, Device) and p.item.tag:
@@ -780,7 +828,7 @@ class _Sheet:
             panel, (wider, higher) = self.layout.panel, self.layout.over
             needs = f"{self.size(panel.width + wider)} x {self.size(panel.height + higher)}"
             has = f"{self.size(panel.width)} x {self.size(panel.height)}"
-            text = f"DOES NOT FIT. DO NOT BUILD. It needs {needs} {panel.units}, and has {has}."
+            text = f"DOES NOT FIT. DO NOT BUILD. It needs at least {needs} {panel.units}, and has {has}."
         elif errors:
             text = f"DO NOT BUILD. {count} error{'s' * (count > 1)}, listed at the right."
         else:
@@ -816,7 +864,11 @@ class _Sheet:
         size = f"{self.size(panel.width)} x {self.size(panel.height)} {panel.units}"
         about = [("Panel", f"{panel.name}, {size}" if panel.name else size)]
         about.append(("Sizes", "inches" if panel.units == "in" else "mm"))
-        about += [("Spacing", self.spacing()), *((k, v) for k, v in panel.stated.items() if v)]
+        shrunk = ", smaller to fit" if self.layout.shrunk else ""
+        about += [
+            ("Spacing", self.spacing() + shrunk),
+            *((k, v) for k, v in panel.stated.items() if v),
+        ]
         for name, value in about:
             self.out.append(Text("head", x, y, name, small, "start"))
             self.out.append(Text("text", x + 6 * em, y, value, small, "start"))
@@ -834,14 +886,19 @@ class _Sheet:
         return wide, y
 
     def low_rows(self) -> list[Row]:
-        """Each clearance that a warning is about. An error says its own in words."""
-        rows: list[Row] = [("Tag", "Side", "Has", "Should have", "By")]
-        for c in [c for f in self.findings("warning") for c in f.clearances]:
+        """Each clearance that is small, and devices with the same one together. An error says its
+        own in words.
+        """
+        rows: dict[Row, list[str]] = {}
+        for c in [c for n in ("warning", "info") for f in self.findings(n) for c in f.clearances]:
             has, should = (show(self.layout.panel, mm) for mm in (c.free, self.should(c)))
             shop = c.free < c.asked - NEAR and not (c.spacing.makers and c.maker > c.asked - 1e-6)
             side = c.where.removeprefix("to the ").removesuffix(" of")
-            rows.append((c.device.tag, side, has, should, "the shop" if shop else "its maker"))
-        return rows
+            rows.setdefault((side, has, should, "the shop" if shop else "its maker"), []).append(
+                c.device.tag
+            )
+        head: Row = ("Tag", "Side", "Has", "Recommended", "By")
+        return [head, *((" ".join(tags), *row) for row, tags in rows.items())]
 
     def spacing(self) -> str:
         panel = self.layout.panel
@@ -937,8 +994,7 @@ class _Sheet:
         wide: float,
         size: float,
     ) -> float:
-        style = "low-size" if name == LESS else "head"
-        self.out.append(Text(style, x, y, name, 1.15 * size, "start"))
+        self.out.append(Text("head", x, y, name, 1.15 * size, "start"))
         y += 1.7 * size
         for i, row in enumerate(rows):
             at = x

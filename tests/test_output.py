@@ -8,7 +8,7 @@ from xml.etree import ElementTree
 import pytest
 
 from dinrail import BackPanel, LayoutError, column, device, dinrail, duct, row, spacer
-from dinrail._draw import scene_of
+from dinrail._draw import scene_of, sizes_of
 from dinrail._lists import cuts, holes, number, parts
 from dinrail._scene import Line, Rect, Text
 from dinrail._svg import as_svg
@@ -158,7 +158,7 @@ def test_a_finding_names_its_devices_and_its_clearances():
         with dinrail():
             device("PWS1", part="PSR-24-120-3")
         duct("1x3")
-    (found,) = [f for f in panel.layout().findings if f.level == "warning"]
+    (found,) = [f for f in panel.layout().findings if f.clearances]
     assert {(c.device.tag, c.where) for c in found.clearances} == {
         ("PWS1", "above"),
         ("PWS1", "below"),
@@ -182,8 +182,8 @@ def test_a_layout_that_does_not_fit_says_so_and_has_nothing_to_build_from():
             device("CB1", part="GMCB-3D-1")
         duct("2x3")
     texts, styles = drawn(low)
-    # 2 margins, 2 ducts, and 2 above and below a breaker of 1.62 + 1.57, each on the grid.
-    assert "DOES NOT FIT. DO NOT BUILD. It needs 10 x 13 1/4 in, and has 10 x 6." in texts
+    # 2 margins, 2 ducts, and 1 above and below a breaker of 1.62 + 1.57, each on the grid.
+    assert "DOES NOT FIT. DO NOT BUILD. It needs at least 10 x 11 1/4 in, and has 10 x 6." in texts
     assert not [t for t in texts if "cut" in t.lower() or "center of" in t]
     assert "outside" in styles
 
@@ -192,13 +192,13 @@ LOW_ONE = "CHECK WITH THE DESIGNER FIRST. 1 device has less space than recommend
 
 
 def test_an_error_and_a_warning_have_a_banner():
-    for part, spacing, banner, style in (
-        ("NOPE", "normal", "DO NOT BUILD. 1 error, listed at the right.", "error-banner"),
-        ("PSR-24-120-3", "tight", LOW_ONE, "warning-banner"),
+    for part, at, banner, style in (
+        ("NOPE", None, "DO NOT BUILD. 1 error, listed at the right.", "error-banner"),
+        ("PSR-24-120-3", 6, LOW_ONE, "warning-banner"),
     ):
-        with BackPanel(width=20, height=20, spacing=spacing) as panel:
+        with BackPanel(width=20, height=20) as panel:
             duct("1x3")
-            with dinrail():
+            with dinrail(at=at):
                 device("X1", part=part)
             duct("1x3")
         texts, styles = drawn(panel)
@@ -211,12 +211,66 @@ def test_a_good_layout_has_no_banner(panel):
 
 
 def test_a_tight_gap_shows_what_there_is_and_what_there_should_be():
-    with BackPanel(width=20, height=20, spacing="tight") as panel:
+    with BackPanel(width=20, height=20) as panel:
         duct("1x3")
-        with dinrail():
+        with dinrail(at=6):
             device("PWS1", part="PSR-24-120-3")
         duct("1x3")
     assert "of 3.15" in drawn(panel)[0]  # 80 mm
+
+
+def test_gaps_that_are_small_by_choice_or_to_fit_have_a_table_and_no_banner():
+    for height, spacing in ((20, "tight"), (12, "normal")):
+        with BackPanel(width=20, height=height, spacing=spacing) as panel:
+            duct("1x3")
+            with dinrail():
+                device("PWS1", part="PSR-24-120-3")
+            duct("1x3")
+        texts, styles = drawn(panel)
+        assert "Less space than recommended" in texts
+        assert not {"warning-banner", "error-banner", "low"} & set(styles)
+        assert ("normal, smaller to fit" in texts) == (spacing == "normal")
+
+
+# ---- The next sizes ----
+
+
+def sizes(**options):
+    with BackPanel(**options) as panel:
+        duct("1x3")
+        with dinrail():
+            device("CB1", part="GMCB-3D-1")
+        duct("1x3")
+    return [t.text for t in sizes_of(panel.layout()).shapes if isinstance(t, Text)]
+
+
+@pytest.mark.parametrize(
+    ("options", "found"),
+    [
+        # A panel is 3 in smaller than its enclosure, both ways.
+        ({"width": 13, "height": 17}, ["Enclosure 24 high, 16 wide", "Enclosure 30 high, 20 wide"]),
+        ({"width": 17, "height": 13}, ["Enclosure 16 high, 24 wide", "Enclosure 20 high, 30 wide"]),
+        ({"width": 10, "height": 6}, ["Enclosure 16 high, 16 wide", "Enclosure 20 high, 20 wide"]),
+        # In mm it is 55 narrower and 25 lower.
+        (
+            {"width": 400, "height": 500, "units": "mm"},
+            ["Enclosure 600 high, 500 wide", "Enclosure 800 high, 600 wide"],
+        ),
+        ({"width": 80, "height": 90}, []),
+    ],
+)
+def test_the_next_two_common_sizes(options, found):
+    texts = sizes(**options)
+    assert [t for t in texts if t.startswith("Enclosure")] == found
+    assert texts.count("CB1") == 1 + len(found)
+
+
+def test_the_next_sizes_say_how_much_the_gaps_shrink():
+    texts = sizes(width=17, height=10)
+    # The breaker reaches 1.62 up and 1.57 down, and the ducts are 6 in apart. On the grid, its rail
+    # is in the middle, so 3 - 1.62 is left above it.
+    assert texts.count("Gaps down to 1 3/8 in") == 1
+    assert texts.count("Recommended gaps") == 2
 
 
 def test_a_cut_piece_is_drawn_at_its_length_in_the_middle_of_its_opening():
@@ -484,7 +538,7 @@ def test_less_space_than_recommended_is_a_table():
         duct("1x3")
         spacer()
     texts = words(panel.layout())
-    at = texts.index("Should have")
+    at = texts.index("Recommended")
     assert texts[at + 2 : at + 4] == ["PWS1", "above"]
     assert texts[at + 5 : at + 7] == ["3.15 in", "its maker"]
 

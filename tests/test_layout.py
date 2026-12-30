@@ -7,7 +7,18 @@ from xml.etree import ElementTree
 
 import pytest
 
-from dinrail import BackPanel, LayoutError, Spacing, bracket, device, dinrail, duct, row, spacer
+from dinrail import (
+    BackPanel,
+    LayoutError,
+    Spacing,
+    bracket,
+    column,
+    device,
+    dinrail,
+    duct,
+    row,
+    spacer,
+)
 from dinrail.hardware.generic import Breaker, Needs
 
 EXAMPLE = Path(__file__).parent.parent / "examples" / "tumbler.py"
@@ -126,10 +137,11 @@ def changed(old, new):
 def test_a_panel_that_is_too_small_says_what_it_needs():
     layout = changed("BackPanel(width=28, height=27", 'BackPanel("NP2424"')
     (error,) = texts(layout, "error")
-    # Across: 4.5 + 4.875 + 16.125 + 2. The top rail has 236.2 mm, then 76.2 to T1, 82.6 for T1 and
-    # 12.7 to the duct, so 407.7 mm, which is 16.05 in. Down: 4.5 + 10.375 + 9.25 + 2.
-    assert "needs a back panel of 27.50 x 26.13 in, and this one is 21.00 x 21.00 in" in error
-    assert "takes 10.38 in, mostly for PWS1" in error
+    # The smallest gaps are those of the tight spacing, below.
+    assert "at least 26.50 x 21.13 in, and this one is 21.00 x 21.00 in" in error
+    assert "takes 7.25 in, mostly for C1" in error
+    # In a square one of 24 in, it has 21 x 21. The next one that is wide enough has 27.
+    assert "fits is 27 x 27 in, in an enclosure 30 high and 30 wide" in error
 
 
 def spots(layout):
@@ -156,14 +168,94 @@ def test_a_device_added_in_free_space_moves_nothing(tumbler):
 def test_tight_spacing_saves_room_and_lists_what_it_goes_under():
     size = "BackPanel(width=28, height=27"
     layout = changed(size, 'BackPanel(width=10, height=10, spacing="tight"')
-    assert "needs a back panel of 26.50 x 21.13 in" in texts(layout, "error")[0]
+    assert "at least 26.50 x 21.13 in" in texts(layout, "error")[0]
     layout = changed(size, 'BackPanel(width=27, height=21.5, spacing="tight"')
-    (warning,) = texts(layout, "warning")
+    (less,) = [t for t in texts(layout, "info") if "smaller than" in t]
     # Half of the 0.125 that is left is less than a step of the grid, so the rail stays.
     # The rail is 3.625 below the duct, half of the row of T1 on the grid, and the CLICK reaches 44.3.
-    assert "PLC1 has 1.88 of 3.00 in above it" in warning
-    assert "CB1" not in warning
-    assert not texts(layout, "error")
+    assert "PLC1 has 1.88 of 3.00 in above it" in less
+    assert "CB1" not in less
+    assert not texts(layout, "error") + texts(layout, "warning")
+
+
+# ---- A panel that is too small for the recommended gaps ----
+
+
+def one_supply(height, **options):
+    with BackPanel(width=20, height=height, grid=0, **options) as panel:
+        duct("1x3")
+        with dinrail():
+            device("PWS1", part="PSR-24-120-3")
+        duct("1x3")
+    return panel.layout()
+
+
+def test_the_largest_gaps_give_way_first():
+    # The PSR is 124 high, and asks for 80 above it and 40 below. With 2 in of margins and 2 of
+    # ducts, 12.5 in leaves 91.9 for both gaps. So the one below keeps its 40, and the one above has
+    # 51.9, which is 50.8 on the steps of 1/16 in.
+    layout = one_supply(12.5)
+    supply, (first, second) = placed(layout, "PWS1"), ducts(layout)
+    assert supply.y - first.y - first.height == near(50.8)
+    assert second.y - supply.y - supply.height == near(40)
+    (less,) = [t for t in texts(layout, "info") if "To fit this panel" in t]
+    assert "above it" in less and "below it" not in less
+    assert not texts(layout, "error") + texts(layout, "warning")
+
+
+def test_the_gaps_never_shrink_below_the_tight_spacing():
+    # 4 in for margins and ducts, 124 mm for the PSR, and 1 in above and below it: 10.882.
+    assert not texts(one_supply(10.9), "error")
+    (error,) = texts(one_supply(10.8), "error")
+    assert "at least 20.00 x 10.88 in" in error
+    assert lines(one_supply(10.8)) == lines(one_supply(10.8, spacing="tight"))
+
+
+def test_gaps_stay_when_smaller_ones_do_not_help():
+    # The panel is too narrow for the breakers, which touch.
+    with BackPanel(width=5, height=20, grid=0) as panel, dinrail():
+        for i in range(3):
+            device(f"CB{i}", part="GMCB-3D-1")
+    layout = panel.layout()
+    assert texts(layout, "error") and not layout.shrunk
+
+
+def test_a_panel_that_is_large_enough_keeps_the_recommended_gaps():
+    layout = one_supply(13.7)
+    supply = placed(layout, "PWS1")
+    assert supply.y - 2 * 25.4 == near(80)
+    assert not [t for t in texts(layout, "info") if "smaller" in t]
+
+
+def test_what_a_part_needs_does_not_shrink():
+    # The battery door of the CLICK needs 1.5 in: 4 + 85 mm + 1.5 + 1 = 9.846.
+    def layout(height):
+        with BackPanel(width=20, height=height, grid=0) as panel:
+            duct("1x3")
+            with dinrail():
+                device("PLC1", part="C0-10DD2E-D")
+            duct("1x3")
+        return panel.layout()
+
+    assert not texts(layout(9.9), "error")
+    assert "at least 20.00 x 9.85 in" in texts(layout(9.8), "error")[0]
+
+
+def test_only_the_direction_that_is_too_small_shrinks():
+    # The panel is low, and wide enough for the terminals to keep their 1.5 in to the ducts.
+    with BackPanel(width=20, height=10.9, grid=0) as panel, row(grow=1):
+        with column():
+            duct("1x3")
+            with dinrail():
+                device("PWS1", part="PSR-24-120-3")
+            duct("1x3")
+        duct("1x3")
+        with dinrail(vertical=True):
+            device("TB1", part="KN-T12GRY")
+        duct("1x3")
+    layout = panel.layout()
+    terminal, last = placed(layout, "TB1"), ducts(layout)[-1]
+    assert last.x - terminal.x - terminal.width == near(38.1)
 
 
 def test_a_rail_can_have_its_own_spacing():
@@ -759,7 +851,7 @@ def test_a_tight_spacing_says_what_a_part_on_the_panel_loses():
             device("DRV2", part=DRIVE)
             spacer()
         duct("1x3")
-    (warning,) = texts(panel.layout(), "warning")
+    (warning,) = [t for t in texts(panel.layout(), "info") if "smaller than" in t]
     # 4 in above, 3.15 below and 1.97 to a duct. The spacer keeps DRV2 far enough from DRV1.
     assert "of 3.94 in above it" in warning
     assert "of 1.97 in to the left of it" in warning
