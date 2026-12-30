@@ -71,7 +71,7 @@ The rules:
 - `Spacing(duct=1.5, terminals=1)` is a shop's own. It follows the makers unless it has `makers=False`.
 - **What a part needs is kept in every spacing.** Only a pinned rail can take it away, and that is an error.
 - Each part states its needs `above`, `below`, `left` and `right`. These are sides of the part, not of the panel, so they turn with it on a vertical rail.
-- Some makers show that something needs space, and give no number, such as the battery door on top of a CLICK. The part says so, and a note asks you to check it by hand.
+- Some makers show that something needs space, and give no number. The battery door on top of a CLICK is scaled from the picture in its manual, by the 23 mm battery in it: 32 mm. If a number can't be had, the part says so, and a note asks you to check it by hand.
 
 ## Depth: what the door brings with it
 
@@ -168,6 +168,7 @@ A mistake becomes a finding with `file:line` and a fix, as in ferrule. The drawi
   2. **Worked out from printed numbers.** SC-E04P-24VAC: 44.5 mm above and 35.5 mm below. The drawing's centerline is halfway between terminals 49 mm apart, the top edge is 20 mm above the upper ones, and the height is 80 mm.
   3. **Scaled from the drawing**, when it shows the rail or its slot with no dimension: GMCB-3D-1, C0-10DD2E-D, C0-04THM, KN-T12GRY, KPR-SCE-24VACDC-1, RS4N-DE and ZL-RTB20. First check the scale against two printed dimensions. The same address with `.zip` holds a DWG of the drawing, which is better to scale from than the PDF.
   4. **Measured on the part.**
+- A centerline on a drawing isn't always the rail's. On the C2-03CPU it is halfway between the screw holes, 1.8 mm above the rail.
 - A part without a rail position is a finding, never a guess at the middle.
 - Duct is only a width and a height, such as `duct("1.5x3")`, in the panel's unit. It needs no part data.
 - Check the part number on the drawing itself. The file for T1E-1530G duct holds the drawing of T1E-1015.

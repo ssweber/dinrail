@@ -1,6 +1,7 @@
 """The layout against sizes worked out by hand from the makers' numbers, in mm."""
 
 import runpy
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 from xml.etree import ElementTree
@@ -8,6 +9,7 @@ from xml.etree import ElementTree
 import pytest
 
 from dinrail import BackPanel, LayoutError, Spacing, device, dinrail, duct, row, spacer
+from dinrail._parts import PARTS, Needs, RailPart
 
 EXAMPLE = Path(__file__).parent.parent / "examples" / "tumbler.py"
 STARTER = "SC-E04P-24VAC+SZ-A11T+TK26E"
@@ -113,18 +115,19 @@ def test_a_device_added_in_free_space_moves_nothing(tumbler):
 #
 # Tight has 25.4 above and below every part.
 # Row 1: T1 needs 135.1 + 50.8 = 185.9, more than the PSR's 124.0 + 50.8.
-# Row 2: R4 reaches 49.3 above, so 74.7. The overload reaches 80.6 below, so 106.0.
-# Down:   114.3 + 185.9 + 180.7 + 50.8 = 531.7.
+# Row 2: the CLICK reaches 44.4 above and its battery door needs 32.0, so 76.4.
+#        The overload reaches 80.6 below, so 106.0.
+# Down:   114.3 + 185.9 + 182.4 + 50.8 = 533.4.
 # Across: 114.3 + 369.7 + the terminals' 44.2 + 50.8, + 50.8 = 629.8. The heat gaps stay.
 
 
 def test_tight_spacing_saves_room_and_lists_what_it_goes_under():
     size = "BackPanel(width=27, height=27"
     layout = changed(size, 'BackPanel(width=10, height=10, spacing="tight"')
-    assert "needs a back panel of 24.80 x 20.93 in" in texts(layout, "error")[0]
+    assert "needs a back panel of 24.80 x 21.00 in" in texts(layout, "error")[0]
     layout = changed(size, 'BackPanel(width=27, height=21, spacing="tight"')
     (warning,) = texts(layout, "warning")
-    assert "PLC1 has 1.2" in warning and "of 3.00 in above it" in warning
+    assert "PLC1 has 1.26 of 3.00 in above it" in warning
     assert "CB1" not in warning
     assert not texts(layout, "error")
 
@@ -180,9 +183,14 @@ def test_a_pin_that_takes_what_a_part_needs_is_an_error():
     ]
 
 
-def test_space_that_nobody_measured_is_mentioned(tumbler):
-    notes = texts(tumbler, "info")
-    assert any(n.startswith("Check PLC1 by hand: its battery door swings up above") for n in notes)
+def test_space_that_nobody_measured_is_mentioned():
+    breaker = PARTS["GMCB-3D-1"]
+    assert isinstance(breaker, RailPart)
+    with BackPanel(width=20, height=20) as panel:
+        with dinrail():
+            device("X1", part=replace(breaker, needs=Needs(unmeasured="its lid lifts up")))
+    note = "Check X1 by hand: its lid lifts up, and its size isn't known."
+    assert note in texts(panel.layout(), "info")
 
 
 # ---- Rules ----
