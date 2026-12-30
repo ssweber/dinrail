@@ -30,31 +30,31 @@ def test_the_drawing_dimensions_each_centerline_from_the_corner(panel):
     texts = words(panel.layout())
     # Down and across, each number with what it is the center of.
     pairs = set(zip(texts, texts[1:], strict=False))
-    for at in ("1 3/4", "13", "25 1/4", "18 7/8"):
+    for at in ("1 3/4", "13", "26 1/4", "19 7/8"):
         assert (at, "center of duct") in pairs
-    assert ("8 1/4", "center of rail, cut 11 3/4") in pairs
-    assert ("18 7/8", "center of rail, cut 15 1/2") in pairs
-    assert ("22 1/8", "center of rail, cut 25") in pairs
+    assert ("8 1/4", "center of rail, cut 12 3/4") in pairs
+    assert ("18 7/8", "center of rail, cut 16 1/2") in pairs
+    assert ("23 1/8", "center of rail, cut 25") in pairs
 
 
 def test_the_cut_list_groups_equal_lengths(panel):
-    # 15.625 between the ducts, and 3.75 less beside the transformer and its 1/2 to the duct. Both
+    # 16.625 between the ducts, and 3.75 less beside the transformer and its 1/2 to the duct. Both
     # are cut 1/8 short.
     # What runs from margin to margin touches nothing, so it isn't.
     assert cuts(panel.layout())[1:] == [
         ("duct", "1.5x3", "25", "in", 3),
-        ("duct", "1.5x3", "15.5", "in", 3),
+        ("duct", "1.5x3", "16.5", "in", 3),
         ("rail", "35x7.5", "25", "in", 1),
-        ("rail", "35x7.5", "15.5", "in", 1),
-        ("rail", "35x7.5", "11.75", "in", 1),
+        ("rail", "35x7.5", "16.5", "in", 1),
+        ("rail", "35x7.5", "12.75", "in", 1),
     ]
 
 
 def test_the_holes_are_centered_on_the_transformer(panel):
-    # Its left edge is at 1 + 1.5 + 11.875 = 14.375, and it is 82.6 mm wide, so its center is at
-    # 406.425 mm. Its row is from 2.5 to 12.25, so 7.375 down. The slots are 66.8 x 63.5 mm apart.
+    # Its left edge is at 1 + 1.5 + 12.875 = 15.375, and it is 82.6 mm wide, so its center is at
+    # 431.825 mm. Its row is from 2.5 to 12.25, so 7.375 down. The slots are 66.8 x 63.5 mm apart.
     spots = {(r[2], r[3]) for r in holes(panel.layout())[1:]}
-    assert spots == {(x, y) for x in ("14.686", "17.316") for y in ("6.125", "8.625")}
+    assert spots == {(x, y) for x in ("15.686", "18.316") for y in ("6.125", "8.625")}
 
 
 def test_the_parts_list_counts_terminals_and_joins_their_tags(panel):
@@ -62,10 +62,10 @@ def test_the_parts_list_counts_terminals_and_joins_their_tags(panel):
     assert ("KN-T12GRY", 22, "Terminal block", "TB1 TB2 TB3") in rows
     starter = "Contactor, auxiliary block and overload"
     assert ("SC-E04P-24VAC+SZ-A11T+TK26E", 2, starter, "C1 C2") in rows
-    # A cover for each of three groups. The brackets are 4 on the top rail, 4 on the lower one and 4
+    # A cover for each of three groups. The brackets are 4 on the top rail, 6 on the lower one and 4
     # on the vertical one.
     assert ("KN-ECT6GRY", 3, "End cover", "") in rows
-    assert ("KN-EB3", 12, "End bracket", "") in rows
+    assert ("KN-EB3", 14, "End bracket", "") in rows
 
 
 def test_the_lists_are_written_as_csv(panel, tmp_path):
@@ -337,7 +337,7 @@ def test_ducts_in_a_lower_row_have_their_numbers_at_the_bottom():
 def test_the_cut_list_of_the_sheet_says_what_a_piece_fits_in(panel):
     texts, _ = drawn(panel)
     at = texts.index("Fits in")
-    rows = ["3", "25", "1.5x3 in duct", "3", "15 1/2", "15 5/8", "1.5x3 in duct", "1", "25"]
+    rows = ["3", "25", "1.5x3 in duct", "3", "16 1/2", "16 5/8", "1.5x3 in duct", "1", "25"]
     assert texts[at + 1 :][: len(rows)] == rows
 
 

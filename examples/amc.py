@@ -24,11 +24,8 @@ with BackPanel(
             with row():
                 with dinrail(at=7, length=24):
                     device("CB100", part="787-1668-106-000")
-                    bracket()
                     device("DCPS1", part="PSB24-120S")
-                    bracket()
                     device("X20", part="DN-Q12B-2-2-A", count=9)
-                    bracket()
                     device("SW1", part="011419-00")
                     spacer()
                     device("GX2", part="DN-G10", count=5)
@@ -41,7 +38,6 @@ with BackPanel(
             duct("2.25x4", at=12.25)
             with dinrail(at=18.25):
                 device("NET1", part="SE2-SW5U")
-                bracket()
                 device("SC1", part="MOSAIC-M1")
                 device("SC1-N1", part="MOSAIC-MOR4S8")
                 device("SC1-N2", part="MOSAIC-MOR4S8")

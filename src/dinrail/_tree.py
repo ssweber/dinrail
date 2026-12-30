@@ -189,8 +189,8 @@ class BackPanel(_Block):
     grows to reach it, and never shrinks. A rail or a duct that fits between two things is `cut_short`
     by 1/8 in or 3 mm, and its length is on the grid too. 0 turns either one off.
 
-    Each group of devices that touch gets an end bracket at both ends, and so does each group of
-    terminals. `brackets=False` leaves them out, here or on one rail, and `bracket()` places one by
+    Each group of devices gets an end bracket at both ends. Breakers in a row are a group, and so are
+    relays, contactors, terminals with one tag, and modules that lock together, such as CLICKs. `brackets=False` leaves them out, here or on one rail, and `bracket()` places one by
     hand. `brackets="DN-EB35"` uses that one in place of the KN-EB3.
 
     `bolts` is how far the bolt in each corner is from both edges, for a panel that dinrail doesn't
@@ -372,7 +372,7 @@ def device(tag: str, *, part: str | RailPart | PanelPart | None = None, count: i
 def bracket() -> None:
     """An end bracket on a rail. Use it to hold a device, or as a small space between two of them.
 
-    dinrail adds one at both ends of each group of devices, and leaves the places alone where you
+    dinrail adds one between devices of different kinds and at both ends of a row, and leaves the places alone where you
     have put your own.
     """
     _panel()
@@ -396,10 +396,10 @@ def _end_bracket(part: RailPart, site: Site) -> Device:
 
 
 def _with_brackets(rail: Rail, margin: float) -> list[Device | Spacer]:
-    """Put end brackets where devices could slide: at the ends of the rail, beside a spacer, beside
-    terminals, and in a gap that a maker asks for.
+    """Put end brackets where devices could slide: at the ends of the rail, beside a spacer, between
+    devices of different kinds, beside terminals, and in a gap that a maker asks for.
     """
-    from ._gaps import Face, GapRules, width_of
+    from ._gaps import Face, GapRules, one_group, width_of
 
     rules, items, spacing = GapRules(margin), rail.items, rail.spacing
     out: list[Device | Spacer] = []
@@ -420,10 +420,7 @@ def _with_brackets(rail: Rail, margin: float) -> list[Device | Spacer]:
             one = _end_bracket(rail.bracket, site)
             if gap > width_of(one):
                 return [one, _end_bracket(rail.bracket, site)]
-            terminals = any(
-                isinstance(d.part, RailPart) and d.part.terminal for d in (after, before)
-            )
-            return [one] if gap or terminals else []
+            return [one] if gap or not one_group(after.part, before.part) else []
         first = after and not (between and is_bracket(between[0]))
         final = before and not (between and is_bracket(between[-1]))
         return [

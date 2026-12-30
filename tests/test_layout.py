@@ -56,7 +56,8 @@ def tumbler():
 #        The 0.75 that is left goes to row 2, 0.375 on each side of its rail.
 #
 # Terminals. Left: 23.4 + 38.1 = 61.5 = 2.42, up to 2.5. Right: 20.8 + 38.1 = 58.9 = 2.32, up to 2.375.
-# Across: 25 - 3 ducts of 1.5 - 4.875 = 15.625 for the two rows. Row 2 needs 369.7 = 14.56.
+# Across: 26 - 3 ducts of 1.5 - 4.875 = 16.625 for the two rows. Row 2 needs 369.7, plus the 3 in to
+#         the overload, less 2 of the 6 brackets in it.
 
 
 def inches(*values):
@@ -67,7 +68,7 @@ def test_rails_are_where_the_hand_calculation_puts_them(tumbler):
     assert lines(tumbler) == inches(
         1 + 1.5 + 5.75,
         1 + 1.5 + 9.75 + 1.5 + 0.375 + 4.75,
-        27 - 1 - 1.5 - 2.375,
+        28 - 1 - 1.5 - 2.375,
     )
 
 
@@ -78,7 +79,7 @@ def test_ducts_are_where_the_hand_calculation_puts_them(tumbler):
 
 def test_the_row_of_the_plc_keeps_heat_away_from_it(tumbler):
     card, starter = placed(tumbler, "AI2"), placed(tumbler, "C1")
-    assert starter.x - (card.x + card.width) == near(76.2 + 15.625 * 25.4 - 369.7 - 2 * BRACKET)
+    assert starter.x - (card.x + card.width) == near(76.2 + 16.625 * 25.4 - 369.7 - 4 * BRACKET)
 
 
 def test_devices_hang_from_the_line(tumbler):
@@ -102,11 +103,11 @@ def changed(old, new):
 
 
 def test_a_panel_that_is_too_small_says_what_it_needs():
-    layout = changed("BackPanel(width=27, height=27", 'BackPanel("NP2424"')
+    layout = changed("BackPanel(width=28, height=27", 'BackPanel("NP2424"')
     (error,) = texts(layout, "error")
-    # Across: 4.5 + 4.875 + 15.25 + 2. The devices of the lower rail take 369.7 mm and two brackets,
-    # so 385.7 mm, which is 15.19 in. Down: 4.5 + 9.75 + 10 + 2.
-    assert "needs a back panel of 26.63 x 26.25 in, and this one is 21.00 x 21.00 in" in error
+    # Across: 4.5 + 4.875 + 15.875 + 2. The devices of the lower rail take 369.7 mm and four more
+    # brackets, so 401.7 mm, which is 15.81 in. Down: 4.5 + 9.75 + 10 + 2.
+    assert "needs a back panel of 27.25 x 26.25 in, and this one is 21.00 x 21.00 in" in error
     assert "takes 10.00 in, mostly for C1" in error
 
 
@@ -133,9 +134,9 @@ def test_a_device_added_in_free_space_moves_nothing(tumbler):
 
 
 def test_tight_spacing_saves_room_and_lists_what_it_goes_under():
-    size = "BackPanel(width=27, height=27"
+    size = "BackPanel(width=28, height=27"
     layout = changed(size, 'BackPanel(width=10, height=10, spacing="tight"')
-    assert "needs a back panel of 25.63 x 21.38 in" in texts(layout, "error")[0]
+    assert "needs a back panel of 26.25 x 21.38 in" in texts(layout, "error")[0]
     layout = changed(size, 'BackPanel(width=27, height=21.5, spacing="tight"')
     (warning,) = texts(layout, "warning")
     # Half of the 0.125 that is left is less than a step of the grid, so the rail stays.
@@ -520,6 +521,9 @@ CLICK, CARD, BREAKER, SUPPLY = "C0-10DD2E-D", "C0-04THM", "GMCB-3D-1", "PSR-24-1
     ("parts", "tags"),
     [
         ((CLICK, CARD, CARD), ["|", "D0", "D1", "D2", "|"]),  # they lock together, but can slide
+        ((BREAKER, BREAKER), ["|", "D0", "D1", "|"]),
+        (("KPR-SCE-24VACDC-1", "RS4N-DE"), ["|", "D0", "D1", "|"]),  # both are relays
+        (("RS4N-DE", CLICK, CARD), ["|", "D0", "|", "D1", "D2", "|"]),  # two kinds
         ((BREAKER, 2, BREAKER), ["|", "D0", "|", "|", "D2", "|"]),
         ((BREAKER, "|", BREAKER), ["|", "D0", "|", "D2", "|"]),
         ((BREAKER, "|", "|", BREAKER), ["|", "D0", "|", "|", "D3", "|"]),  # as a wider space

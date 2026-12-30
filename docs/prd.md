@@ -100,7 +100,7 @@ This is a sketch of the first example.
 ```python
 from dinrail import *
 
-with BackPanel(width=27, height=27) as panel:
+with BackPanel(width=28, height=27) as panel:
     with row(grow=1):
         duct("1.5x3")
         with column(grow=1):
@@ -153,7 +153,7 @@ The shop builds from a print, and nobody sees the terminal there. So the sheet i
 
 ## End brackets, end covers and room for a screwdriver
 
-- Devices slide on a rail. CLICK modules lock together, and still slide left and right as one. So each group of devices that touch gets an end bracket at both ends, and each group of terminals gets one on both sides. Two groups that touch share the one between them.
+- Devices slide on a rail. CLICK modules lock together, and still slide left and right as one. So each group of devices gets an end bracket at both ends. Breakers in a row are a group, and so are relays, contactors, terminals with one tag, and modules that lock together. Two groups that touch share the bracket between them. AutomationDirect's AMC panel does the same.
 - `bracket()` places one by hand, to hold a device such as a relay or as a small space between two of them. dinrail doesn't double it. `brackets=False` leaves out those that dinrail adds, on the whole panel or on one rail: `dinrail(brackets=False)`.
 - `brackets="DN-EB35"` uses another end bracket in place of the KN-EB3, on the whole panel or on one rail.
 - Modules that lock onto each other, such as a P1-RX and its cards, have no gap and no bracket between them, whatever their maker asks for beside other parts.
