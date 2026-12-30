@@ -1,0 +1,76 @@
+"""A layout with its positions, as plain data in mm from the panel's top left corner.
+
+`_arrange` fills it in, `_check` adds the findings, and the drawing and the lists read it.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Literal
+
+from ._tree import BackPanel, Device, Duct, Rail, Site, X
+
+Side = Literal["above", "below", "left", "right"]
+Level = Literal["error", "warning", "info"]
+
+NEAR = 0.1  # less than anyone can measure on a panel, and more than makers lose by rounding
+_SIDES: tuple[Side, ...] = ("above", "below", "left", "right")
+_FLAT = ("above", "below", "to the left of", "to the right of")
+_TURNED = ("to the right of", "to the left of", "above", "below")
+
+
+@dataclass(frozen=True)
+class Placed:
+    """An item at its position. `line` is the centerline of a rail: y, or x if it is vertical."""
+
+    item: Duct | Rail | Device
+    x: float
+    y: float
+    width: float
+    height: float
+    line: float | None = None
+    vertical: bool = False
+    shortened: bool = False  # a duct that stops short of a bolt
+
+
+@dataclass(frozen=True)
+class Clearance:
+    """The free space on one side of a device on a rail, next to what it should be."""
+
+    rail: Rail
+    device: Device
+    side: Side  # of the part, so it turns with the part on a vertical rail
+    free: float  # less than 0 if the device reaches into its neighbor
+    need: float  # the part can't be used with less
+    asked: float  # by the spacing of the rail
+    maker: float  # what the maker recommends, or 0
+
+    @property
+    def where(self) -> str:
+        """Which side of the device this is on the panel. A vertical rail turns it clockwise."""
+        return (_FLAT if self.rail.along == X else _TURNED)[_SIDES.index(self.side)]
+
+
+@dataclass(frozen=True)
+class Finding:
+    """Something to tell the user. `items` and `clearances` say what it is about, if anything."""
+
+    level: Level
+    text: str
+    site: Site
+    items: tuple[Duct | Rail | Device, ...] = ()
+    clearances: tuple[Clearance, ...] = ()
+
+    def __str__(self) -> str:
+        return f"{self.site}: {self.level}: {self.text}"
+
+
+@dataclass(frozen=True)
+class Layout:
+    panel: BackPanel
+    placed: tuple[Placed, ...]
+    clearances: tuple[Clearance, ...] = ()
+    over: tuple[float, float] = (0.0, 0.0)  # how much wider and higher the panel should be
+    crowded: tuple[tuple[Rail, float], ...] = ()  # too short, and the length that the devices need
+    tallest: tuple[float, Device] | None = None  # the row to blame if the panel is too low
+    findings: tuple[Finding, ...] = ()

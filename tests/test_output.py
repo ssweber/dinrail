@@ -7,8 +7,9 @@ from xml.etree import ElementTree
 import pytest
 
 from dinrail import BackPanel, column, device, dinrail, duct, row, spacer
+from dinrail._draw import scene_of
 from dinrail._lists import cuts, holes, parts
-from dinrail._svg import draw
+from dinrail._svg import as_svg
 
 EXAMPLE = Path(__file__).parent.parent / "examples" / "tumbler.py"
 
@@ -19,7 +20,7 @@ def panel():
 
 
 def words(layout):
-    root = ElementTree.fromstring(draw(layout))
+    root = ElementTree.fromstring(as_svg(scene_of(layout)))
     return [t.text for t in root.iter("{http://www.w3.org/2000/svg}text")]
 
 
@@ -117,7 +118,7 @@ def test_dimensions_that_are_close_do_not_overlap():
                 duct("0.1x3")
                 with dinrail():
                     device("CB1", part="GMCB-3D-1")
-    root = ElementTree.fromstring(draw(close.layout()))
+    root = ElementTree.fromstring(as_svg(scene_of(close.layout())))
     spots = sorted(
         float(t.attrib["y"])
         for t in root.iter("{http://www.w3.org/2000/svg}text")

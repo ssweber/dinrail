@@ -1,0 +1,183 @@
+"""Judge a layout that has its positions. Each check returns findings, and none of them stops the
+drawing: it shows the user what is wrong.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Iterator
+
+from ._arrange import on_bolt
+from ._gaps import ENDS, needs_of, no_makers_gap, shop_gap
+from ._layout import NEAR, Clearance, Finding, Layout
+from ._parts import PanelPart, RailPart
+from ._tree import UNITS, BackPanel, Box, Device, Duct, Node, Rail, Site, Spacing, X, Y
+
+
+def check(layout: Layout) -> tuple[Finding, ...]:
+    return tuple(f for one in CHECKS for f in one(layout))
+
+
+def show(panel: BackPanel, mm: float) -> str:
+    """A size in the panel's unit, as a finding prints it."""
+    return f"{mm / UNITS['in']:.2f} in" if panel.units == "in" else f"{mm:.1f} mm"
+
+
+def _bare(panel: BackPanel, mm: float) -> str:
+    return show(panel, mm).split()[0]
+
+
+def _devices(panel: BackPanel) -> Iterator[tuple[Device, Rail | None, Spacing]]:
+    """Each device in the order of the file, with its rail and the spacing that counts for it."""
+
+    def visit(node: Node, rail: Rail | None) -> Iterator[tuple[Device, Rail | None, Spacing]]:
+        if isinstance(node, Device):
+            yield node, rail, rail.spacing if rail else panel.spacing
+        elif isinstance(node, Box | Rail):
+            for item in node.items:
+                yield from visit(item, node if isinstance(node, Rail) else rail)
+
+    return visit(panel.body, None)
+
+
+def devices(layout: Layout) -> Iterator[Finding]:
+    """A tag that is used twice, a part with no size, and a part in the wrong kind of place."""
+    tags: dict[str, Site] = {}
+    for device, rail, _ in _devices(layout.panel):
+        tag, name, part = device.tag, device.name, device.part
+        if tag in tags:
+            text = f"{tag} is already placed at {tags[tag]}."
+            yield Finding("error", text, device.site, (device,))
+        tags.setdefault(tag, device.site)
+        if part is None:
+            what = f"the part {name!r}" if name else f"{tag}, because it has no part"
+            text = f"dinrail has no size for {what}. The drawing shows a stand-in."
+        elif rail and isinstance(part, PanelPart):
+            text = f"{tag} ({name}) doesn't clip onto a rail. It is screwed to the panel."
+        elif not rail and isinstance(part, RailPart):
+            text = f"{tag} ({name}) clips onto a rail. Put it inside `with dinrail():`."
+        else:
+            continue
+        yield Finding("error", text, device.site, (device,))
+
+
+def shop_gaps(layout: Layout) -> Iterator[Finding]:
+    """The parts whose maker says nothing about space, and what nobody has measured yet."""
+    panel = layout.panel
+    gaps: dict[float, list[Device]] = {}
+    for device, _, spacing in _devices(panel):
+        if no_makers_gap(device.part):
+            gaps.setdefault(shop_gap(device.part, spacing), []).append(device)
+    if gaps:
+        each = "; ".join(
+            f"{show(panel, gap)} for {', '.join(d.tag for d in some)}"
+            for gap, some in sorted(gaps.items(), key=lambda one: one[0])
+        )
+        text = f"These have no maker's gap above and below, so they keep the shop's: {each}."
+        yield Finding("info", text, panel.site, tuple(d for some in gaps.values() for d in some))
+    for device, _, _ in _devices(panel):
+        if what := needs_of(device.part).unmeasured:
+            text = f"Check {device.tag} by hand: {what}, and its size isn't known."
+            yield Finding("info", text, device.site, (device,))
+
+
+def room(layout: Layout) -> Iterator[Finding]:
+    """A rail that is too short, and a device with less space than it needs or should have."""
+    crowded = dict(layout.crowded)
+    for placed in layout.placed:
+        rail = placed.item
+        if not isinstance(rail, Rail):
+            continue
+        if rail in crowded and rail.length is not None:
+            text = (
+                f"The rail is {show(layout.panel, rail.length)} long, and its devices need "
+                f"{show(layout.panel, crowded[rail])}."
+            )
+            yield Finding("error", text, rail.site, (rail,))
+        for clearance in layout.clearances:
+            if clearance.rail is rail:
+                yield from _one_side(layout.panel, clearance)
+
+
+def _one_side(panel: BackPanel, c: Clearance) -> Iterator[Finding]:
+    device, free = c.device, show(panel, c.free)
+    if c.free < -NEAR:
+        # Along a rail, this means that the layout doesn't fit, which has its own finding.
+        if c.side in ENDS:
+            return
+        level, text = (
+            "error",
+            f"{device.tag} reaches {show(panel, -c.free)} into what is next to it.",
+        )
+    elif c.free < c.need - NEAR:
+        why = needs_of(device.part).why
+        level = "error"
+        text = (
+            f"{device.tag} has {free} free {c.where} it, "
+            f"and {why} can't do with less than {show(panel, c.need)}."
+        )
+    elif c.free < c.asked - NEAR and c.side not in ENDS:
+        whose = "maker" if c.rail.spacing.makers and c.maker > c.asked - 1e-6 else "shop"
+        level = "warning"
+        text = (
+            f"{device.tag} has {free} free {c.where} it. "
+            f"By the {whose}'s gap, it should have {show(panel, c.asked)}."
+        )
+    else:
+        return
+    yield Finding(level, text, device.site, (device,), (c,))
+
+
+def under_makers(layout: Layout) -> Iterator[Finding]:
+    """Where a tight spacing goes under what the makers recommend, in one finding."""
+    panel = layout.panel
+    under: dict[str, list[Clearance]] = {}
+    for c in layout.clearances:
+        wrong = c.free < c.need - NEAR or (c.free < c.asked - NEAR and c.side not in ENDS)
+        if not wrong and c.free < c.maker - NEAR and not c.rail.spacing.makers:
+            under.setdefault(c.device.tag, []).append(c)
+    if under:
+        each = "; ".join(
+            f"{tag} has "
+            + ", ".join(
+                f"{_bare(panel, c.free)} of {show(panel, c.maker)} {c.where} it" for c in some
+            )
+            for tag, some in under.items()
+        )
+        text = f"The tight spacing goes under what the makers recommend: {each}."
+        about = tuple(c for some in under.values() for c in some)
+        yield Finding("warning", text, panel.site, clearances=about)
+
+
+def fit(layout: Layout) -> Iterator[Finding]:
+    """A layout that needs a larger panel."""
+    panel, (wider, higher) = layout.panel, layout.over
+    if not wider and not higher:
+        return
+    text = (
+        f"The layout doesn't fit. It needs a back panel of "
+        f"{_bare(panel, panel.width + wider)} x {show(panel, panel.height + higher)}, "
+        f"and this one is {_bare(panel, panel.width)} x {show(panel, panel.height)}."
+    )
+    if layout.tallest:
+        height, device = layout.tallest
+        text += f" The highest row takes {show(panel, height)}, mostly for {device.tag}."
+    yield Finding("error", text, panel.site)
+
+
+def bolts(layout: Layout) -> Iterator[Finding]:
+    """An item on a bolt of the panel."""
+    if any(layout.over):
+        return  # Everything has to move first, so where it lies now says nothing.
+    panel = layout.panel
+    for bolt in panel.bolts:
+        where = f"{show(panel, bolt[X])} from the left and {show(panel, bolt[Y])} from the top"
+        for placed in layout.placed:
+            if on_bolt(placed, bolt):
+                item = placed.item
+                what = "duct" if isinstance(item, Duct) else "rail"
+                name = item.tag if isinstance(item, Device) else f"The {what}"
+                text = f"{name} covers the panel's bolt {where}."
+                yield Finding("error", text, item.site, (item,))
+
+
+CHECKS = (devices, shop_gaps, room, under_makers, fit, bolts)

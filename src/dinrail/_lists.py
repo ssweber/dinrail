@@ -9,7 +9,7 @@ from collections.abc import Iterable
 from fractions import Fraction
 from math import floor
 
-from ._arrange import NEAR, Layout, Placed
+from ._layout import NEAR, Layout, Placed
 from ._parts import PanelPart
 from ._tree import UNITS, Device, Duct, Rail
 
