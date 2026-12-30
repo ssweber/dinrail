@@ -156,7 +156,7 @@ class _Sheet:
             y = p.y + spot
         else:
             x = p.x + spot
-        self.out.append(Text("detail", x, y, text, size, turned=p.vertical, halo=True))
+        self.out.append(Text("detail", x, y, text, size, turned=p.vertical, halo=True, over="duct"))
 
     def clear_spot(self, p: Placed, room: float, half: float) -> tuple[float, float]:
         """The spot along a duct that is nearest to its middle and that no number or leader takes.

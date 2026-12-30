@@ -87,7 +87,8 @@ class Text:
     size: float
     anchor: Literal["start", "middle", "end"] = "middle"
     turned: bool = False  # a quarter turn, to read from the bottom up
-    halo: bool = False  # white around the letters, over lines
+    halo: bool = False  # hides the lines around the letters
+    over: str = "paper"  # the style whose fill the halo has
 
 
 Shape = Rect | Line | Circle | Text

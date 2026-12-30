@@ -511,4 +511,4 @@ def test_the_white_around_a_tag_never_cuts_an_outline():
     assert tags["TB1 (6)"].halo
     outline = next(s for s in shapes if isinstance(s, Rect) and s.style == "outline")
     assert shapes.index(outline) > shapes.index(tags["TB1 (6)"])
-    assert 'stroke-linejoin="round"' in as_svg(layout)
+    assert 'stroke-linejoin="round"' in as_svg(scene_of(layout))
