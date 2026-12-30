@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="77mm" height="92mm" viewBox="-1 -1 77 92">
+<style>.paper { fill: #fff }
+.panel { fill: none; stroke: #000; stroke-width: 1.4 }
+.margin { fill: none; stroke: #777; stroke-width: 0.35; stroke-dasharray: 4 3 }
+.bolt { fill: #fff; stroke: #000; stroke-width: 0.6 }
+.duct { fill: #d9dbdf; stroke: #555; stroke-width: 0.5 }
+.rail { fill: #e6dcb8; stroke: #776; stroke-width: 0.4 }
+.device { fill: #fff; stroke: #000; stroke-width: 0.7 }
+.outline { fill: none; stroke: #000; stroke-width: 0.7 }
+.unit { fill: none; stroke: #000; stroke-width: 0.2 }
+.look { fill: none; stroke: #9298a1; stroke-width: 0.3 }
+.look-dark { fill: #e6e8ec; stroke: #9298a1; stroke-width: 0.3 }
+.center { fill: none; stroke: #c00; stroke-width: 0.3; stroke-dasharray: 10 2 2 2 }
+.hole { fill: none; stroke: #04a; stroke-width: 0.6 }
+.dim { fill: none; stroke: #04a; stroke-width: 0.35 }
+.bar { fill: #000; stroke: #000; stroke-width: 0.5 }
+.rule { fill: none; stroke: #000; stroke-width: 0.35 }
+.low { fill: none; stroke: #b45000; stroke-width: 0.8 }
+.keep { fill: none; stroke: #777; stroke-width: 0.35; stroke-dasharray: 1.5 1.5 }
+.origin { fill: #fff; stroke: #04a; stroke-width: 0.5 }
+.outside { fill: #f6b8b8; opacity: 0.5 }
+.error-banner { fill: #c00000 }
+.warning-banner { fill: #b45000 }
+.tag { fill: #000; font-weight: bold }
+.size { fill: #04a; font-weight: bold }
+.detail { fill: #333 }
+.text { fill: #000 }
+.head { fill: #000; font-weight: bold }
+.low-size { fill: #b45000; font-weight: bold }
+.error-text { fill: #c00000; font-weight: bold }
+.banner-text { fill: #fff; font-weight: bold }
+.error { stroke: #c00000; stroke-width: 1.6 }
+.warning { stroke: #b45000; stroke-width: 1.4 }
+text { font-family: Arial, Helvetica, sans-serif; text-anchor: middle; dominant-baseline: central }</style>
+<line class="look" x1="0" y1="10.8" x2="75" y2="10.8"/>
+<line class="look" x1="0" y1="79.2" x2="75" y2="79.2"/>
+<rect class="look" x="10.5" y="10.8" width="54" height="68.4"/>
+<polyline class="look" points="16.5,18 21.75,19.181 27,20.025 32.25,20.531 37.5,20.7 42.75,20.531 48,20.025 53.25,19.181 58.5,18"/>
+<polyline class="look" points="16.5,21.15 21.75,22.331 27,23.175 32.25,23.681 37.5,23.85 42.75,23.681 48,23.175 53.25,22.331 58.5,21.15"/>
+<polyline class="look" points="16.5,66.6 21.75,67.781 27,68.625 32.25,69.131 37.5,69.3 42.75,69.131 48,68.625 53.25,67.781 58.5,66.6"/>
+<polyline class="look" points="16.5,69.75 21.75,70.931 27,71.775 32.25,72.281 37.5,72.45 42.75,72.281 48,71.775 53.25,70.931 58.5,69.75"/>
+<rect class="outline" x="0" y="0" width="75" height="90"/>
+</svg>

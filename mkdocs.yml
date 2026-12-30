@@ -1,0 +1,22 @@
+site_name: dinrail
+site_description: Lay out a control panel in Python. dinrail draws the rails, the wire duct and the devices to scale, with the cut list.
+repo_url: https://github.com/ssweber/dinrail
+repo_name: ssweber/dinrail
+site_url: https://pyrung.com/dinrail/
+# Only the pages of the site are in this folder. The plan, docs/prd.md, isn't one of them.
+docs_dir: docs/site
+
+theme:
+  name: material
+  features:
+    - content.code.copy
+    - navigation.top
+
+nav:
+  - What dinrail does: index.md
+  - Quickstart: quickstart.md
+  - Layouts: layouts.md
+  - Parts: parts.md
+
+extra_css:
+  - stylesheets/extra.css

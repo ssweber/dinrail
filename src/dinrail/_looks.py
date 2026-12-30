@@ -54,7 +54,7 @@ def _dial(w: float, h: float, y: float) -> list[Shape]:
 
 def _breaker(w: float, h: float, n: int) -> list[Shape]:
     end = _end(h)
-    handle = Rect(DARK, 0.14 * w, end + 0.05 * h, 0.72 * w, min(8.0, 0.09 * h), radius=1)
+    handle = Rect(DARK, 0.14 * w, 0.17 * h, 0.72 * w, min(8.0, 0.08 * h), radius=1)
     return [*_poles(w, h, n), *_across(w, end, h - end), handle]
 
 
@@ -79,21 +79,31 @@ def _plc_card(w: float, h: float, n: int) -> list[Shape]:
 
 
 def _relay(w: float, h: float, n: int) -> list[Shape]:
-    end = _end(h)
-    return [Rect(LINE, 0.1 * w, end, 0.8 * w, h - 2 * end, radius=min(1.5, 0.1 * w))]
+    """A plug-in relay between the two shoulders of its socket."""
+    body = Rect(LINE, 0.11 * w, 0.225 * h, 0.78 * w, 0.55 * h, radius=min(1.5, 0.1 * w))
+    return [*_across(w, 0.17 * h, 0.83 * h), body]
 
 
 def _timer(w: float, h: float, n: int) -> list[Shape]:
-    size = min(0.26 * w, 0.09 * h)
-    y = _end(h) + 0.03 * h + size
+    size = min(0.25 * w, 0.07 * h)
+    y = 0.2 * h
+    face = Rect(LINE, 0.1 * w, 0.1 * h, 0.8 * w, 0.8 * h, radius=min(1.5, 0.1 * w))
     hand = Line(LINE, ((w / 2, y), (w / 2 + 0.7 * size, y - 0.7 * size)))
-    return [*_relay(w, h, n), Circle(LINE, w / 2, y, size), hand]
+    return [face, Circle(LINE, w / 2, y, size), hand]
+
+
+def _front(w: float, h: float, drop: float) -> list[Shape]:
+    """The front of a contactor, which steps down around the block that moves."""
+    top, low = _end(h), _end(h) + drop * h
+    left, right = 0.275 * w, 0.725 * w
+    step = ((0, top), (left, top), (left, low), (right, low), (right, top), (w, top))
+    size = min(0.26 * w, 0.65 * drop * h)
+    middle = Rect(DARK, (w - size) / 2, (top + low - size) / 2, size, size, radius=size / 10)
+    return [Line(LINE, step), middle]
 
 
 def _contactor(w: float, h: float, n: int) -> list[Shape]:
-    end = _end(h)
-    middle = Rect(DARK, 0.35 * w, end + 0.05 * h, 0.3 * w, 0.1 * h, radius=1)
-    return [*_across(w, end, h - end), middle]
+    return [*_front(w, h, 0.17), *_across(w, h - _end(h))]
 
 
 def _overload(w: float, h: float, n: int) -> list[Shape]:
@@ -101,9 +111,7 @@ def _overload(w: float, h: float, n: int) -> list[Shape]:
 
 
 def _starter(w: float, h: float, n: int) -> list[Shape]:
-    end = _end(h)
-    middle = Rect(DARK, 0.35 * w, end + 0.04 * h, 0.3 * w, 0.08 * h, radius=1)
-    return [*_across(w, end, 0.74 * h, h - end), middle, *_dial(w, h, 0.82 * h)]
+    return [*_front(w, h, 0.13), *_across(w, 0.74 * h, h - _end(h)), *_dial(w, h, 0.82 * h)]
 
 
 def _terminal(w: float, h: float, n: int) -> list[Shape]:
@@ -121,20 +129,38 @@ def _power_block(w: float, h: float, n: int) -> list[Shape]:
 
 
 def _ethernet_switch(w: float, h: float, n: int) -> list[Shape]:
-    step = min(0.36 * h / n, 0.5 * w)
-    size, y = 0.75 * step, 0.05 * h
-    return [Rect(LINE, (w - size) / 2, y + i * step, size, size) for i in range(n)]
+    """All the ports are near the top, because a tag that hides one would give a wrong count."""
+    columns = 1 if n <= 6 else 2
+    rows = -(-n // columns)
+    step = min(0.23 * h / rows, 0.8 * w / columns)
+    size, left = 0.75 * step, (w - (columns - 0.25) * step) / 2
+    spots = [(left + i % columns * step, 0.05 * h + i // columns * step) for i in range(n)]
+    return [Rect(LINE, x, y, size, size) for x, y in spots]
 
 
 def _transformer(w: float, h: float, n: int) -> list[Shape]:
     core = Rect(LINE, 0.14 * w, 0.12 * h, 0.72 * w, 0.76 * h)
-    return [*_across(w, 0.12 * h, 0.88 * h), core]
+
+    def winding(y: float) -> Shape:
+        bow = [(i / 4 - 1, y + 0.03 * h * (1 - (i / 4 - 1) ** 2)) for i in range(9)]
+        return Line(LINE, tuple((w * (0.5 + 0.28 * x), y) for x, y in bow))
+
+    windings = [winding(y * h) for y in (0.2, 0.235, 0.74, 0.775)]
+    return [*_across(w, 0.12 * h, 0.88 * h), core, *windings]
 
 
 def _drive(w: float, h: float, n: int) -> list[Shape]:
     keypad = Rect(LINE, 0.2 * w, 0.18 * h, 0.6 * w, 0.18 * h, radius=2)
     screen = Rect(DARK, 0.28 * w, 0.205 * h, 0.44 * w, 0.055 * h)
     return [*_vents(w, h), keypad, screen, *_across(w, 0.86 * h)]
+
+
+def _motor_protector(w: float, h: float, n: int) -> list[Shape]:
+    """A breaker with a knob in place of the handle."""
+    end, y = _end(h), 0.27 * h
+    size = min(0.3 * w, 0.09 * h)
+    grip = Rect(DARK, w / 2 - 0.8 * size, y - 0.25 * size, 1.6 * size, 0.5 * size, radius=size / 8)
+    return [*_across(w, end, h - end), Circle(LINE, w / 2, y, size), grip]
 
 
 def _disconnect(w: float, h: float, n: int) -> list[Shape]:
@@ -151,6 +177,7 @@ LOOKS: dict[str, Look] = {
     "drive": _drive,
     "ethernet switch": _ethernet_switch,
     "fuse": _fuse,
+    "motor protector": _motor_protector,
     "overload": _overload,
     "plc": _plc,
     "plc card": _plc_card,

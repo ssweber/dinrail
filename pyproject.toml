@@ -1,6 +1,7 @@
 # ---- Project Info and Dependencies ----
 
 [project.urls]
+Documentation = "https://pyrung.com/dinrail/"
 Repository = "https://github.com/ssweber/dinrail"
 Issues = "https://github.com/ssweber/dinrail/issues"
 
@@ -46,6 +47,7 @@ dev = [
     "ruff>=0.16.0",
     "ty>=1.0",
 ]
+docs = ["zensical==0.0.57"]
 
 
 # ---- Build system ----

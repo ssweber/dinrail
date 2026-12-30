@@ -1,0 +1,286 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1042.219mm" height="759.501mm" viewBox="-29.497 -55.061 1042.219 759.501">
+<style>.paper { fill: #fff }
+.panel { fill: none; stroke: #000; stroke-width: 1.4 }
+.margin { fill: none; stroke: #777; stroke-width: 0.35; stroke-dasharray: 4 3 }
+.bolt { fill: #fff; stroke: #000; stroke-width: 0.6 }
+.duct { fill: #d9dbdf; stroke: #555; stroke-width: 0.5 }
+.rail { fill: #e6dcb8; stroke: #776; stroke-width: 0.4 }
+.device { fill: #fff; stroke: #000; stroke-width: 0.7 }
+.outline { fill: none; stroke: #000; stroke-width: 0.7 }
+.unit { fill: none; stroke: #000; stroke-width: 0.2 }
+.look { fill: none; stroke: #9298a1; stroke-width: 0.3 }
+.look-dark { fill: #e6e8ec; stroke: #9298a1; stroke-width: 0.3 }
+.center { fill: none; stroke: #c00; stroke-width: 0.3; stroke-dasharray: 10 2 2 2 }
+.hole { fill: none; stroke: #04a; stroke-width: 0.6 }
+.dim { fill: none; stroke: #04a; stroke-width: 0.35 }
+.bar { fill: #000; stroke: #000; stroke-width: 0.5 }
+.rule { fill: none; stroke: #000; stroke-width: 0.35 }
+.low { fill: none; stroke: #b45000; stroke-width: 0.8 }
+.keep { fill: none; stroke: #777; stroke-width: 0.35; stroke-dasharray: 1.5 1.5 }
+.origin { fill: #fff; stroke: #04a; stroke-width: 0.5 }
+.outside { fill: #f6b8b8; opacity: 0.5 }
+.error-banner { fill: #c00000 }
+.warning-banner { fill: #b45000 }
+.tag { fill: #000; font-weight: bold }
+.size { fill: #04a; font-weight: bold }
+.detail { fill: #333 }
+.text { fill: #000 }
+.head { fill: #000; font-weight: bold }
+.low-size { fill: #b45000; font-weight: bold }
+.error-text { fill: #c00000; font-weight: bold }
+.banner-text { fill: #fff; font-weight: bold }
+.error { stroke: #c00000; stroke-width: 1.6 }
+.warning { stroke: #b45000; stroke-width: 1.4 }
+text { font-family: Arial, Helvetica, sans-serif; text-anchor: middle; dominant-baseline: central }</style>
+<rect class="paper" x="-29.497" y="-55.061" width="1042.219" height="759.501"/>
+<rect class="margin" x="25.4" y="25.4" width="558.8" height="558.8"/>
+<rect class="duct" x="25.4" y="25.4" width="38.1" height="590.55"/>
+<line class="center" x1="44.45" y1="25.4" x2="44.45" y2="615.95"/>
+<rect class="duct" x="63.5" y="25.4" width="320.675" height="38.1"/>
+<line class="center" x1="63.5" y1="44.45" x2="384.175" y2="44.45"/>
+<rect class="duct" x="63.5" y="301.625" width="320.675" height="38.1"/>
+<line class="center" x1="63.5" y1="320.675" x2="384.175" y2="320.675"/>
+<rect class="duct" x="63.5" y="577.85" width="320.675" height="38.1"/>
+<line class="center" x1="63.5" y1="596.9" x2="384.175" y2="596.9"/>
+<rect class="duct" x="384.175" y="25.4" width="38.1" height="590.55"/>
+<line class="center" x1="403.225" y1="25.4" x2="403.225" y2="615.95"/>
+<rect class="duct" x="546.1" y="25.4" width="38.1" height="590.55"/>
+<line class="center" x1="565.15" y1="25.4" x2="565.15" y2="615.95"/>
+<rect class="rail" x="63.5" y="166.65" width="225.425" height="35"/>
+<line class="center" x1="63.5" y1="184.15" x2="288.925" y2="184.15"/>
+<rect class="rail" x="63.5" y="442.875" width="320.675" height="35"/>
+<line class="center" x1="63.5" y1="460.375" x2="384.175" y2="460.375"/>
+<rect class="rail" x="468.275" y="25.4" width="35" height="590.55"/>
+<line class="center" x1="485.775" y1="25.4" x2="485.775" y2="615.95"/>
+<rect class="keep" x="139.7" y="377.875" width="53.5" height="38.1"/>
+<text class="detail" x="166.45" y="393.267" font-size="6.096">keep free:</text>
+<text class="detail" x="166.45" y="400.583" font-size="6.096">battery door</text>
+<rect class="device" x="63.5" y="164.55" width="8" height="45.1"/>
+<rect class="device" x="63.5" y="164.55" width="8" height="45.1"/>
+<line class="unit" x1="63.5" y1="164.55" x2="71.5" y2="209.65"/>
+<line class="unit" x1="63.5" y1="209.65" x2="71.5" y2="164.55"/>
+<rect class="device" x="71.5" y="142.95" width="54.4" height="81"/>
+<line class="look" x1="89.633" y1="142.95" x2="89.633" y2="223.95"/>
+<line class="look" x1="107.767" y1="142.95" x2="107.767" y2="223.95"/>
+<line class="look" x1="71.5" y1="154.95" x2="125.9" y2="154.95"/>
+<line class="look" x1="71.5" y1="211.95" x2="125.9" y2="211.95"/>
+<rect class="look-dark" x="79.116" y="156.72" width="39.168" height="6.48" rx="1"/>
+<rect class="device" x="125.9" y="139.65" width="43" height="80"/>
+<polyline class="look" points="125.9,151.65 137.725,151.65 137.725,165.25 157.075,165.25 157.075,151.65 168.9,151.65"/>
+<rect class="look-dark" x="142.98" y="154.03" width="8.84" height="8.84" rx="0.884"/>
+<line class="look" x1="125.9" y1="207.65" x2="168.9" y2="207.65"/>
+<rect class="device" x="168.9" y="164.55" width="8" height="45.1"/>
+<rect class="device" x="168.9" y="164.55" width="8" height="45.1"/>
+<line class="unit" x1="168.9" y1="164.55" x2="176.9" y2="209.65"/>
+<line class="unit" x1="168.9" y1="209.65" x2="176.9" y2="164.55"/>
+<rect class="device" x="288.925" y="115.013" width="82.6" height="135.1"/>
+<line class="look" x1="288.925" y1="131.225" x2="371.525" y2="131.225"/>
+<line class="look" x1="288.925" y1="233.9" x2="371.525" y2="233.9"/>
+<rect class="look" x="300.489" y="131.225" width="59.472" height="102.676"/>
+<polyline class="look" points="307.097,142.032 312.879,143.806 318.661,145.072 324.443,145.832 330.225,146.085 336.007,145.832 341.789,145.072 347.571,143.806 353.353,142.032"/>
+<polyline class="look" points="307.097,146.761 312.879,148.534 318.661,149.801 324.443,150.561 330.225,150.814 336.007,150.561 341.789,149.801 347.571,148.534 353.353,146.761"/>
+<polyline class="look" points="307.097,214.986 312.879,216.76 318.661,218.026 324.443,218.786 330.225,219.039 336.007,218.786 341.789,218.026 347.571,216.76 353.353,214.986"/>
+<polyline class="look" points="307.097,219.715 312.879,221.488 318.661,222.755 324.443,223.515 330.225,223.768 336.007,223.515 341.789,222.755 347.571,221.488 353.353,219.715"/>
+<line class="hole" x1="292.825" y1="150.812" x2="300.825" y2="150.812"/>
+<line class="hole" x1="296.825" y1="146.812" x2="296.825" y2="154.812"/>
+<line class="hole" x1="359.625" y1="150.812" x2="367.625" y2="150.812"/>
+<line class="hole" x1="363.625" y1="146.812" x2="363.625" y2="154.812"/>
+<line class="hole" x1="292.825" y1="214.312" x2="300.825" y2="214.312"/>
+<line class="hole" x1="296.825" y1="210.312" x2="296.825" y2="218.312"/>
+<line class="hole" x1="359.625" y1="214.312" x2="367.625" y2="214.312"/>
+<line class="hole" x1="363.625" y1="210.312" x2="363.625" y2="218.312"/>
+<rect class="device" x="131.7" y="440.775" width="8" height="45.1"/>
+<rect class="device" x="131.7" y="440.775" width="8" height="45.1"/>
+<line class="unit" x1="131.7" y1="440.775" x2="139.7" y2="485.875"/>
+<line class="unit" x1="131.7" y1="485.875" x2="139.7" y2="440.775"/>
+<rect class="device" x="139.7" y="415.975" width="53.5" height="85"/>
+<rect class="look" x="148.45" y="420.3" width="2.4" height="2.4"/>
+<rect class="look" x="153.25" y="420.3" width="2.4" height="2.4"/>
+<rect class="look" x="158.05" y="420.3" width="2.4" height="2.4"/>
+<rect class="look" x="162.85" y="420.3" width="2.4" height="2.4"/>
+<rect class="look" x="167.65" y="420.3" width="2.4" height="2.4"/>
+<rect class="look" x="172.45" y="420.3" width="2.4" height="2.4"/>
+<rect class="look" x="177.25" y="420.3" width="2.4" height="2.4"/>
+<rect class="look" x="182.05" y="420.3" width="2.4" height="2.4"/>
+<line class="look" x1="139.7" y1="427.025" x2="193.2" y2="427.025"/>
+<rect class="look" x="146.12" y="482.275" width="40.66" height="13.6"/>
+<rect class="device" x="193.2" y="416.075" width="27" height="85"/>
+<rect class="look" x="198.3" y="420.4" width="2.4" height="2.4"/>
+<rect class="look" x="203.1" y="420.4" width="2.4" height="2.4"/>
+<rect class="look" x="207.9" y="420.4" width="2.4" height="2.4"/>
+<rect class="look" x="212.7" y="420.4" width="2.4" height="2.4"/>
+<line class="look" x1="193.2" y1="427.125" x2="220.2" y2="427.125"/>
+<rect class="look" x="196.44" y="432.225" width="20.52" height="63.75"/>
+<rect class="device" x="220.2" y="440.775" width="8" height="45.1"/>
+<rect class="device" x="220.2" y="440.775" width="8" height="45.1"/>
+<line class="unit" x1="220.2" y1="440.775" x2="228.2" y2="485.875"/>
+<line class="unit" x1="220.2" y1="485.875" x2="228.2" y2="440.775"/>
+<rect class="device" x="460.275" y="25.4" width="45.1" height="8"/>
+<rect class="device" x="460.275" y="25.4" width="45.1" height="8"/>
+<line class="unit" x1="460.275" y1="25.4" x2="505.375" y2="33.4"/>
+<line class="unit" x1="460.275" y1="33.4" x2="505.375" y2="25.4"/>
+<rect class="device" x="462.375" y="33.4" width="44.2" height="101.3"/>
+<line class="look" x1="497.735" y1="33.4" x2="497.735" y2="38.4"/>
+<line class="look" x1="497.735" y1="38.4" x2="497.735" y2="43.4"/>
+<line class="look" x1="497.735" y1="43.4" x2="497.735" y2="48.4"/>
+<line class="look" x1="497.735" y1="48.4" x2="497.735" y2="53.4"/>
+<line class="look" x1="497.735" y1="53.4" x2="497.735" y2="58.4"/>
+<line class="look" x1="497.735" y1="58.4" x2="497.735" y2="63.4"/>
+<line class="look" x1="497.735" y1="63.4" x2="497.735" y2="68.4"/>
+<line class="look" x1="497.735" y1="68.4" x2="497.735" y2="73.4"/>
+<line class="look" x1="497.735" y1="73.4" x2="497.735" y2="78.4"/>
+<line class="look" x1="497.735" y1="78.4" x2="497.735" y2="83.4"/>
+<line class="look" x1="497.735" y1="83.4" x2="497.735" y2="88.4"/>
+<line class="look" x1="497.735" y1="88.4" x2="497.735" y2="93.4"/>
+<line class="look" x1="497.735" y1="93.4" x2="497.735" y2="98.4"/>
+<line class="look" x1="497.735" y1="98.4" x2="497.735" y2="103.4"/>
+<line class="look" x1="497.735" y1="103.4" x2="497.735" y2="108.4"/>
+<line class="look" x1="497.735" y1="108.4" x2="497.735" y2="113.4"/>
+<line class="look" x1="497.735" y1="113.4" x2="497.735" y2="118.4"/>
+<line class="look" x1="497.735" y1="118.4" x2="497.735" y2="123.4"/>
+<line class="look" x1="497.735" y1="123.4" x2="497.735" y2="128.4"/>
+<line class="look" x1="497.735" y1="128.4" x2="497.735" y2="133.4"/>
+<line class="look" x1="471.215" y1="33.4" x2="471.215" y2="38.4"/>
+<line class="look" x1="471.215" y1="38.4" x2="471.215" y2="43.4"/>
+<line class="look" x1="471.215" y1="43.4" x2="471.215" y2="48.4"/>
+<line class="look" x1="471.215" y1="48.4" x2="471.215" y2="53.4"/>
+<line class="look" x1="471.215" y1="53.4" x2="471.215" y2="58.4"/>
+<line class="look" x1="471.215" y1="58.4" x2="471.215" y2="63.4"/>
+<line class="look" x1="471.215" y1="63.4" x2="471.215" y2="68.4"/>
+<line class="look" x1="471.215" y1="68.4" x2="471.215" y2="73.4"/>
+<line class="look" x1="471.215" y1="73.4" x2="471.215" y2="78.4"/>
+<line class="look" x1="471.215" y1="78.4" x2="471.215" y2="83.4"/>
+<line class="look" x1="471.215" y1="83.4" x2="471.215" y2="88.4"/>
+<line class="look" x1="471.215" y1="88.4" x2="471.215" y2="93.4"/>
+<line class="look" x1="471.215" y1="93.4" x2="471.215" y2="98.4"/>
+<line class="look" x1="471.215" y1="98.4" x2="471.215" y2="103.4"/>
+<line class="look" x1="471.215" y1="103.4" x2="471.215" y2="108.4"/>
+<line class="look" x1="471.215" y1="108.4" x2="471.215" y2="113.4"/>
+<line class="look" x1="471.215" y1="113.4" x2="471.215" y2="118.4"/>
+<line class="look" x1="471.215" y1="118.4" x2="471.215" y2="123.4"/>
+<line class="look" x1="471.215" y1="123.4" x2="471.215" y2="128.4"/>
+<line class="look" x1="471.215" y1="128.4" x2="471.215" y2="133.4"/>
+<line class="unit" x1="462.375" y1="38.4" x2="506.575" y2="38.4"/>
+<line class="unit" x1="462.375" y1="43.4" x2="506.575" y2="43.4"/>
+<line class="unit" x1="462.375" y1="48.4" x2="506.575" y2="48.4"/>
+<line class="unit" x1="462.375" y1="53.4" x2="506.575" y2="53.4"/>
+<line class="unit" x1="462.375" y1="58.4" x2="506.575" y2="58.4"/>
+<line class="unit" x1="462.375" y1="63.4" x2="506.575" y2="63.4"/>
+<line class="unit" x1="462.375" y1="68.4" x2="506.575" y2="68.4"/>
+<line class="unit" x1="462.375" y1="73.4" x2="506.575" y2="73.4"/>
+<line class="unit" x1="462.375" y1="78.4" x2="506.575" y2="78.4"/>
+<line class="unit" x1="462.375" y1="83.4" x2="506.575" y2="83.4"/>
+<line class="unit" x1="462.375" y1="88.4" x2="506.575" y2="88.4"/>
+<line class="unit" x1="462.375" y1="93.4" x2="506.575" y2="93.4"/>
+<line class="unit" x1="462.375" y1="98.4" x2="506.575" y2="98.4"/>
+<line class="unit" x1="462.375" y1="103.4" x2="506.575" y2="103.4"/>
+<line class="unit" x1="462.375" y1="108.4" x2="506.575" y2="108.4"/>
+<line class="unit" x1="462.375" y1="113.4" x2="506.575" y2="113.4"/>
+<line class="unit" x1="462.375" y1="118.4" x2="506.575" y2="118.4"/>
+<line class="unit" x1="462.375" y1="123.4" x2="506.575" y2="123.4"/>
+<line class="unit" x1="462.375" y1="128.4" x2="506.575" y2="128.4"/>
+<rect class="device" x="460.275" y="134.7" width="45.1" height="8"/>
+<rect class="device" x="460.275" y="134.7" width="45.1" height="8"/>
+<line class="unit" x1="460.275" y1="134.7" x2="505.375" y2="142.7"/>
+<line class="unit" x1="460.275" y1="142.7" x2="505.375" y2="134.7"/>
+<rect class="outside" x="25.4" y="609.6" width="38.1" height="6.35"/>
+<rect class="outside" x="63.5" y="609.6" width="320.675" height="6.35"/>
+<rect class="outside" x="384.175" y="609.6" width="38.1" height="6.35"/>
+<rect class="outside" x="468.275" y="609.6" width="35" height="6.35"/>
+<rect class="outside" x="546.1" y="609.6" width="38.1" height="6.35"/>
+<text class="detail" x="44.45" y="353.155" font-size="8.849" stroke="#d9dbdf" stroke-width="5.486" stroke-linejoin="round" paint-order="stroke" transform="rotate(-90 44.45 353.155)">1.5x3 duct</text>
+<text class="detail" x="223.838" y="44.45" font-size="8.849" stroke="#d9dbdf" stroke-width="5.486" stroke-linejoin="round" paint-order="stroke">1.5x3 duct</text>
+<text class="detail" x="223.838" y="320.675" font-size="8.849" stroke="#d9dbdf" stroke-width="5.486" stroke-linejoin="round" paint-order="stroke">1.5x3 duct</text>
+<text class="detail" x="223.838" y="596.9" font-size="8.849" stroke="#d9dbdf" stroke-width="5.486" stroke-linejoin="round" paint-order="stroke">1.5x3 duct</text>
+<text class="detail" x="403.225" y="320.675" font-size="8.849" stroke="#d9dbdf" stroke-width="5.486" stroke-linejoin="round" paint-order="stroke" transform="rotate(-90 403.225 320.675)">1.5x3 duct</text>
+<text class="detail" x="565.15" y="320.675" font-size="8.849" stroke="#d9dbdf" stroke-width="5.486" stroke-linejoin="round" paint-order="stroke" transform="rotate(-90 565.15 320.675)">1.5x3 duct</text>
+<text class="tag" x="98.7" y="183.45" font-size="10.815" stroke="#fff" stroke-width="6.706" stroke-linejoin="round" paint-order="stroke">CB1</text>
+<rect class="outline" x="71.5" y="142.95" width="54.4" height="81"/>
+<text class="tag" x="147.4" y="179.65" font-size="10.815" stroke="#fff" stroke-width="6.706" stroke-linejoin="round" paint-order="stroke">C1</text>
+<rect class="outline" x="125.9" y="139.65" width="43" height="80"/>
+<text class="tag" x="330.225" y="182.562" font-size="10.815" stroke="#fff" stroke-width="6.706" stroke-linejoin="round" paint-order="stroke">T1</text>
+<rect class="outline" x="288.925" y="115.013" width="82.6" height="135.1"/>
+<text class="tag" x="166.45" y="458.475" font-size="10.815" stroke="#fff" stroke-width="6.706" stroke-linejoin="round" paint-order="stroke">PLC1</text>
+<rect class="outline" x="139.7" y="415.975" width="53.5" height="85"/>
+<text class="tag" x="206.7" y="458.575" font-size="10.815" stroke="#fff" stroke-width="6.706" stroke-linejoin="round" paint-order="stroke">AI2</text>
+<rect class="outline" x="193.2" y="416.075" width="27" height="85"/>
+<text class="tag" x="484.475" y="84.05" font-size="7.475" stroke="#fff" stroke-width="4.635" stroke-linejoin="round" paint-order="stroke">TB1 (20)</text>
+<text class="detail" x="484.475" y="93.195" font-size="6.096" stroke="#fff" stroke-width="3.78" stroke-linejoin="round" paint-order="stroke">Field</text>
+<rect class="outline" x="462.375" y="33.4" width="44.2" height="101.3"/>
+<rect class="panel" x="0" y="0" width="609.6" height="609.6"/>
+<line class="dim" x1="0" y1="639.547" x2="609.6" y2="639.547"/>
+<polyline class="dim" points="4.425,637.335 0,639.547 4.425,641.76"/>
+<polyline class="dim" points="605.175,641.76 609.6,639.547 605.175,637.335"/>
+<line class="dim" x1="633.197" y1="0" x2="633.197" y2="609.6"/>
+<polyline class="dim" points="630.985,4.425 633.197,0 635.41,4.425"/>
+<polyline class="dim" points="635.41,605.175 633.197,609.6 630.985,605.175"/>
+<line class="dim" x1="0" y1="620.866" x2="0" y2="644.464"/>
+<line class="dim" x1="609.6" y1="620.866" x2="609.6" y2="644.464"/>
+<line class="dim" x1="614.516" y1="0" x2="638.114" y2="0"/>
+<line class="dim" x1="614.516" y1="609.6" x2="638.114" y2="609.6"/>
+<text class="size" x="304.8" y="639.547" font-size="9.832" stroke="#fff" stroke-width="6.096" stroke-linejoin="round" paint-order="stroke">24 wide</text>
+<text class="size" x="633.197" y="304.8" font-size="9.832" stroke="#fff" stroke-width="6.096" stroke-linejoin="round" paint-order="stroke" transform="rotate(-90 633.197 304.8)">24 high</text>
+<circle class="origin" cx="0" cy="0" r="3.441"/>
+<text class="size" x="-4.916" y="-7.866" font-size="7.866" style="text-anchor: end">0,0</text>
+<line class="dim" x1="304.8" y1="584.2" x2="304.8" y2="609.6"/>
+<polyline class="dim" points="302.588,588.625 304.8,584.2 307.012,588.625"/>
+<polyline class="dim" points="307.012,605.175 304.8,609.6 302.588,605.175"/>
+<text class="size" x="310.699" y="596.9" font-size="7.374" style="text-anchor: start">1 margin all round</text>
+<rect class="bar" x="0" y="665.111" width="50.8" height="4.916"/>
+<rect class="bolt" x="50.8" y="665.111" width="50.8" height="4.916"/>
+<rect class="bar" x="101.6" y="665.111" width="50.8" height="4.916"/>
+<rect class="bolt" x="152.4" y="665.111" width="50.8" height="4.916"/>
+<rect class="bar" x="203.2" y="665.111" width="50.8" height="4.916"/>
+<text class="detail" x="261.866" y="667.569" font-size="7.374" style="text-anchor: start">10 in long. On a print, measure it to get the scale.</text>
+<text class="head" x="668.594" y="7.866" font-size="16.715" style="text-anchor: start">Rows and columns</text>
+<text class="head" x="668.594" y="25.564" font-size="7.669" style="text-anchor: start">Panel</text>
+<text class="text" x="727.587" y="25.564" font-size="7.669" style="text-anchor: start">24 x 24 in</text>
+<text class="head" x="668.594" y="36.301" font-size="7.669" style="text-anchor: start">Sizes</text>
+<text class="text" x="727.587" y="36.301" font-size="7.669" style="text-anchor: start">inches</text>
+<text class="head" x="668.594" y="47.038" font-size="7.669" style="text-anchor: start">Spacing</text>
+<text class="text" x="727.587" y="47.038" font-size="7.669" style="text-anchor: start">normal</text>
+<text class="error-text" x="668.594" y="63.674" font-size="8.82" style="text-anchor: start">Errors</text>
+<text class="text" x="668.594" y="75.944" font-size="7.669" style="text-anchor: start">-</text>
+<text class="text" x="676.263" y="75.944" font-size="7.669" style="text-anchor: start">The layout doesn&#x27;t fit. It needs a back panel of 24.00 x 25.25 in, and this one</text>
+<text class="text" x="676.263" y="85.914" font-size="7.669" style="text-anchor: start">is 24.00 x 24.00 in. The tallest row takes 9.38 in, mostly for PLC1.</text>
+<text class="head" x="668.594" y="106.238" font-size="8.82" style="text-anchor: start">Parts</text>
+<text class="detail" x="668.594" y="119.275" font-size="7.669" style="text-anchor: start">Tag</text>
+<text class="detail" x="698.35" y="119.275" font-size="7.669" style="text-anchor: start">Qty</text>
+<text class="detail" x="723.351" y="119.275" font-size="7.669" style="text-anchor: start">Part</text>
+<line class="rule" x1="668.594" y1="125.027" x2="1002.89" y2="125.027"/>
+<text class="text" x="668.594" y="130.779" font-size="7.669" style="text-anchor: start">AI2</text>
+<text class="text" x="698.35" y="130.779" font-size="7.669" style="text-anchor: start">1</text>
+<text class="text" x="723.351" y="130.779" font-size="7.669" style="text-anchor: start">C0-04THM</text>
+<text class="text" x="795.902" y="130.779" font-size="7.669" style="text-anchor: start">CLICK temperature input module</text>
+<text class="text" x="668.594" y="142.283" font-size="7.669" style="text-anchor: start">PLC1</text>
+<text class="text" x="698.35" y="142.283" font-size="7.669" style="text-anchor: start">1</text>
+<text class="text" x="723.351" y="142.283" font-size="7.669" style="text-anchor: start">C0-10DD2E-D</text>
+<text class="text" x="795.902" y="142.283" font-size="7.669" style="text-anchor: start">CLICK PLC</text>
+<text class="text" x="668.594" y="153.786" font-size="7.669" style="text-anchor: start">CB1</text>
+<text class="text" x="698.35" y="153.786" font-size="7.669" style="text-anchor: start">1</text>
+<text class="text" x="723.351" y="153.786" font-size="7.669" style="text-anchor: start">GMCB-3D-1</text>
+<text class="text" x="795.902" y="153.786" font-size="7.669" style="text-anchor: start">Circuit breaker, 3-pole</text>
+<rect class="device" x="668.594" y="161.839" width="15.338" height="6.902"/>
+<line class="unit" x1="668.594" y1="161.839" x2="683.932" y2="168.741"/>
+<line class="unit" x1="668.594" y1="168.741" x2="683.932" y2="161.839"/>
+<text class="text" x="698.35" y="165.29" font-size="7.669" style="text-anchor: start">6</text>
+<text class="text" x="723.351" y="165.29" font-size="7.669" style="text-anchor: start">KN-EB3</text>
+<text class="text" x="795.902" y="165.29" font-size="7.669" style="text-anchor: start">End bracket</text>
+<text class="text" x="698.35" y="176.794" font-size="7.669" style="text-anchor: start">1</text>
+<text class="text" x="723.351" y="176.794" font-size="7.669" style="text-anchor: start">KN-ECT6GRY</text>
+<text class="text" x="795.902" y="176.794" font-size="7.669" style="text-anchor: start">End cover</text>
+<text class="text" x="668.594" y="188.298" font-size="7.669" style="text-anchor: start">TB1</text>
+<text class="text" x="698.35" y="188.298" font-size="7.669" style="text-anchor: start">20</text>
+<text class="text" x="723.351" y="188.298" font-size="7.669" style="text-anchor: start">KN-T12GRY</text>
+<text class="text" x="795.902" y="188.298" font-size="7.669" style="text-anchor: start">Terminal block</text>
+<text class="text" x="668.594" y="199.801" font-size="7.669" style="text-anchor: start">T1</text>
+<text class="text" x="698.35" y="199.801" font-size="7.669" style="text-anchor: start">1</text>
+<text class="text" x="723.351" y="199.801" font-size="7.669" style="text-anchor: start">PH50MLI</text>
+<text class="text" x="795.902" y="199.801" font-size="7.669" style="text-anchor: start">Transformer</text>
+<text class="text" x="668.594" y="211.305" font-size="7.669" style="text-anchor: start">C1</text>
+<text class="text" x="698.35" y="211.305" font-size="7.669" style="text-anchor: start">1</text>
+<text class="text" x="723.351" y="211.305" font-size="7.669" style="text-anchor: start">SC-E04P-24VAC</text>
+<text class="text" x="795.902" y="211.305" font-size="7.669" style="text-anchor: start">Contactor</text>
+<rect class="error-banner" x="-19.665" y="-45.228" width="1022.555" height="25.564"/>
+<text class="banner-text" x="491.613" y="-32.446" font-size="15.732">DOES NOT FIT. DO NOT BUILD. It needs 24 x 25 1/4 in, and has 24 x 24.</text>
+</svg>
