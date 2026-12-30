@@ -65,6 +65,11 @@ class Finding:
     items: tuple[Item | DoorDevice, ...] = ()
     clearances: tuple[Clearance, ...] = ()
 
+    @property
+    def where(self) -> str:
+        """The line of the layout file, as "file:line"."""
+        return str(self.site)
+
     def __str__(self) -> str:
         return f"{self.site}: {self.level}: {self.text}"
 

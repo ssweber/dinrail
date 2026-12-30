@@ -1,0 +1,104 @@
+"""What another tool gets to place on a page of its own. It relies on these names and rules."""
+
+import re
+from xml.etree import ElementTree
+
+import pytest
+
+from dinrail import BackPanel, Door, device, dinrail, duct
+from dinrail._pdf import as_pdf
+
+
+def panel(part="PSR-24-120-3", title=""):
+    with BackPanel(width=16, height=20, title=title) as made:
+        duct("1x3")
+        with dinrail():
+            device("PS1", part=part, label="24 VDC")
+        duct("1x3")
+    return made
+
+
+def door():
+    with Door(width=20, height=10) as made:
+        device("PB1", part="GCX1100", at=(5, 5))
+    return made
+
+
+def elements(picture):
+    return list(ElementTree.fromstring(f"<svg>{picture.svg}</svg>"))
+
+
+def said(picture):
+    return [e.text for e in elements(picture) if e.tag == "text"]
+
+
+@pytest.mark.parametrize("make", [panel, door])
+def test_the_drawing_starts_at_0_0_and_has_no_tables(make):
+    picture = make().picture()
+    paper = elements(picture)[0].attrib
+    assert (paper["x"], paper["y"]) == ("0", "0")
+    assert float(paper["width"]) == pytest.approx(picture.width, abs=0.001)
+    assert float(paper["height"]) == pytest.approx(picture.height, abs=0.001)
+    assert "Parts" not in said(picture)
+
+
+def test_the_size_is_in_mm():
+    # The panel is 16 in wide and 20 in high, and its outline is the only one in this style.
+    boxes = [
+        e.attrib for e in elements(panel().picture()) if "stroke-width: 1.4;" in e.get("style")
+    ]
+    assert [(b["width"], b["height"]) for b in boxes] == [("406.4", "508")]
+
+
+@pytest.mark.parametrize("make", [panel, door])
+def test_each_element_states_its_own_look(make):
+    for element in elements(make().picture()):
+        assert not {"class", "id"} & set(element.attrib)
+        look = dict(rule.split(": ") for rule in element.attrib["style"].split("; "))
+        assert {"fill", "stroke", "stroke-linecap", "stroke-linejoin", "opacity"} <= set(look)
+        if element.tag == "text":
+            assert {"font-family", "font-size", "text-anchor", "dominant-baseline"} <= set(look)
+
+
+def test_the_pdf_part_needs_only_its_own_resources():
+    picture = panel().picture()
+    assert picture.pdf.isascii()
+    used = set(re.findall(r"/(\w+) (?:[\d.]+ Tf|gs)", picture.pdf))
+    assert used <= set(re.findall(r"/(F1|F2|Half) <<", picture.pdf_resources))
+    assert not re.search(r"\d+ \d+ R\b", picture.pdf_resources)
+    assert picture.pdf_resources.count("<<") == picture.pdf_resources.count(">>")
+
+
+def test_an_error_is_in_the_drawing_and_in_the_findings():
+    picture = panel(part="NOPE").picture()
+    assert "DO NOT BUILD. 1 error." in said(picture)
+    (error,) = [f for f in picture.findings if f.level == "error"]
+    assert "NOPE" in error.text
+    assert re.search(r"test_picture\.py:\d+$", error.where)
+
+
+def test_a_character_that_the_pdf_lacks_is_a_finding():
+    made = BackPanel(width=16, height=20)
+    with made, dinrail():
+        device("R1", part="PSR-24-120-3", label="5 kΩ")
+    assert [f.text for f in made.picture().findings if "PDF" in f.text] == [
+        'A PDF lacks Ω, and has "?" there.'
+    ]
+
+
+def test_it_is_the_same_each_time_and_prints_nothing(capsys):
+    made = panel(part="NOPE")
+    first, again, other = made.picture(), made.picture(), panel(part="NOPE").picture()
+    assert first.svg == again.svg == other.svg
+    assert first.pdf == again.pdf == other.pdf
+    assert [f.text for f in first.findings] == [f.text for f in other.findings]
+    assert capsys.readouterr() == ("", "")
+
+
+def test_the_whole_pdf_has_the_same_fonts():
+    from dinrail._draw import scene_of
+
+    whole = as_pdf(scene_of(panel().layout()), "in").decode("latin-1")
+    assert set(re.findall(r"/BaseFont /[\w-]+", whole)) == set(
+        re.findall(r"/BaseFont /[\w-]+", panel().picture().pdf_resources)
+    )
