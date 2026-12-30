@@ -1,0 +1,307 @@
+"""Collect a layout from its `with` blocks.
+
+`BackPanel`, `row`, `column` and `dinrail` open a block. Every call inside one adds an item to it, in
+order. The result is a plain tree. `_arrange` turns it into positions, and nothing here knows about
+them.
+
+Parts are in mm. Every other number is in the panel's unit until it is stored here, in mm.
+"""
+
+from __future__ import annotations
+
+import re
+import sys
+from dataclasses import dataclass, field
+from pathlib import Path
+from types import TracebackType
+from typing import TYPE_CHECKING, Self, TypeVar
+
+from ._parts import INCH, PARTS, PLATES, PanelPart, RailPart
+
+if TYPE_CHECKING:
+    from ._arrange import Layout
+
+X, Y = 0, 1
+UNITS = {"in": INCH, "mm": 1.0}
+MARGIN = {"in": 1.0, "mm": 25.0}
+RAIL_WIDTH = 35.0
+SHOP_GAP = 2 * INCH  # above and below a part whose maker publishes no gap
+BOLT_ROOM = 0.5 * INCH  # kept free around the center of a bolt, for its nut
+
+_PACKAGE = str(Path(__file__).parent)
+
+
+class LayoutError(ValueError):
+    """A value that has no meaning, or a call in a place where it can't be."""
+
+
+@dataclass(frozen=True)
+class Site:
+    """The line of the layout file that made an item."""
+
+    file: str
+    line: int
+
+    def __str__(self) -> str:
+        return f"{self.file}:{self.line}"
+
+
+def _site() -> Site:
+    frame = sys._getframe(1)
+    while frame.f_back and frame.f_code.co_filename.startswith(_PACKAGE):
+        frame = frame.f_back
+    return Site(frame.f_code.co_filename, frame.f_lineno)
+
+
+@dataclass(eq=False)
+class Device:
+    tag: str
+    part: RailPart | PanelPart | None  # None: the part has no known size
+    name: str
+    count: int
+    site: Site
+
+
+@dataclass(eq=False)
+class Duct:
+    size: str
+    width: float
+    height: float
+    along: int
+    site: Site
+
+
+@dataclass(eq=False)
+class Spacer:
+    size: float
+    grow: float
+    site: Site
+
+
+@dataclass(eq=False)
+class _Block:
+    site: Site
+
+    def __enter__(self) -> Self:
+        _stack.append(self)
+        return self
+
+    def __exit__(
+        self,
+        kind: type[BaseException] | None,
+        error: BaseException | None,
+        trace: TracebackType | None,
+    ) -> None:
+        _stack.pop()
+
+
+@dataclass(eq=False)
+class Box(_Block):
+    """A row or a column. `along` is the direction in which its items follow each other."""
+
+    along: int
+    grow: float = 0
+    items: list[Node] = field(default_factory=list)
+
+
+@dataclass(eq=False)
+class Rail(_Block):
+    type: str
+    height: float
+    along: int
+    length: float | None
+    at: float | None
+    grow: float = 0
+    items: list[Device | Spacer] = field(default_factory=list)
+
+    @property
+    def devices(self) -> list[Device]:
+        return [i for i in self.items if isinstance(i, Device)]
+
+
+Node = Box | Rail | Duct | Device | Spacer
+T = TypeVar("T", Box, Rail, Duct, Device, Spacer)
+
+_stack: list[_Block] = []
+
+
+class BackPanel(_Block):
+    """The back panel of an enclosure. Its items stack from top to bottom.
+
+    Give the part number of a panel that dinrail knows, such as `BackPanel("NP2424")`, or its
+    `width` and `height`. `margin` stays free along every edge: 1 in, or 25 mm with `units="mm"`.
+    `gap` is the space above and below a part whose maker publishes none: 2 in.
+    """
+
+    def __init__(
+        self,
+        part: str | None = None,
+        *,
+        width: float | None = None,
+        height: float | None = None,
+        units: str = "in",
+        margin: float | None = None,
+        gap: float | None = None,
+    ) -> None:
+        super().__init__(_site())
+        if _stack:
+            raise LayoutError("A BackPanel can't be inside another block.")
+        if units not in UNITS:
+            raise LayoutError(f'units must be "in" or "mm", not {units!r}.')
+        self.units = units
+        self.name = part
+        self.bolts: list[tuple[float, float]] = []
+        self.hole = 0.0
+        if part is not None:
+            if width is not None or height is not None:
+                raise LayoutError("Give a part number or a width and a height, not both.")
+            plate = PLATES.get(part)
+            if plate is None:
+                known = ", ".join(PLATES)
+                raise LayoutError(
+                    f"dinrail doesn't know the back panel {part!r}. Give its width and height, "
+                    f"or one of these: {known}."
+                )
+            self.width, self.height, self.hole = plate.width, plate.height, plate.hole
+            across = (plate.bolt, plate.width - plate.bolt)
+            down = (plate.bolt, plate.height - plate.bolt)
+            self.bolts = [(x, y) for y in down for x in across]
+        elif width is None or height is None:
+            raise LayoutError("A BackPanel needs a part number, or a width and a height.")
+        else:
+            self.width = _positive("width", width) * UNITS[units]
+            self.height = _positive("height", height) * UNITS[units]
+        self.margin = _not_negative("margin", MARGIN[units] if margin is None else margin)
+        self.margin *= UNITS[units]
+        self.gap = SHOP_GAP if gap is None else _not_negative("gap", gap) * UNITS[units]
+        self.body = Box(self.site, along=Y)
+
+    def layout(self) -> Layout:
+        """Return the position of every item, and the findings."""
+        from ._arrange import arrange
+
+        return arrange(self)
+
+    def save(self, path: str | Path) -> Layout:
+        """Write the drawing as SVG, print the findings, and return the layout."""
+        from ._svg import draw
+
+        layout = self.layout()
+        Path(path).write_text(draw(layout), encoding="utf-8", newline="\n")
+        for finding in layout.findings:
+            print(finding, file=sys.stderr)
+        return layout
+
+
+def row(*, grow: float = 0) -> Box:
+    """Place the items inside from left to right."""
+    return _add(Box(_site(), along=X, grow=_not_negative("grow", grow)))
+
+
+def column(*, grow: float = 0) -> Box:
+    """Place the items inside from top to bottom."""
+    return _add(Box(_site(), along=Y, grow=_not_negative("grow", grow)))
+
+
+def dinrail(
+    type: str = "35x7.5",
+    *,
+    length: float | None = None,
+    vertical: bool = False,
+    at: float | None = None,
+    grow: float = 0,
+) -> Rail:
+    """A DIN rail, with the devices inside clipped onto it.
+
+    `type` is the rail's width and height in mm. Without a `length`, the rail fills the space that it
+    has. `at` pins its centerline, from the top of the panel, or from the left if it is `vertical`.
+    `grow` adds room above and below it.
+    """
+    width, height = _size("A rail", type, "35x7.5")
+    if width != RAIL_WIDTH:
+        raise LayoutError(f"dinrail only knows rail that is 35 mm wide, not {type!r}.")
+    unit = UNITS[_panel().units]
+    return _add(
+        Rail(
+            _site(),
+            type=type,
+            height=height,
+            along=Y if vertical else X,
+            length=None if length is None else _positive("length", length) * unit,
+            at=None if at is None else _not_negative("at", at) * unit,
+            grow=_not_negative("grow", grow),
+        )
+    )
+
+
+def duct(size: str) -> None:
+    """Wire duct, by width and height in the panel's unit, such as `duct("1.5x3")`.
+
+    It runs down in a row, and across everywhere else.
+    """
+    width, height = _size("A duct", size, "1.5x3")
+    unit = UNITS[_panel().units]
+    along = X if _items_along(_stack[-1]) == Y else Y
+    _add(Duct(size, width * unit, height * unit, along, _site()))
+
+
+def device(tag: str, *, part: str | RailPart | PanelPart | None = None, count: int = 1) -> None:
+    """A device by its tag. It clips onto the rail that it is in. Outside a rail, it is screwed to
+    the panel. `count` is for parts that stand side by side under one tag, such as terminals.
+    """
+    if count < 1:
+        raise LayoutError(f"count must be 1 or more, not {count!r}.")
+    known = PARTS.get(part) if isinstance(part, str) else part
+    name = part if isinstance(part, str) else part.part if part else ""
+    _add(Device(tag, known, name, count, _site()))
+
+
+def spacer(size: float | None = None, *, grow: float | None = None) -> None:
+    """Free space. Without a size, it takes a share of the space that is left."""
+    unit = UNITS[_panel().units]
+    share = (1 if size is None else 0) if grow is None else _not_negative("grow", grow)
+    fixed = 0 if size is None else _not_negative("size", size) * unit
+    _add(Spacer(fixed, share, _site()))
+
+
+def _panel() -> BackPanel:
+    if not _stack or not isinstance(_stack[0], BackPanel):
+        raise LayoutError("This call belongs inside a `with BackPanel(...):` block.")
+    return _stack[0]
+
+
+def _items_along(block: _Block) -> int:
+    return block.along if isinstance(block, Box | Rail) else Y
+
+
+def _add(node: T) -> T:
+    _panel()
+    block = _stack[-1]
+    if isinstance(block, Rail):
+        if not isinstance(node, Device | Spacer):
+            raise LayoutError("A rail holds only devices and spacers.")
+        block.items.append(node)
+    elif isinstance(block, BackPanel):
+        block.body.items.append(node)
+    elif isinstance(block, Box):
+        block.items.append(node)
+    return node
+
+
+def _size(what: str, text: str, example: str) -> tuple[float, float]:
+    match = re.fullmatch(r"\s*(\d*\.?\d+)\s*x\s*(\d*\.?\d+)\s*", text)
+    if not match or not all(float(n) for n in match.groups()):
+        raise LayoutError(f'{what} needs a width and a height, such as "{example}", not {text!r}.')
+    return float(match[1]), float(match[2])
+
+
+def _positive(name: str, value: float) -> float:
+    if value <= 0:
+        raise LayoutError(f"{name} must be more than 0, not {value!r}.")
+    return value
+
+
+def _not_negative(name: str, value: float) -> float:
+    if value < 0:
+        raise LayoutError(f"{name} can't be negative, not {value!r}.")
+    return value

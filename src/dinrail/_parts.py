@@ -213,3 +213,37 @@ _PANEL_PARTS = (
 )
 
 PARTS: dict[str, RailPart | PanelPart] = {p.part: p for p in (*_RAIL_PARTS, *_PANEL_PARTS)}
+
+
+@dataclass(frozen=True)
+class PlateSize:
+    """A back panel that a maker sells. Each bolt is `bolt` in from both edges of its corner."""
+
+    part: str
+    width: float
+    height: float
+    bolt: float
+    hole: float  # diameter
+    source: str
+
+
+_PLATES = (
+    PlateSize(
+        "NP2424",
+        width=21 * INCH,
+        height=21 * INCH,
+        bolt=0.88 * INCH,
+        hole=0.56 * INCH,
+        source=_2D.format("NP2424"),
+    ),
+    PlateSize(
+        "NP2016",
+        width=13 * INCH,
+        height=17 * INCH,
+        bolt=0.88 * INCH,
+        hole=0.56 * INCH,
+        source=_2D.format("NP2016"),
+    ),
+)
+
+PLATES: dict[str, PlateSize] = {p.part: p for p in _PLATES}

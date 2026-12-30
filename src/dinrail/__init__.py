@@ -1,8 +1,9 @@
-"""dinrail: control panel layouts as code.
-
-Planning stage. There is no public API yet.
-"""
+"""dinrail: control panel layouts as code. See docs/prd.md for the plan."""
 
 from importlib.metadata import version
 
+from ._tree import BackPanel, LayoutError, column, device, dinrail, duct, row, spacer
+
 __version__ = version("dinrail")
+
+__all__ = ["BackPanel", "LayoutError", "column", "device", "dinrail", "duct", "row", "spacer"]
