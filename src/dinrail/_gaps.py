@@ -3,6 +3,8 @@
 A gap comes from three places: what the maker recommends (`Gaps`), what the shop likes (`Spacing`),
 and what the part can't do without (`Needs`). The spacing says which of the first two counts. The
 third always does. Between two items, the larger of what they ask for counts.
+
+On a panel that is too small for all that, no gap to a duct is larger than `most`.
 """
 
 from __future__ import annotations
@@ -107,9 +109,12 @@ def _biggest(*values: float | None) -> float | None:
 
 @dataclass(frozen=True)
 class GapRules:
-    """What a part asks for on one side of it, by what is there. `margin` is that of the panel."""
+    """What a part asks for on one side of it, by what is there. `margin` is that of the panel, and
+    `most` is the largest gap to a duct that there is room for.
+    """
 
     margin: float
+    most: float | None = None
 
     def maker(self, part: Part, side: Side, other: Neighbor) -> float | None:
         """The gap that a part's maker recommends to a neighbor on one side of it."""
@@ -130,7 +135,19 @@ class GapRules:
         return max(0.0, need - self.margin) if other == "edge" else need
 
     def asked_by(self, part: Part, side: Side, spacing: Spacing, other: Neighbor) -> float:
-        """The gap that a part asks for on one side of it."""
+        """The gap that a part asks for on one side of it, no larger than there is room for."""
+        full = self.recommended(part, side, spacing, other)
+        if self.most is None or not (other == "duct" or side not in ENDS):
+            return full
+        return max(min(full, self.most), self.heat(part, other), self.need(part, side, other))
+
+    def heat(self, part: Part, other: Neighbor) -> float:
+        """The distance that a part keeps from a hot neighbor, on any panel."""
+        hot = isinstance(other, Face) and other.part is not None and other.part.heat
+        return (gaps_of(part).beside_heat or 0.0) if hot else 0.0
+
+    def recommended(self, part: Part, side: Side, spacing: Spacing, other: Neighbor) -> float:
+        """The gap that a part asks for on one side of it, by the spacing."""
         if locked(part, other) and side in ENDS:
             return 0.0
         maker, need = self.maker(part, side, other), self.need(part, side, other)
@@ -143,10 +160,7 @@ class GapRules:
         if spacing.makers:
             return max(maker, need)
         if other == "duct" or side not in ENDS:
-            # Tight, but a hot neighbor keeps its distance.
-            hot = isinstance(other, Face) and other.part is not None and other.part.heat
-            heat = (gaps_of(part).beside_heat or 0.0) if hot else 0.0
-            maker = max(heat, min(maker, shop_gap(part, spacing)))
+            maker = max(self.heat(part, other), min(maker, shop_gap(part, spacing)))
         return max(maker, need)
 
     def between(self, part: Part, side: Side, spacing: Spacing, others: Neighbors) -> float:

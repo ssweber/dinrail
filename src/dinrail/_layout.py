@@ -43,7 +43,8 @@ class Clearance:
     side: Side  # of the part, so it turns with the part on a vertical rail
     free: float  # less than 0 if the device reaches into its neighbor
     need: float  # the part can't be used with less
-    asked: float  # by the spacing
+    asked: float  # by the spacing, and no more than there is room for
+    full: float  # by the spacing, on a panel that is large enough
     maker: float  # what the maker recommends, or 0
     spacing: Spacing  # what `asked` goes by
 
@@ -79,3 +80,9 @@ class Layout:
     ] = ()  # pinned over what is before it, by how much
     tallest: tuple[float, Device] | None = None  # the row to blame if the panel is too low
     findings: tuple[Finding, ...] = ()
+    most: tuple[float | None, float | None] = (None, None)  # the largest gap to a duct that fits
+
+    @property
+    def shrunk(self) -> bool:
+        """Whether gaps are smaller than the spacing says, so that it all fits."""
+        return self.most != (None, None)

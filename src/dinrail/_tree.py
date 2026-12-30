@@ -181,7 +181,8 @@ class BackPanel(_Block):
 
     Give the part number of a panel that dinrail knows, such as `BackPanel("NP2424")`, or its
     `width` and `height`. `margin` stays free along every edge: 1 in, or 25 mm with `units="mm"`.
-    `spacing` is "normal", "tight" or a `Spacing` of your own.
+    `spacing` is "normal", "tight" or a `Spacing` of your own. On a panel that is too small for it,
+    the gaps to the ducts shrink until everything fits, down to 1 in or 25 mm.
 
     Rails and ducts sit on a `grid` of 1/8 in or 1 mm, so that a tape measure can find them. A gap
     grows to reach it, and never shrinks. A rail or a duct that fits between two things is `cut_short`
@@ -278,6 +279,14 @@ class BackPanel(_Block):
         for finding in layout.findings:
             print(finding, file=sys.stderr)
         return layout
+
+    def save_sizes(self, path: str | Path) -> None:
+        """Draw the layout on this panel, and beside it on the next two common sizes, as SVG."""
+        from ._draw import sizes_of
+        from ._svg import as_svg
+
+        svg = as_svg(sizes_of(self.layout()))
+        Path(path).write_text(svg, encoding="utf-8", newline="\n")
 
     def save_lists(self, path: str | Path) -> None:
         """Write the cut list, the parts and the holes as CSV.

@@ -47,7 +47,11 @@ SIZES = {
 }
 
 # A picture of a panel after the change that its page tells the reader to make.
-CHANGED = {"pump-too-small.svg": ("quickstart.md", "height=26", "height=18")}
+# Its file is the one that the code saves under the name at the end.
+CHANGED = {
+    "pump-20-sizes.svg": ("quickstart.md", "height=26", "height=20", "pump-sizes.svg"),
+    "pump-too-small.svg": ("quickstart.md", "height=26", "height=18", "pump.svg"),
+}
 
 
 def blocks(page: Path) -> list[str]:
@@ -87,11 +91,12 @@ def pictures() -> dict[str, str]:
     for page in sorted(SITE.glob("*.md")):
         for code in blocks(page):
             found |= drawn(code)
-    for name, (page, old, new) in CHANGED.items():
+    for name, (page, old, new, file) in CHANGED.items():
         code = blocks(SITE / page)[0]
         assert old in code
-        (found[name],) = drawn(code.replace(old, new)).values()
-    return found
+        found[name] = drawn(code.replace(old, new))[file]
+    shown = "".join(page.read_text(encoding="utf-8") for page in SITE.glob("*.md"))
+    return {name: svg for name, svg in found.items() if f"images/{name}" in shown}
 
 
 def main() -> None:

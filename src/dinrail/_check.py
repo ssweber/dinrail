@@ -13,6 +13,7 @@ from ._gaps import ENDS, needs_of, no_makers_gap, shop_gap
 from ._layout import NEAR, Clearance, Finding, Layout
 from ._lists import between_ends
 from ._parts import OnRail, ScrewedDown
+from ._sizes import larger
 from ._tree import UNITS, BackPanel, Box, Device, Duct, Node, Rail, Site, Spacing, X, Y
 
 SLACK = NEAR + 1e-6  # the grid may round NEAR away, so a finding starts just past it
@@ -95,9 +96,11 @@ def shop_gaps(layout: Layout) -> Iterator[Finding]:
     """The parts whose maker says nothing about space, and what nobody has measured yet."""
     panel = layout.panel
     gaps: dict[float, list[Device]] = {}
-    for device, _, spacing in _devices(panel):
+    for device, rail, spacing in _devices(panel):
         if no_makers_gap(device.part):
-            gaps.setdefault(shop_gap(device.part, spacing), []).append(device)
+            most = layout.most[1 - rail.along if rail else Y]
+            gap = shop_gap(device.part, spacing)
+            gaps.setdefault(gap if most is None else min(gap, most), []).append(device)
     if gaps:
         each = "; ".join(
             f"{show(panel, gap)} for {', '.join(d.tag for d in some)}"
@@ -181,13 +184,14 @@ def pins(layout: Layout) -> Iterator[Finding]:
         yield Finding("error", text, item.site, (item,))
 
 
-def under_makers(layout: Layout) -> Iterator[Finding]:
-    """Where a tight spacing goes under what the makers recommend, in one finding."""
+def less(layout: Layout) -> Iterator[Finding]:
+    """Where the gaps are smaller than the makers recommend, by choice or to fit, in one finding."""
     panel = layout.panel
     under: dict[str, list[Clearance]] = {}
     for c in layout.clearances:
         wrong = c.free < c.need - SLACK or (c.free < c.asked - SLACK and c.side not in ENDS)
-        if not wrong and c.free < c.maker - SLACK and not c.spacing.makers:
+        chosen = not c.spacing.makers or c.asked < c.full - SLACK
+        if chosen and not wrong and c.free < c.maker - SLACK:
             under.setdefault(c.device.tag, []).append(c)
     if under:
         each = "; ".join(
@@ -197,24 +201,32 @@ def under_makers(layout: Layout) -> Iterator[Finding]:
             )
             for tag, some in under.items()
         )
-        text = f"The tight spacing goes under what the makers recommend: {each}."
+        why = "To fit this panel, some" if layout.shrunk else "Some"
+        text = f"{why} gaps are smaller than their makers recommend: {each}."
         about = tuple(c for some in under.values() for c in some)
-        yield Finding("warning", text, panel.site, clearances=about)
+        yield Finding("info", text, panel.site, clearances=about)
 
 
 def fit(layout: Layout) -> Iterator[Finding]:
-    """A layout that needs a larger panel."""
+    """A layout that needs a larger panel, even with the smallest gaps."""
     panel, (wider, higher) = layout.panel, layout.over
     if not wider and not higher:
         return
     text = (
-        f"The layout doesn't fit. It needs a back panel of "
+        f"The layout doesn't fit. It needs a back panel of at least "
         f"{bare(panel, panel.width + wider)} x {show(panel, panel.height + higher)}, "
         f"and this one is {bare(panel, panel.width)} x {show(panel, panel.height)}."
     )
     if layout.tallest:
         height, device = layout.tallest
         text += f" The tallest row takes {show(panel, height)}, mostly for {device.called}."
+    for size, _ in larger(panel, 1):
+        unit = UNITS[panel.units]
+        text += (
+            f" The next common size that it fits is {size.width / unit:g} x "
+            f"{size.height / unit:g} {panel.units}, in an enclosure {size.box_height / unit:g} "
+            f"high and {size.box_width / unit:g} wide."
+        )
     yield Finding("error", text, panel.site)
 
 
@@ -234,4 +246,4 @@ def bolts(layout: Layout) -> Iterator[Finding]:
                 yield Finding("error", text, item.site, (item,))
 
 
-CHECKS = (devices, centers, shop_gaps, room, pins, under_makers, fit, bolts)
+CHECKS = (devices, centers, shop_gaps, room, pins, less, fit, bolts)

@@ -55,6 +55,8 @@ dinrail adds the end brackets where there is space: at the ends of a rail and be
 | `"tight"` | 1 in |
 | `Spacing(duct=1.5, terminals=1)` | what the maker recommends, or your numbers |
 
+On a panel that is too small for that, the gaps shrink to fit, down to 1 in.
+
 ## Millimeters
 
 `BackPanel(..., units="mm")` changes the whole layout to mm.

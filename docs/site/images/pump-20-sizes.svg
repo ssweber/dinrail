@@ -1,0 +1,391 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1581.15mm" height="885.825mm" viewBox="-38.1 -76.2 1581.15 885.825">
+<style>.paper { fill: #fff }
+.panel { fill: none; stroke: #000; stroke-width: 1.4 }
+.margin { fill: none; stroke: #777; stroke-width: 0.35; stroke-dasharray: 4 3 }
+.bolt { fill: #fff; stroke: #000; stroke-width: 0.6 }
+.duct { fill: #d9dbdf; stroke: #555; stroke-width: 0.5 }
+.rail { fill: #e6dcb8; stroke: #776; stroke-width: 0.4 }
+.device { fill: #fff; stroke: #000; stroke-width: 0.7 }
+.outline { fill: none; stroke: #000; stroke-width: 0.7 }
+.unit { fill: none; stroke: #000; stroke-width: 0.2 }
+.look { fill: none; stroke: #9298a1; stroke-width: 0.3 }
+.look-dark { fill: #e6e8ec; stroke: #9298a1; stroke-width: 0.3 }
+.center { fill: none; stroke: #c00; stroke-width: 0.3; stroke-dasharray: 10 2 2 2 }
+.hole { fill: none; stroke: #04a; stroke-width: 0.6 }
+.dim { fill: none; stroke: #04a; stroke-width: 0.35 }
+.bar { fill: #000; stroke: #000; stroke-width: 0.5 }
+.rule { fill: none; stroke: #000; stroke-width: 0.35 }
+.low { fill: none; stroke: #b45000; stroke-width: 0.8 }
+.keep { fill: none; stroke: #777; stroke-width: 0.35; stroke-dasharray: 1.5 1.5 }
+.origin { fill: #fff; stroke: #04a; stroke-width: 0.5 }
+.outside { fill: #f6b8b8; opacity: 0.5 }
+.error-banner { fill: #c00000 }
+.warning-banner { fill: #b45000 }
+.tag { fill: #000; font-weight: bold }
+.size { fill: #04a; font-weight: bold }
+.detail { fill: #333 }
+.text { fill: #000 }
+.head { fill: #000; font-weight: bold }
+.low-size { fill: #b45000; font-weight: bold }
+.error-text { fill: #c00000; font-weight: bold }
+.banner-text { fill: #fff; font-weight: bold }
+.error { stroke: #c00000; stroke-width: 1.6 }
+.warning { stroke: #b45000; stroke-width: 1.4 }
+text { font-family: Arial, Helvetica, sans-serif; text-anchor: middle; dominant-baseline: central }</style>
+<rect class="paper" x="-38.1" y="-76.2" width="1581.15" height="885.825"/>
+<rect class="margin" x="25.4" y="203.2" width="355.6" height="457.2"/>
+<rect class="duct" x="25.4" y="203.2" width="355.6" height="38.1"/>
+<line class="center" x1="25.4" y1="222.25" x2="381" y2="222.25"/>
+<rect class="duct" x="25.4" y="428.625" width="355.6" height="38.1"/>
+<line class="center" x1="25.4" y1="447.675" x2="381" y2="447.675"/>
+<rect class="duct" x="25.4" y="622.3" width="355.6" height="38.1"/>
+<line class="center" x1="25.4" y1="641.35" x2="381" y2="641.35"/>
+<rect class="rail" x="25.4" y="319.05" width="355.6" height="35"/>
+<line class="center" x1="25.4" y1="336.55" x2="381" y2="336.55"/>
+<rect class="rail" x="25.4" y="531.775" width="355.6" height="35"/>
+<line class="center" x1="25.4" y1="549.275" x2="381" y2="549.275"/>
+<rect class="keep" x="50.8" y="466.775" width="53.5" height="38.1"/>
+<text class="detail" x="77.55" y="475.28" font-size="8.787">keep free:</text>
+<text class="detail" x="77.55" y="485.825" font-size="8.787">battery</text>
+<text class="detail" x="77.55" y="496.37" font-size="8.787">door</text>
+<rect class="device" x="25.4" y="316.95" width="8" height="45.1"/>
+<rect class="device" x="25.4" y="316.95" width="8" height="45.1"/>
+<line class="unit" x1="25.4" y1="316.95" x2="33.4" y2="362.05"/>
+<line class="unit" x1="25.4" y1="362.05" x2="33.4" y2="316.95"/>
+<rect class="device" x="33.4" y="295.35" width="54.4" height="81"/>
+<line class="look" x1="51.533" y1="295.35" x2="51.533" y2="376.35"/>
+<line class="look" x1="69.667" y1="295.35" x2="69.667" y2="376.35"/>
+<line class="look" x1="33.4" y1="307.35" x2="87.8" y2="307.35"/>
+<line class="look" x1="33.4" y1="364.35" x2="87.8" y2="364.35"/>
+<rect class="look-dark" x="41.016" y="309.12" width="39.168" height="6.48" rx="1"/>
+<rect class="device" x="87.8" y="316.95" width="8" height="45.1"/>
+<rect class="device" x="87.8" y="316.95" width="8" height="45.1"/>
+<line class="unit" x1="87.8" y1="316.95" x2="95.8" y2="362.05"/>
+<line class="unit" x1="87.8" y1="362.05" x2="95.8" y2="316.95"/>
+<rect class="device" x="95.8" y="273.05" width="38" height="124"/>
+<line class="look" x1="102.64" y1="279.25" x2="126.96" y2="279.25"/>
+<line class="look" x1="102.64" y1="281.978" x2="126.96" y2="281.978"/>
+<line class="look" x1="102.64" y1="284.706" x2="126.96" y2="284.706"/>
+<line class="look" x1="102.64" y1="287.434" x2="126.96" y2="287.434"/>
+<line class="look" x1="102.64" y1="290.162" x2="126.96" y2="290.162"/>
+<line class="look" x1="95.8" y1="385.05" x2="133.8" y2="385.05"/>
+<rect class="device" x="133.8" y="316.95" width="8" height="45.1"/>
+<rect class="device" x="133.8" y="316.95" width="8" height="45.1"/>
+<line class="unit" x1="133.8" y1="316.95" x2="141.8" y2="362.05"/>
+<line class="unit" x1="133.8" y1="362.05" x2="141.8" y2="316.95"/>
+<rect class="device" x="42.8" y="529.675" width="8" height="45.1"/>
+<rect class="device" x="42.8" y="529.675" width="8" height="45.1"/>
+<line class="unit" x1="42.8" y1="529.675" x2="50.8" y2="574.775"/>
+<line class="unit" x1="42.8" y1="574.775" x2="50.8" y2="529.675"/>
+<rect class="device" x="50.8" y="504.875" width="53.5" height="85"/>
+<rect class="look" x="59.55" y="509.2" width="2.4" height="2.4"/>
+<rect class="look" x="64.35" y="509.2" width="2.4" height="2.4"/>
+<rect class="look" x="69.15" y="509.2" width="2.4" height="2.4"/>
+<rect class="look" x="73.95" y="509.2" width="2.4" height="2.4"/>
+<rect class="look" x="78.75" y="509.2" width="2.4" height="2.4"/>
+<rect class="look" x="83.55" y="509.2" width="2.4" height="2.4"/>
+<rect class="look" x="88.35" y="509.2" width="2.4" height="2.4"/>
+<rect class="look" x="93.15" y="509.2" width="2.4" height="2.4"/>
+<line class="look" x1="50.8" y1="515.925" x2="104.3" y2="515.925"/>
+<rect class="look" x="57.22" y="571.175" width="40.66" height="13.6"/>
+<rect class="device" x="104.3" y="529.675" width="8" height="45.1"/>
+<rect class="device" x="104.3" y="529.675" width="8" height="45.1"/>
+<line class="unit" x1="104.3" y1="529.675" x2="112.3" y2="574.775"/>
+<line class="unit" x1="104.3" y1="574.775" x2="112.3" y2="529.675"/>
+<rect class="device" x="303.7" y="529.675" width="8" height="45.1"/>
+<rect class="device" x="303.7" y="529.675" width="8" height="45.1"/>
+<line class="unit" x1="303.7" y1="529.675" x2="311.7" y2="574.775"/>
+<line class="unit" x1="303.7" y1="574.775" x2="311.7" y2="529.675"/>
+<rect class="device" x="311.7" y="528.475" width="61.3" height="44.2"/>
+<line class="look" x1="311.7" y1="537.315" x2="316.7" y2="537.315"/>
+<line class="look" x1="316.7" y1="537.315" x2="321.7" y2="537.315"/>
+<line class="look" x1="321.7" y1="537.315" x2="326.7" y2="537.315"/>
+<line class="look" x1="326.7" y1="537.315" x2="331.7" y2="537.315"/>
+<line class="look" x1="331.7" y1="537.315" x2="336.7" y2="537.315"/>
+<line class="look" x1="336.7" y1="537.315" x2="341.7" y2="537.315"/>
+<line class="look" x1="341.7" y1="537.315" x2="346.7" y2="537.315"/>
+<line class="look" x1="346.7" y1="537.315" x2="351.7" y2="537.315"/>
+<line class="look" x1="351.7" y1="537.315" x2="356.7" y2="537.315"/>
+<line class="look" x1="356.7" y1="537.315" x2="361.7" y2="537.315"/>
+<line class="look" x1="361.7" y1="537.315" x2="366.7" y2="537.315"/>
+<line class="look" x1="366.7" y1="537.315" x2="371.7" y2="537.315"/>
+<line class="look" x1="311.7" y1="563.835" x2="316.7" y2="563.835"/>
+<line class="look" x1="316.7" y1="563.835" x2="321.7" y2="563.835"/>
+<line class="look" x1="321.7" y1="563.835" x2="326.7" y2="563.835"/>
+<line class="look" x1="326.7" y1="563.835" x2="331.7" y2="563.835"/>
+<line class="look" x1="331.7" y1="563.835" x2="336.7" y2="563.835"/>
+<line class="look" x1="336.7" y1="563.835" x2="341.7" y2="563.835"/>
+<line class="look" x1="341.7" y1="563.835" x2="346.7" y2="563.835"/>
+<line class="look" x1="346.7" y1="563.835" x2="351.7" y2="563.835"/>
+<line class="look" x1="351.7" y1="563.835" x2="356.7" y2="563.835"/>
+<line class="look" x1="356.7" y1="563.835" x2="361.7" y2="563.835"/>
+<line class="look" x1="361.7" y1="563.835" x2="366.7" y2="563.835"/>
+<line class="look" x1="366.7" y1="563.835" x2="371.7" y2="563.835"/>
+<line class="unit" x1="316.7" y1="528.475" x2="316.7" y2="572.675"/>
+<line class="unit" x1="321.7" y1="528.475" x2="321.7" y2="572.675"/>
+<line class="unit" x1="326.7" y1="528.475" x2="326.7" y2="572.675"/>
+<line class="unit" x1="331.7" y1="528.475" x2="331.7" y2="572.675"/>
+<line class="unit" x1="336.7" y1="528.475" x2="336.7" y2="572.675"/>
+<line class="unit" x1="341.7" y1="528.475" x2="341.7" y2="572.675"/>
+<line class="unit" x1="346.7" y1="528.475" x2="346.7" y2="572.675"/>
+<line class="unit" x1="351.7" y1="528.475" x2="351.7" y2="572.675"/>
+<line class="unit" x1="356.7" y1="528.475" x2="356.7" y2="572.675"/>
+<line class="unit" x1="361.7" y1="528.475" x2="361.7" y2="572.675"/>
+<line class="unit" x1="366.7" y1="528.475" x2="366.7" y2="572.675"/>
+<rect class="device" x="373" y="529.675" width="8" height="45.1"/>
+<rect class="device" x="373" y="529.675" width="8" height="45.1"/>
+<line class="unit" x1="373" y1="529.675" x2="381" y2="574.775"/>
+<line class="unit" x1="373" y1="574.775" x2="381" y2="529.675"/>
+<text class="tag" x="60.6" y="335.85" font-size="16.764" stroke="#fff" stroke-width="10.394" stroke-linejoin="round" paint-order="stroke">CB1</text>
+<text class="detail" x="60.6" y="352.614" font-size="9.449" stroke="#fff" stroke-width="5.858" stroke-linejoin="round" paint-order="stroke">Main</text>
+<rect class="outline" x="33.4" y="295.35" width="54.4" height="81"/>
+<text class="tag" x="114.8" y="335.05" font-size="16.764" stroke="#fff" stroke-width="10.394" stroke-linejoin="round" paint-order="stroke">PS1</text>
+<text class="detail" x="114.8" y="351.814" font-size="9.449" stroke="#fff" stroke-width="5.858" stroke-linejoin="round" paint-order="stroke">24 VDC</text>
+<rect class="outline" x="95.8" y="273.05" width="38" height="124"/>
+<text class="tag" x="77.55" y="547.375" font-size="16.764" stroke="#fff" stroke-width="10.394" stroke-linejoin="round" paint-order="stroke">PLC1</text>
+<rect class="outline" x="50.8" y="504.875" width="53.5" height="85"/>
+<text class="tag" x="342.35" y="550.575" font-size="10.367" stroke="#fff" stroke-width="6.427" stroke-linejoin="round" paint-order="stroke">TB1 (12)</text>
+<text class="detail" x="342.35" y="564.14" font-size="9.449" stroke="#fff" stroke-width="5.858" stroke-linejoin="round" paint-order="stroke">Field</text>
+<rect class="outline" x="311.7" y="528.475" width="61.3" height="44.2"/>
+<rect class="panel" x="0" y="177.8" width="406.4" height="508"/>
+<text class="head" x="0" y="723.9" font-size="19.05" style="text-anchor: start">Your panel</text>
+<text class="text" x="0" y="752.475" font-size="19.05" style="text-anchor: start">Panel 20 high, 16 wide</text>
+<text class="text" x="0" y="781.05" font-size="19.05" style="text-anchor: start">Gaps down to 1 1/4 in</text>
+<rect class="margin" x="488.95" y="177.8" width="381" height="482.6"/>
+<rect class="duct" x="488.95" y="177.8" width="381" height="38.1"/>
+<line class="center" x1="488.95" y1="196.85" x2="869.95" y2="196.85"/>
+<rect class="duct" x="488.95" y="419.1" width="381" height="38.1"/>
+<line class="center" x1="488.95" y1="438.15" x2="869.95" y2="438.15"/>
+<rect class="duct" x="488.95" y="619.125" width="381" height="38.1"/>
+<line class="center" x1="488.95" y1="638.175" x2="869.95" y2="638.175"/>
+<rect class="rail" x="488.95" y="300" width="381" height="35"/>
+<line class="center" x1="488.95" y1="317.5" x2="869.95" y2="317.5"/>
+<rect class="rail" x="488.95" y="522.25" width="381" height="35"/>
+<line class="center" x1="488.95" y1="539.75" x2="869.95" y2="539.75"/>
+<rect class="keep" x="514.35" y="457.25" width="53.5" height="38.1"/>
+<text class="detail" x="541.1" y="465.755" font-size="8.787">keep free:</text>
+<text class="detail" x="541.1" y="476.3" font-size="8.787">battery</text>
+<text class="detail" x="541.1" y="486.845" font-size="8.787">door</text>
+<rect class="device" x="488.95" y="297.9" width="8" height="45.1"/>
+<rect class="device" x="488.95" y="297.9" width="8" height="45.1"/>
+<line class="unit" x1="488.95" y1="297.9" x2="496.95" y2="343"/>
+<line class="unit" x1="488.95" y1="343" x2="496.95" y2="297.9"/>
+<rect class="device" x="496.95" y="276.3" width="54.4" height="81"/>
+<line class="look" x1="515.083" y1="276.3" x2="515.083" y2="357.3"/>
+<line class="look" x1="533.217" y1="276.3" x2="533.217" y2="357.3"/>
+<line class="look" x1="496.95" y1="288.3" x2="551.35" y2="288.3"/>
+<line class="look" x1="496.95" y1="345.3" x2="551.35" y2="345.3"/>
+<rect class="look-dark" x="504.566" y="290.07" width="39.168" height="6.48" rx="1"/>
+<rect class="device" x="551.35" y="297.9" width="8" height="45.1"/>
+<rect class="device" x="551.35" y="297.9" width="8" height="45.1"/>
+<line class="unit" x1="551.35" y1="297.9" x2="559.35" y2="343"/>
+<line class="unit" x1="551.35" y1="343" x2="559.35" y2="297.9"/>
+<rect class="device" x="559.35" y="254" width="38" height="124"/>
+<line class="look" x1="566.19" y1="260.2" x2="590.51" y2="260.2"/>
+<line class="look" x1="566.19" y1="262.928" x2="590.51" y2="262.928"/>
+<line class="look" x1="566.19" y1="265.656" x2="590.51" y2="265.656"/>
+<line class="look" x1="566.19" y1="268.384" x2="590.51" y2="268.384"/>
+<line class="look" x1="566.19" y1="271.112" x2="590.51" y2="271.112"/>
+<line class="look" x1="559.35" y1="366" x2="597.35" y2="366"/>
+<rect class="device" x="597.35" y="297.9" width="8" height="45.1"/>
+<rect class="device" x="597.35" y="297.9" width="8" height="45.1"/>
+<line class="unit" x1="597.35" y1="297.9" x2="605.35" y2="343"/>
+<line class="unit" x1="597.35" y1="343" x2="605.35" y2="297.9"/>
+<rect class="device" x="506.35" y="520.15" width="8" height="45.1"/>
+<rect class="device" x="506.35" y="520.15" width="8" height="45.1"/>
+<line class="unit" x1="506.35" y1="520.15" x2="514.35" y2="565.25"/>
+<line class="unit" x1="506.35" y1="565.25" x2="514.35" y2="520.15"/>
+<rect class="device" x="514.35" y="495.35" width="53.5" height="85"/>
+<rect class="look" x="523.1" y="499.675" width="2.4" height="2.4"/>
+<rect class="look" x="527.9" y="499.675" width="2.4" height="2.4"/>
+<rect class="look" x="532.7" y="499.675" width="2.4" height="2.4"/>
+<rect class="look" x="537.5" y="499.675" width="2.4" height="2.4"/>
+<rect class="look" x="542.3" y="499.675" width="2.4" height="2.4"/>
+<rect class="look" x="547.1" y="499.675" width="2.4" height="2.4"/>
+<rect class="look" x="551.9" y="499.675" width="2.4" height="2.4"/>
+<rect class="look" x="556.7" y="499.675" width="2.4" height="2.4"/>
+<line class="look" x1="514.35" y1="506.4" x2="567.85" y2="506.4"/>
+<rect class="look" x="520.77" y="561.65" width="40.66" height="13.6"/>
+<rect class="device" x="567.85" y="520.15" width="8" height="45.1"/>
+<rect class="device" x="567.85" y="520.15" width="8" height="45.1"/>
+<line class="unit" x1="567.85" y1="520.15" x2="575.85" y2="565.25"/>
+<line class="unit" x1="567.85" y1="565.25" x2="575.85" y2="520.15"/>
+<rect class="device" x="792.65" y="520.15" width="8" height="45.1"/>
+<rect class="device" x="792.65" y="520.15" width="8" height="45.1"/>
+<line class="unit" x1="792.65" y1="520.15" x2="800.65" y2="565.25"/>
+<line class="unit" x1="792.65" y1="565.25" x2="800.65" y2="520.15"/>
+<rect class="device" x="800.65" y="518.95" width="61.3" height="44.2"/>
+<line class="look" x1="800.65" y1="527.79" x2="805.65" y2="527.79"/>
+<line class="look" x1="805.65" y1="527.79" x2="810.65" y2="527.79"/>
+<line class="look" x1="810.65" y1="527.79" x2="815.65" y2="527.79"/>
+<line class="look" x1="815.65" y1="527.79" x2="820.65" y2="527.79"/>
+<line class="look" x1="820.65" y1="527.79" x2="825.65" y2="527.79"/>
+<line class="look" x1="825.65" y1="527.79" x2="830.65" y2="527.79"/>
+<line class="look" x1="830.65" y1="527.79" x2="835.65" y2="527.79"/>
+<line class="look" x1="835.65" y1="527.79" x2="840.65" y2="527.79"/>
+<line class="look" x1="840.65" y1="527.79" x2="845.65" y2="527.79"/>
+<line class="look" x1="845.65" y1="527.79" x2="850.65" y2="527.79"/>
+<line class="look" x1="850.65" y1="527.79" x2="855.65" y2="527.79"/>
+<line class="look" x1="855.65" y1="527.79" x2="860.65" y2="527.79"/>
+<line class="look" x1="800.65" y1="554.31" x2="805.65" y2="554.31"/>
+<line class="look" x1="805.65" y1="554.31" x2="810.65" y2="554.31"/>
+<line class="look" x1="810.65" y1="554.31" x2="815.65" y2="554.31"/>
+<line class="look" x1="815.65" y1="554.31" x2="820.65" y2="554.31"/>
+<line class="look" x1="820.65" y1="554.31" x2="825.65" y2="554.31"/>
+<line class="look" x1="825.65" y1="554.31" x2="830.65" y2="554.31"/>
+<line class="look" x1="830.65" y1="554.31" x2="835.65" y2="554.31"/>
+<line class="look" x1="835.65" y1="554.31" x2="840.65" y2="554.31"/>
+<line class="look" x1="840.65" y1="554.31" x2="845.65" y2="554.31"/>
+<line class="look" x1="845.65" y1="554.31" x2="850.65" y2="554.31"/>
+<line class="look" x1="850.65" y1="554.31" x2="855.65" y2="554.31"/>
+<line class="look" x1="855.65" y1="554.31" x2="860.65" y2="554.31"/>
+<line class="unit" x1="805.65" y1="518.95" x2="805.65" y2="563.15"/>
+<line class="unit" x1="810.65" y1="518.95" x2="810.65" y2="563.15"/>
+<line class="unit" x1="815.65" y1="518.95" x2="815.65" y2="563.15"/>
+<line class="unit" x1="820.65" y1="518.95" x2="820.65" y2="563.15"/>
+<line class="unit" x1="825.65" y1="518.95" x2="825.65" y2="563.15"/>
+<line class="unit" x1="830.65" y1="518.95" x2="830.65" y2="563.15"/>
+<line class="unit" x1="835.65" y1="518.95" x2="835.65" y2="563.15"/>
+<line class="unit" x1="840.65" y1="518.95" x2="840.65" y2="563.15"/>
+<line class="unit" x1="845.65" y1="518.95" x2="845.65" y2="563.15"/>
+<line class="unit" x1="850.65" y1="518.95" x2="850.65" y2="563.15"/>
+<line class="unit" x1="855.65" y1="518.95" x2="855.65" y2="563.15"/>
+<rect class="device" x="861.95" y="520.15" width="8" height="45.1"/>
+<rect class="device" x="861.95" y="520.15" width="8" height="45.1"/>
+<line class="unit" x1="861.95" y1="520.15" x2="869.95" y2="565.25"/>
+<line class="unit" x1="861.95" y1="565.25" x2="869.95" y2="520.15"/>
+<text class="tag" x="524.15" y="316.8" font-size="16.764" stroke="#fff" stroke-width="10.394" stroke-linejoin="round" paint-order="stroke">CB1</text>
+<text class="detail" x="524.15" y="333.564" font-size="9.449" stroke="#fff" stroke-width="5.858" stroke-linejoin="round" paint-order="stroke">Main</text>
+<rect class="outline" x="496.95" y="276.3" width="54.4" height="81"/>
+<text class="tag" x="578.35" y="316" font-size="16.764" stroke="#fff" stroke-width="10.394" stroke-linejoin="round" paint-order="stroke">PS1</text>
+<text class="detail" x="578.35" y="332.764" font-size="9.449" stroke="#fff" stroke-width="5.858" stroke-linejoin="round" paint-order="stroke">24 VDC</text>
+<rect class="outline" x="559.35" y="254" width="38" height="124"/>
+<text class="tag" x="541.1" y="537.85" font-size="16.764" stroke="#fff" stroke-width="10.394" stroke-linejoin="round" paint-order="stroke">PLC1</text>
+<rect class="outline" x="514.35" y="495.35" width="53.5" height="85"/>
+<text class="tag" x="831.3" y="541.05" font-size="10.367" stroke="#fff" stroke-width="6.427" stroke-linejoin="round" paint-order="stroke">TB1 (12)</text>
+<text class="detail" x="831.3" y="554.615" font-size="9.449" stroke="#fff" stroke-width="5.858" stroke-linejoin="round" paint-order="stroke">Field</text>
+<rect class="outline" x="800.65" y="518.95" width="61.3" height="44.2"/>
+<rect class="panel" x="463.55" y="152.4" width="431.8" height="533.4"/>
+<text class="head" x="463.55" y="723.9" font-size="19.05" style="text-anchor: start">Enclosure 24 high, 20 wide</text>
+<text class="text" x="463.55" y="752.475" font-size="19.05" style="text-anchor: start">Panel 21 high, 17 wide</text>
+<text class="text" x="463.55" y="781.05" font-size="19.05" style="text-anchor: start">Gaps down to 1 1/2 in</text>
+<rect class="margin" x="977.9" y="25.4" width="482.6" height="635"/>
+<rect class="duct" x="977.9" y="25.4" width="482.6" height="38.1"/>
+<line class="center" x1="977.9" y1="44.45" x2="1460.5" y2="44.45"/>
+<rect class="duct" x="977.9" y="311.15" width="482.6" height="38.1"/>
+<line class="center" x1="977.9" y1="330.2" x2="1460.5" y2="330.2"/>
+<rect class="duct" x="977.9" y="587.375" width="482.6" height="38.1"/>
+<line class="center" x1="977.9" y1="606.425" x2="1460.5" y2="606.425"/>
+<rect class="rail" x="977.9" y="192.05" width="482.6" height="35"/>
+<line class="center" x1="977.9" y1="209.55" x2="1460.5" y2="209.55"/>
+<rect class="rail" x="977.9" y="452.4" width="482.6" height="35"/>
+<line class="center" x1="977.9" y1="469.9" x2="1460.5" y2="469.9"/>
+<rect class="keep" x="1003.3" y="387.4" width="53.5" height="38.1"/>
+<text class="detail" x="1030.05" y="395.905" font-size="8.787">keep free:</text>
+<text class="detail" x="1030.05" y="406.45" font-size="8.787">battery</text>
+<text class="detail" x="1030.05" y="416.995" font-size="8.787">door</text>
+<rect class="device" x="977.9" y="189.95" width="8" height="45.1"/>
+<rect class="device" x="977.9" y="189.95" width="8" height="45.1"/>
+<line class="unit" x1="977.9" y1="189.95" x2="985.9" y2="235.05"/>
+<line class="unit" x1="977.9" y1="235.05" x2="985.9" y2="189.95"/>
+<rect class="device" x="985.9" y="168.35" width="54.4" height="81"/>
+<line class="look" x1="1004.033" y1="168.35" x2="1004.033" y2="249.35"/>
+<line class="look" x1="1022.167" y1="168.35" x2="1022.167" y2="249.35"/>
+<line class="look" x1="985.9" y1="180.35" x2="1040.3" y2="180.35"/>
+<line class="look" x1="985.9" y1="237.35" x2="1040.3" y2="237.35"/>
+<rect class="look-dark" x="993.516" y="182.12" width="39.168" height="6.48" rx="1"/>
+<rect class="device" x="1040.3" y="189.95" width="8" height="45.1"/>
+<rect class="device" x="1040.3" y="189.95" width="8" height="45.1"/>
+<line class="unit" x1="1040.3" y1="189.95" x2="1048.3" y2="235.05"/>
+<line class="unit" x1="1040.3" y1="235.05" x2="1048.3" y2="189.95"/>
+<rect class="device" x="1048.3" y="146.05" width="38" height="124"/>
+<line class="look" x1="1055.14" y1="152.25" x2="1079.46" y2="152.25"/>
+<line class="look" x1="1055.14" y1="154.978" x2="1079.46" y2="154.978"/>
+<line class="look" x1="1055.14" y1="157.706" x2="1079.46" y2="157.706"/>
+<line class="look" x1="1055.14" y1="160.434" x2="1079.46" y2="160.434"/>
+<line class="look" x1="1055.14" y1="163.162" x2="1079.46" y2="163.162"/>
+<line class="look" x1="1048.3" y1="258.05" x2="1086.3" y2="258.05"/>
+<rect class="device" x="1086.3" y="189.95" width="8" height="45.1"/>
+<rect class="device" x="1086.3" y="189.95" width="8" height="45.1"/>
+<line class="unit" x1="1086.3" y1="189.95" x2="1094.3" y2="235.05"/>
+<line class="unit" x1="1086.3" y1="235.05" x2="1094.3" y2="189.95"/>
+<rect class="device" x="995.3" y="450.3" width="8" height="45.1"/>
+<rect class="device" x="995.3" y="450.3" width="8" height="45.1"/>
+<line class="unit" x1="995.3" y1="450.3" x2="1003.3" y2="495.4"/>
+<line class="unit" x1="995.3" y1="495.4" x2="1003.3" y2="450.3"/>
+<rect class="device" x="1003.3" y="425.5" width="53.5" height="85"/>
+<rect class="look" x="1012.05" y="429.825" width="2.4" height="2.4"/>
+<rect class="look" x="1016.85" y="429.825" width="2.4" height="2.4"/>
+<rect class="look" x="1021.65" y="429.825" width="2.4" height="2.4"/>
+<rect class="look" x="1026.45" y="429.825" width="2.4" height="2.4"/>
+<rect class="look" x="1031.25" y="429.825" width="2.4" height="2.4"/>
+<rect class="look" x="1036.05" y="429.825" width="2.4" height="2.4"/>
+<rect class="look" x="1040.85" y="429.825" width="2.4" height="2.4"/>
+<rect class="look" x="1045.65" y="429.825" width="2.4" height="2.4"/>
+<line class="look" x1="1003.3" y1="436.55" x2="1056.8" y2="436.55"/>
+<rect class="look" x="1009.72" y="491.8" width="40.66" height="13.6"/>
+<rect class="device" x="1056.8" y="450.3" width="8" height="45.1"/>
+<rect class="device" x="1056.8" y="450.3" width="8" height="45.1"/>
+<line class="unit" x1="1056.8" y1="450.3" x2="1064.8" y2="495.4"/>
+<line class="unit" x1="1056.8" y1="495.4" x2="1064.8" y2="450.3"/>
+<rect class="device" x="1383.2" y="450.3" width="8" height="45.1"/>
+<rect class="device" x="1383.2" y="450.3" width="8" height="45.1"/>
+<line class="unit" x1="1383.2" y1="450.3" x2="1391.2" y2="495.4"/>
+<line class="unit" x1="1383.2" y1="495.4" x2="1391.2" y2="450.3"/>
+<rect class="device" x="1391.2" y="449.1" width="61.3" height="44.2"/>
+<line class="look" x1="1391.2" y1="457.94" x2="1396.2" y2="457.94"/>
+<line class="look" x1="1396.2" y1="457.94" x2="1401.2" y2="457.94"/>
+<line class="look" x1="1401.2" y1="457.94" x2="1406.2" y2="457.94"/>
+<line class="look" x1="1406.2" y1="457.94" x2="1411.2" y2="457.94"/>
+<line class="look" x1="1411.2" y1="457.94" x2="1416.2" y2="457.94"/>
+<line class="look" x1="1416.2" y1="457.94" x2="1421.2" y2="457.94"/>
+<line class="look" x1="1421.2" y1="457.94" x2="1426.2" y2="457.94"/>
+<line class="look" x1="1426.2" y1="457.94" x2="1431.2" y2="457.94"/>
+<line class="look" x1="1431.2" y1="457.94" x2="1436.2" y2="457.94"/>
+<line class="look" x1="1436.2" y1="457.94" x2="1441.2" y2="457.94"/>
+<line class="look" x1="1441.2" y1="457.94" x2="1446.2" y2="457.94"/>
+<line class="look" x1="1446.2" y1="457.94" x2="1451.2" y2="457.94"/>
+<line class="look" x1="1391.2" y1="484.46" x2="1396.2" y2="484.46"/>
+<line class="look" x1="1396.2" y1="484.46" x2="1401.2" y2="484.46"/>
+<line class="look" x1="1401.2" y1="484.46" x2="1406.2" y2="484.46"/>
+<line class="look" x1="1406.2" y1="484.46" x2="1411.2" y2="484.46"/>
+<line class="look" x1="1411.2" y1="484.46" x2="1416.2" y2="484.46"/>
+<line class="look" x1="1416.2" y1="484.46" x2="1421.2" y2="484.46"/>
+<line class="look" x1="1421.2" y1="484.46" x2="1426.2" y2="484.46"/>
+<line class="look" x1="1426.2" y1="484.46" x2="1431.2" y2="484.46"/>
+<line class="look" x1="1431.2" y1="484.46" x2="1436.2" y2="484.46"/>
+<line class="look" x1="1436.2" y1="484.46" x2="1441.2" y2="484.46"/>
+<line class="look" x1="1441.2" y1="484.46" x2="1446.2" y2="484.46"/>
+<line class="look" x1="1446.2" y1="484.46" x2="1451.2" y2="484.46"/>
+<line class="unit" x1="1396.2" y1="449.1" x2="1396.2" y2="493.3"/>
+<line class="unit" x1="1401.2" y1="449.1" x2="1401.2" y2="493.3"/>
+<line class="unit" x1="1406.2" y1="449.1" x2="1406.2" y2="493.3"/>
+<line class="unit" x1="1411.2" y1="449.1" x2="1411.2" y2="493.3"/>
+<line class="unit" x1="1416.2" y1="449.1" x2="1416.2" y2="493.3"/>
+<line class="unit" x1="1421.2" y1="449.1" x2="1421.2" y2="493.3"/>
+<line class="unit" x1="1426.2" y1="449.1" x2="1426.2" y2="493.3"/>
+<line class="unit" x1="1431.2" y1="449.1" x2="1431.2" y2="493.3"/>
+<line class="unit" x1="1436.2" y1="449.1" x2="1436.2" y2="493.3"/>
+<line class="unit" x1="1441.2" y1="449.1" x2="1441.2" y2="493.3"/>
+<line class="unit" x1="1446.2" y1="449.1" x2="1446.2" y2="493.3"/>
+<rect class="device" x="1452.5" y="450.3" width="8" height="45.1"/>
+<rect class="device" x="1452.5" y="450.3" width="8" height="45.1"/>
+<line class="unit" x1="1452.5" y1="450.3" x2="1460.5" y2="495.4"/>
+<line class="unit" x1="1452.5" y1="495.4" x2="1460.5" y2="450.3"/>
+<text class="tag" x="1013.1" y="208.85" font-size="16.764" stroke="#fff" stroke-width="10.394" stroke-linejoin="round" paint-order="stroke">CB1</text>
+<text class="detail" x="1013.1" y="225.614" font-size="9.449" stroke="#fff" stroke-width="5.858" stroke-linejoin="round" paint-order="stroke">Main</text>
+<rect class="outline" x="985.9" y="168.35" width="54.4" height="81"/>
+<text class="tag" x="1067.3" y="208.05" font-size="16.764" stroke="#fff" stroke-width="10.394" stroke-linejoin="round" paint-order="stroke">PS1</text>
+<text class="detail" x="1067.3" y="224.814" font-size="9.449" stroke="#fff" stroke-width="5.858" stroke-linejoin="round" paint-order="stroke">24 VDC</text>
+<rect class="outline" x="1048.3" y="146.05" width="38" height="124"/>
+<text class="tag" x="1030.05" y="468" font-size="16.764" stroke="#fff" stroke-width="10.394" stroke-linejoin="round" paint-order="stroke">PLC1</text>
+<rect class="outline" x="1003.3" y="425.5" width="53.5" height="85"/>
+<text class="tag" x="1421.85" y="471.2" font-size="10.367" stroke="#fff" stroke-width="6.427" stroke-linejoin="round" paint-order="stroke">TB1 (12)</text>
+<text class="detail" x="1421.85" y="484.765" font-size="9.449" stroke="#fff" stroke-width="5.858" stroke-linejoin="round" paint-order="stroke">Field</text>
+<rect class="outline" x="1391.2" y="449.1" width="61.3" height="44.2"/>
+<rect class="panel" x="952.5" y="0" width="533.4" height="685.8"/>
+<text class="head" x="952.5" y="723.9" font-size="19.05" style="text-anchor: start">Enclosure 30 high, 24 wide</text>
+<text class="text" x="952.5" y="752.475" font-size="19.05" style="text-anchor: start">Panel 27 high, 21 wide</text>
+<text class="text" x="952.5" y="781.05" font-size="19.05" style="text-anchor: start">Recommended gaps</text>
+<text class="head" x="0" y="-38.1" font-size="28.575" style="text-anchor: start">Pump panel</text>
+</svg>
