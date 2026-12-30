@@ -38,3 +38,4 @@ with BackPanel(width=27, height=27) as panel:
 
 if __name__ == "__main__":
     panel.save("tumbler.svg")
+    panel.save_lists("tumbler")

@@ -84,7 +84,8 @@ class PanelPart:
     width: float
     height: float
     depth: float
-    holes: tuple[float, float]  # between the centers of the slots: across, down
+    # Between the centers of the slots: across, down. They are centered on the body.
+    holes: tuple[float, float]
     slot: tuple[float, float]
     source: str
     heat: bool = False
@@ -265,7 +266,8 @@ _PANEL_PARTS = (
         slot=(5.6, 11.2),
         source=_ADC + "specs/oldspec/hpsxformers480240mli_2026_09_23.pdf, page tTXF-11",
         heat=True,
-        note="With both finger guards. It is 103.1 high and 90.4 deep without them.",
+        note="With both finger guards. It is 103.1 high and 90.4 deep without them. The maker's 3D "
+        "model shows the slots centered on the body without guards. We take the guards as even.",
     ),
 )
 
