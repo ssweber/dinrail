@@ -114,6 +114,19 @@ def test_parts_with_no_number_yet_are_counted_by_what_they_are():
     assert "not chosen yet" in words(layout)
 
 
+def test_a_relay_is_listed_with_its_socket():
+    with BackPanel(width=20, height=20, brackets=False) as panel, dinrail():
+        device("CR1", part="782-2C-24D")
+        device("CR2", part="782-2C-120A")
+        device("CR3", part=Relay("MINE", **SIZE, socket="BASE"), count=2)
+        device("CR4", part="782-2C-SKT")  # the relay isn't chosen yet
+    rows = parts(panel.layout())
+    assert ("782-2C-24D", 1, "Ice cube relay, DPDT, 24 VDC", "CR1") in rows
+    assert ("782-2C-120A", 1, "Ice cube relay, DPDT, 120 VAC", "CR2") in rows
+    assert ("782-2C-SKT", 3, "Relay socket", "CR1 CR2 CR4") in rows
+    assert ("BASE", 2, "Relay socket", "CR3") in rows
+
+
 def test_a_cover_and_an_end_bracket_of_your_own():
     block = Terminal("TB", width=0.25, height=2, center=1, cover=Cover("END", 0.1))
     mine = EndBracket("EB", width=0.5, height=2, center=1)

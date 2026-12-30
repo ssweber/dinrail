@@ -596,4 +596,44 @@ _IN_DOOR = (
     ),
 )
 
-PARTS = (*_ON_RAIL, *_SCREWED_DOWN, *_IN_DOOR)
+# The ice cube relays of the 78 series, each in its socket. The six coils of a series have one size,
+# within 2 mm of depth. A socket has the same size without a relay number, for when that comes later.
+# The depth is the socket, plus the relay with its test button, less what is behind the rail's face.
+# That last one and the center are scaled. The holding clip has no printed size, and isn't in it.
+_ICE_CUBES = tuple(
+    Relay(
+        name,
+        units="mm",
+        width=width,
+        height=height,
+        center=center,
+        depth=round(socket_depth + relay_depth - behind, 1),
+        clip=foot,
+        center_from="scaled",
+        what=what,
+        socket="" if name == socket else socket,
+        source=f"{_2D.format(socket)}; {_2D.format(relay)}; {_ADC}specs/78emrelaysselection.pdf",
+    )
+    for socket, relay, contacts, width, height, center, foot, socket_depth, relay_depth, behind in (
+        ("781-1C-SKT", "781-1C-24D", "SPDT", 20.1, 67.6, 33.5, 5.1, 28.4, 42.0, 4.2),
+        ("782-2C-SKT", "782-2C-24D", "DPDT", 29.7, 79.2, 39.6, 4.0, 29.2, 40.1, 4.3),
+        ("783-3C-SKT", "783-3C-12D", "3PDT", 39.88, 79.0, 39.1, 5.1, 29.2, 40.8, 4.0),
+        ("784-4C-SKT-1", "784-4C-12D", "4PDT", 49.8, 79.2, 39.2, 4.0, 29.5, 40.8, 4.2),
+    )
+    for name, what in (
+        (socket, "Relay socket"),
+        *(
+            (f"{relay[:6]}-{coil}", f"Ice cube relay, {contacts}, {volts}")
+            for coil, volts in (
+                ("12D", "12 VDC"),
+                ("24D", "24 VDC"),
+                ("12A", "12 VAC"),
+                ("24A", "24 VAC"),
+                ("120A", "120 VAC"),
+                ("240A", "240 VAC"),
+            )
+        ),
+    )
+)
+
+PARTS = (*_ON_RAIL, *_ICE_CUBES, *_SCREWED_DOWN, *_IN_DOOR)
