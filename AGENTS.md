@@ -31,6 +31,8 @@ A layout goes through these steps, and each one only reads what the steps before
 
 A door goes the same way: `_door.py` has its places, the room behind each device and the findings, and `_draw_door.py` draws it. `_paper.py` has what both sheets share.
 
+`_cli.py` is the `dinrail` command. It runs a layout file, and draws each panel and door that has a name in it.
+
 ## Rules
 
 - Never type the dimensions of a part from memory. Enter them from the maker's drawing, and cite it.
