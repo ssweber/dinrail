@@ -9,7 +9,7 @@ import pytest
 
 from dinrail import BackPanel, LayoutError, column, device, dinrail, duct, row, spacer
 from dinrail._draw import scene_of
-from dinrail._lists import cuts, holes, parts
+from dinrail._lists import cuts, holes, number, parts
 from dinrail._scene import Rect, Text
 from dinrail._svg import as_svg
 
@@ -32,9 +32,13 @@ def test_the_drawing_dimensions_each_centerline_from_the_corner(panel):
     pairs = set(zip(texts, texts[1:], strict=False))
     for at in ("1 3/4", "13", "26 1/4", "19 7/8"):
         assert (at, "center of duct") in pairs
-    assert ("8 1/4", "center of rail, cut 12 3/4") in pairs
-    assert ("18 7/8", "center of rail, cut 16 1/2") in pairs
-    assert ("23 1/8", "center of rail, cut 25") in pairs
+    assert ("8 1/4", "center of rail") in pairs
+    assert ("18 7/8", "center of rail") in pairs
+    assert ("23 1/8", "center of rail") in pairs
+    # The length of each rail is along the rail, and the transformer is screwed on by its edges.
+    assert {"rail, cut 12 3/4", "rail, cut 16 1/2", "rail, cut 25"} <= set(texts)
+    assert ("15 3/8", "left of T1") in pairs
+    assert ("4 11/16", "top of T1") in pairs
 
 
 def test_the_cut_list_groups_equal_lengths(panel):
@@ -62,10 +66,10 @@ def test_the_parts_list_counts_terminals_and_joins_their_tags(panel):
     assert ("KN-T12GRY", 22, "Terminal block", "TB1 TB2 TB3") in rows
     starter = "Contactor, auxiliary block and overload"
     assert ("SC-E04P-24VAC+SZ-A11T+TK26E", 2, starter, "C1 C2") in rows
-    # A cover for each of three groups. The brackets are 4 on the top rail, 6 on the lower one and 4
+    # A cover for each of three groups. The brackets are 4 on the top rail, 4 on the lower one and 4
     # on the vertical one.
     assert ("KN-ECT6GRY", 3, "End cover", "") in rows
-    assert ("KN-EB3", 14, "End bracket", "") in rows
+    assert ("KN-EB3", 12, "End bracket", "") in rows
 
 
 def test_the_lists_are_written_as_csv(panel, tmp_path):
@@ -234,7 +238,8 @@ def test_the_gaps_between_devices_are_dimensioned():
     sizes = [
         t.text for t in scene_of(panel.layout()).shapes if isinstance(t, Text) and t.style == "size"
     ]
-    assert sizes.count("1 1/4") == 1
+    # From device to device: 1.25, and the bracket of 8 mm at both ends of it.
+    assert sizes.count("1 7/8") == 1
     assert "0" not in sizes
 
 
@@ -368,3 +373,59 @@ def test_a_panel_of_your_own_can_have_bolts():
     assert "Notes" not in drawn(panel)[0]
     with pytest.raises(LayoutError, match="knows the bolts"):
         BackPanel("NP2424", bolts=1)
+
+
+@pytest.mark.parametrize(
+    ("inches", "text"), [(28.59, "28 9/16"), (3.0, "3"), (0.72, "3/4"), (26.96875, "27")]
+)
+def test_every_size_in_inches_is_a_fraction(inches, text):
+    with BackPanel(width=20, height=20) as panel:
+        pass
+    assert number(panel.layout(), inches * 25.4) == text
+
+
+def labeled(part, label, **options):
+    with BackPanel(width=20, height=20) as panel, dinrail():
+        device("X1", part=part, label=label, **options)
+        device("X2", part="GMCB-3D-1")
+    shapes = scene_of(panel.layout()).shapes
+    return [t for t in shapes if isinstance(t, Text) and label in t.text]
+
+
+def test_a_label_is_in_its_device():
+    (text,) = labeled("GMCB-3D-1", "Pumps")
+    assert not text.turned
+
+
+def test_the_label_of_a_narrow_device_is_turned_like_its_tag():
+    (text,) = labeled("C0-04THM", "Thermocouples")
+    assert text.turned
+
+
+def test_a_label_with_no_room_is_never_lost():
+    (text,) = labeled("KPR-SCE-24VACDC-1", "A long name for one thin relay beside a breaker")
+    assert text.text.startswith("X1: ")
+
+
+def test_parts_in_a_row_share_the_number_of_their_top():
+    drive = "SV2A-2075+SV2-CM-MODTCP"
+    with BackPanel(width=40, height=20) as panel, row():
+        for i in range(1, 4):
+            device(f"DRV{i}", part=drive)
+    texts = words(panel.layout())
+    assert texts.count("top of DRV1 to DRV3") == 1
+    assert {"left of DRV1", "left of DRV2", "left of DRV3"} <= set(texts)
+
+
+def test_the_length_of_a_rail_is_below_its_devices():
+    with BackPanel(width=48, height=30) as panel, row(grow=1):
+        for i in range(2):
+            with column(grow=1):
+                with dinrail(at=8 + i):
+                    device(f"CB{i}", part="GMCB-3D-1")
+                duct("1x3", at=20 + i)
+    layout = panel.layout()
+    lengths = [t for t in scene_of(layout).shapes if isinstance(t, Text) and "rail, cut" in t.text]
+    assert len(lengths) == 2
+    for i, text in enumerate(sorted(lengths, key=lambda t: t.x)):
+        assert (8 + i) * 25.4 + 39.8 < text.y < (12 + i) * 25.4

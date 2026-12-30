@@ -120,20 +120,20 @@ def _one_side(panel: BackPanel, c: Clearance) -> Iterator[Finding]:
             return
         level, text = (
             "error",
-            f"{device.label} reaches {show(panel, -c.free)} into what is next to it.",
+            f"{device.called} reaches {show(panel, -c.free)} into what is next to it.",
         )
     elif c.free < c.need - SLACK:
         why = needs_of(device.part).why
         level = "error"
         text = (
-            f"{device.label} has {free} free {c.where} it, "
+            f"{device.called} has {free} free {c.where} it, "
             f"and {why} can't do with less than {show(panel, c.need)}."
         )
     elif c.free < c.asked - SLACK and c.side not in ENDS:
         whose = "maker" if c.spacing.makers and c.maker > c.asked - 1e-6 else "shop"
         level = "warning"
         text = (
-            f"{device.label} has {free} free {c.where} it. "
+            f"{device.called} has {free} free {c.where} it. "
             f"By the {whose}'s gap, it should have {show(panel, c.asked)}."
         )
     else:
@@ -187,7 +187,7 @@ def fit(layout: Layout) -> Iterator[Finding]:
     )
     if layout.tallest:
         height, device = layout.tallest
-        text += f" The tallest row takes {show(panel, height)}, mostly for {device.label}."
+        text += f" The tallest row takes {show(panel, height)}, mostly for {device.called}."
     yield Finding("error", text, panel.site)
 
 
@@ -202,7 +202,7 @@ def bolts(layout: Layout) -> Iterator[Finding]:
             if on_bolt(placed, bolt):
                 item = placed.item
                 what = "duct" if isinstance(item, Duct) else "rail"
-                name = item.label if isinstance(item, Device) else f"The {what}"
+                name = item.called if isinstance(item, Device) else f"The {what}"
                 text = f"{name} covers the panel's bolt {where}."
                 yield Finding("error", text, item.site, (item,))
 

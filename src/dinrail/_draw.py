@@ -24,7 +24,7 @@ from ._layout import NEAR, Clearance, Finding, Item, Layout, Placed, Side
 from ._lists import Row, cut_of, cut_span, holes_of, number, parts
 from ._parts import PanelPart
 from ._scene import Circle, Line, Mark, Rect, Scene, Shape, Text
-from ._tree import BOLT_ROOM, SPACINGS, UNITS, Device, Duct, Rail, _spacing
+from ._tree import BOLT_ROOM, RAIL_WIDTH, SPACINGS, UNITS, Device, Duct, Rail, _spacing
 
 LETTER = 0.56  # the usual width of a letter, as a share of its size
 CAPITAL = 0.68  # of a tag or a part number
@@ -40,6 +40,7 @@ def scene_of(layout: Layout) -> Scene:
 class _Sheet:
     layout: Layout
     out: list[Shape] = field(default_factory=list)
+    unplaced: list[Device] = field(default_factory=list)  # with a label that has no room
 
     def __post_init__(self) -> None:
         panel, placed = self.layout.panel, self.layout.placed
@@ -68,7 +69,9 @@ class _Sheet:
                 reach[vertical, end] = self.ordinates(vertical, end)
             self.inside_ordinates()
             self.gaps()
+            self.rail_lengths()
         self.low_clearances()
+        self.labels()
         self.right += reach[False, "end"]
         self.bottom += reach[True, "end"]
         self.overall()
@@ -105,6 +108,9 @@ class _Sheet:
         for p in placed:
             if isinstance(p.item, Device):
                 self.device(p, p.item)
+        for p in placed:  # after all of them, so that none covers the tag of its neighbor
+            if isinstance(p.item, Device) and p.item.tag:
+                self.name(p, p.item)
         for x, y in panel.bolts:
             # Without the size of the hole, the space that is kept free for it.
             style, radius = ("bolt", panel.hole / 2) if panel.hole else ("keep", BOLT_ROOM)
@@ -189,8 +195,13 @@ class _Sheet:
         for x, y in holes_of(p):
             self.out.append(Line("hole", ((x - 4, y), (x + 4, y))))
             self.out.append(Line("hole", ((x, y - 4), (x, y + 4))))
-        if device.tag:
-            self.tag(p, device.tag + (f" ({device.count})" if device.count > 1 else ""))
+
+    def name(self, p: Placed, device: Device) -> None:
+        text = device.tag + (f" ({device.count})" if device.count > 1 else "")
+        if not self.with_label(p, text, device.label):
+            self.tag(p, text)
+            if device.label:
+                self.unplaced.append(device)
 
     def crossed(self, x: float, y: float, wide: float, high: float) -> None:
         """The sign of an end bracket."""
@@ -277,6 +288,11 @@ class _Sheet:
             a, b = (0.0, start) if side == "start" else (end, far)
             ends = ((middle, a), (middle, b)) if p.vertical else ((a, middle), (b, middle))
             self.out.append(Line("dim", ends))
+        for at, edge, side in self.edges:
+            far = panel.height if edge.vertical else panel.width
+            a, b = (0.0, edge.start) if side == "start" else (edge.end, far)
+            ends = ((at, a), (at, b)) if edge.vertical else ((a, at), (b, at))
+            self.out.append(Line("dim", ends))
 
     def ordinates(self, vertical: bool, end: str) -> float:
         """The numbers on one side of the panel. Return how far they reach from it."""
@@ -284,10 +300,13 @@ class _Sheet:
         found: dict[tuple[float, str], None] = {}
         for p in self.pieces:
             if p.vertical == vertical and self.side_of(p) == end:
-                what = "center of duct"
-                if isinstance(p.item, Rail):
-                    what = f"center of rail, cut {self.size(cut_of(self.layout, p))}"
+                what = "center of rail" if isinstance(p.item, Rail) else "center of duct"
+                if isinstance(p.item, Rail) and self.beside_rail(p) is None:
+                    what += f", cut {self.size(cut_of(self.layout, p))}"
                 found[_middle(p), what] = None
+        for at, edge_of, side in self.edges:
+            if edge_of.vertical == vertical and side == end:
+                found[at, edge_of.what] = None
         if not found:
             return 0.0
         way = -1 if end == "start" else 1
@@ -317,7 +336,7 @@ class _Sheet:
             # A text that is turned starts at the bottom, so this one goes up from its duct.
             anchor = "start" if p.vertical else "end"
             lines = [("size", self.size(middle), 0.9 * em)]
-            if isinstance(p.item, Rail):
+            if isinstance(p.item, Rail) and self.beside_rail(p) is None:
                 lines.append(("detail", f"cut {self.size(cut_of(self.layout, p))}", 0.65 * em))
             for i, (style, text, size) in enumerate(lines):
                 at = middle + (0.0 if len(lines) == 1 else (-0.4, 0.5)[i] * em)
@@ -367,22 +386,198 @@ class _Sheet:
         return False
 
     def gaps(self) -> None:
-        """The gaps between the devices of a rail. The others touch."""
+        """The gaps between the devices of a rail, from device to device. An end bracket stands in
+        its gap, so a gap that brackets fill has no number.
+        """
         spots = {p.item: p for p in self.layout.placed}
         for rail, placed in spots.items():
             if not isinstance(rail, Rail):
                 continue
-            devices = [spots[d] for d in rail.devices]
             line = placed.line or 0.0
-            end = placed.y if placed.vertical else placed.x
-            high = [0.0]
-            for p in devices:
+            last: tuple[float, float] | None = None  # the end of the last device, and its reach
+            filled = 0.0  # by brackets, since then
+            for p in (spots[d] for d in rail.devices):
                 start, size = (p.y, p.height) if p.vertical else (p.x, p.width)
+                if isinstance(p.item, Device) and p.item.bracket:
+                    filled += size
+                    continue
                 reach = p.x + p.width - line if p.vertical else line - p.y
-                if start - end > NEAR:
-                    self.gap(line, end, start, min(high[-1], reach) or reach, placed.vertical)
-                end = start + size
-                high.append(reach)
+                if last and start - last[0] - filled > UNITS["in"] / 32:
+                    self.gap(line, last[0], start, min(last[1], reach), placed.vertical)
+                last, filled = (start + size, reach), 0.0
+
+    def beside_rail(self, p: Placed) -> float | None:
+        """Where there is room for a dimension along a rail: below its devices, or else above them.
+        Beside a vertical one, that is at the right or the left.
+        """
+        em, (start, end) = self.em, _span(p)
+        axis = 0 if p.vertical else 1
+
+        def across(q: Placed) -> tuple[float, float]:
+            return (q.x, q.x + q.width) if p.vertical else (q.y, q.y + q.height)
+
+        own = [p, *(q for q in self.layout.placed if q.item in getattr(p.item, "items", ()))]
+        low, high = min(across(q)[0] for q in own), max(across(q)[1] for q in own)
+        ends = [
+            across(q)
+            for q in self.layout.placed
+            if q not in own and _meets(_wide(q, 1 - axis), (start, end))
+        ]
+        panel = self.layout.panel
+        after = min(
+            [a for a, _ in ends if a >= high - NEAR], default=(panel.width, panel.height)[axis]
+        )
+        before = max([b for _, b in ends if b <= low + NEAR], default=0.0)
+        if after - high > 1.5 * em:
+            return high + min(0.8 * em, (after - high) / 2)
+        if low - before > 1.5 * em:
+            return low - min(0.8 * em, (low - before) / 2)
+        return None
+
+    def rail_lengths(self) -> None:
+        """The length to cut each rail to, along the rail, from its start to its end."""
+        em = self.em
+        for p in self.pieces:
+            if not isinstance(p.item, Rail) or (at := self.beside_rail(p)) is None:
+                continue
+            start, cut = cut_span(self.layout, p)
+            half = RAIL_WIDTH / 2
+            side = half if at > _middle(p) else -half
+            tip = at + (0.4 * em if at > _middle(p) else -0.4 * em)
+
+            def spot(along: float, out: float, turned: bool = p.vertical) -> tuple[float, float]:
+                return (out, along) if turned else (along, out)
+
+            for end in (start, start + cut):
+                self.out.append(Line("dim", (spot(end, _middle(p) + side), spot(end, tip))))
+            self.span("dim", spot(start, at), spot(start + cut, at))
+            text = f"rail, cut {self.size(cut)}"
+            size = min(0.8 * em, 0.8 * cut / (LETTER * len(text)))
+            where = self.free_along(p, start, cut, LETTER * len(text) * size / 2)
+            self.out.append(
+                Text("size", *spot(where, at), text, size, turned=p.vertical, halo=True)
+            )
+
+    def free_along(self, rail: Placed, start: float, cut: float, half: float) -> float:
+        """The place along a rail's dimension that is nearest to its middle, and clear of the numbers
+        of the low clearances that cross it.
+        """
+        spots = {p.item: p for p in self.layout.placed}
+        own = [spots[c.device] for c in self.low if c.device in getattr(rail.item, "items", ())]
+        taken = [p.y + p.height / 2 if rail.vertical else p.x + p.width / 2 for p in own]
+        middle = start + cut / 2
+        tries = [middle + way * i * cut / 200 for i in range(100) for way in (1, -1)]
+        for spot in tries:
+            inside = start + half <= spot <= start + cut - half
+            if inside and all(abs(spot - t) > half + 1.6 * self.em for t in taken):
+                return spot
+        return middle
+
+    # ---- Parts that are screwed to the panel ----
+
+    @property
+    def edges(self) -> list[tuple[float, _Edge, End]]:
+        """The left and the top edge of each part that is screwed to the panel, with the side of the
+        panel from which the fewest devices are in the way. Parts in a row share a number.
+        """
+        panel = self.layout.panel
+        found: dict[tuple[bool, float], list[Placed]] = {}
+        for p in self.layout.placed:
+            if isinstance(p.item, Device) and isinstance(p.item.part, PanelPart):
+                for vertical, at in ((True, p.x), (False, p.y)):
+                    found.setdefault((vertical, round(at, 3)), []).append(p)
+        out: list[tuple[float, _Edge, End]] = []
+        for (vertical, at), some in found.items():
+            axis = 1 if vertical else 0
+            spans = [_wide(p, axis) for p in some]
+            start, end = min(a for a, _ in spans), max(b for _, b in spans)
+            others = [
+                _wide(q, axis)
+                for q in self.layout.placed
+                if isinstance(q.item, Device)
+                and q not in some
+                and _wide(q, 1 - axis)[0] < at < _wide(q, 1 - axis)[1]
+            ]
+            far = panel.height if vertical else panel.width
+            before = (sum(b <= start + NEAR for _, b in others), start)
+            after = (sum(a >= end - NEAR for a, _ in others), far - end)
+            tags = [p.item.tag for p in some if isinstance(p.item, Device)]
+            names = tags[0] if len(tags) == 1 else f"{tags[0]} to {tags[-1]}"
+            if len(tags) == 2:
+                names = f"{tags[0]} and {tags[1]}"
+            what = f"{'left' if vertical else 'top'} of {names}"
+            out.append(
+                (at, _Edge(vertical, what, start, end), "start" if before <= after else "end")
+            )
+        return out
+
+    # ---- What the devices are for ----
+
+    def with_label(self, p: Placed, tag: str, label: str) -> bool:
+        """The tag of a device with its label below it, or both turned if the device is narrow."""
+        em = self.em
+        if not label:
+            return False
+        x, y, small = p.x + p.width / 2, p.y + p.height / 2, 0.62 * em
+        size = min(1.1 * em, 0.92 * p.width / (CAPITAL * len(tag)))
+        lines = _wrap(label, 0.94 * p.width / (LETTER * small))
+        wide = max(len(line) for line in lines) * LETTER * small
+        high = size + 0.75 * em * len(lines)
+        if size >= 0.6 * em and wide <= 0.96 * p.width and high <= 0.9 * p.height:
+            top = y if high / 2 + 0.375 * em * len(lines) < 0.45 * p.height else y - high / 4
+            self.out.append(Text("tag", x, top, tag, size, halo=True))
+            for i, line in enumerate(lines):
+                at = top + 0.5 * size + (0.55 + 0.75 * i) * em
+                self.out.append(Text("detail", x, at, line, small, halo=True))
+            return True
+        size = min(1.1 * em, 0.5 * p.width, 0.92 * p.height / (CAPITAL * len(tag)))
+        small = min(0.62 * em, 0.36 * p.width, 0.96 * p.height / (LETTER * len(label)))
+        if size < 0.6 * em or small < 0.45 * em:
+            return False
+        left = x - (size + 1.15 * small) / 2
+        self.out.append(Text("tag", left + size / 2, y, tag, size, turned=True, halo=True))
+        at = left + size + 0.65 * small
+        self.out.append(Text("detail", at, y, label, small, turned=True, halo=True))
+        return True
+
+    def labels(self) -> None:
+        """The labels that have no room in their device: above it, or else in the notes."""
+        places = {p.item: p for p in self.layout.placed}
+        self.unplaced = [d for d in self.unplaced if not self.label_above(places[d], d.label)]
+
+    def label_above(self, p: Placed, text: str) -> bool:
+        em, x = self.em, p.x + p.width / 2
+        size = 0.62 * em
+        for room in (max(p.width, 5 * em), 8 * em):
+            lines = _wrap(text, room / (LETTER * size))
+            wide = max(len(line) for line in lines) * LETTER * size
+            low = p.y - 0.4 * em
+            box = (x - wide / 2, low - 0.75 * em * len(lines), x + wide / 2, low)
+            if self.is_free(box, p):
+                for i, line in enumerate(lines):
+                    at = box[1] + (i + 0.5) * 0.75 * em
+                    self.out.append(Text("detail", x, at, line, size, halo=True))
+                return True
+        return False
+
+    def is_free(self, box: tuple[float, float, float, float], own: Placed) -> bool:
+        """Whether a box hides no device, duct, number or other label."""
+        boxes = [
+            (q.x, q.y, q.x + q.width, q.y + q.height)
+            for q in self.layout.placed
+            if q is not own and not isinstance(q.item, Rail)
+        ]
+        boxes += [_box(t) for t in self.out if isinstance(t, Text)]
+        boxes += [
+            (k.x, k.y, k.x + k.width, k.y + k.height)
+            for k in self.out
+            if isinstance(k, Rect) and k.style == "keep"
+        ]
+        panel = self.layout.panel
+        inside = box[0] >= 0 and box[1] >= 0 and box[2] <= panel.width and box[3] <= panel.height
+        return inside and not any(
+            box[0] < b[2] and b[0] < box[2] and box[1] < b[3] and b[1] < box[3] for b in boxes
+        )
 
     def gap(self, line: float, a: float, b: float, reach: float, vertical: bool) -> None:
         em, text = self.em, self.size(b - a)
@@ -500,7 +695,7 @@ class _Sheet:
         if self.fits:
             lists.append(("Cut list", self.cut_rows()))
             if len(drilled := self.hole_rows()) > 1:
-                lists.append(("Holes", drilled))
+                lists.append((self.holes_title(), drilled))
         tables = [(name, rows, _columns(rows, small)) for name, rows in lists]
         wide = max(34 * em, *(sum(columns) for _, _, columns in tables))
         y = 0.0
@@ -526,6 +721,9 @@ class _Sheet:
         if notes := self.notes():
             y = self.lines("Notes", "head", notes, x, y, wide, small)
         return wide, y
+
+    def holes_title(self) -> str:
+        return "Holes, to the nearest 1/16" if self.layout.panel.units == "in" else "Holes"
 
     def spacing(self) -> str:
         panel = self.layout.panel
@@ -582,6 +780,7 @@ class _Sheet:
         for device in self.marked_devices():
             if what := needs_of(device.part).unmeasured:
                 out.append(f"Check {device.tag} by hand: {what}, and its size isn't known.")
+        out += [f"{device.tag}: {device.label}" for device in self.unplaced]
         if self.fits and not layout.panel.bolts:
             out.append("Mark the panel's bolts first. This layout doesn't know where they are.")
         return out
@@ -626,6 +825,38 @@ class _Sheet:
                 self.out.append(Line("rule", ((x, y), (x + wide, y))))
             y += 0.75 * size
         return y + 1.2 * size
+
+
+@dataclass(frozen=True)
+class _Edge:
+    """The left or the top edge of parts that are screwed to the panel."""
+
+    vertical: bool  # a left edge is a vertical line
+    what: str
+    start: float  # of the parts, along the edge
+    end: float
+
+
+def _wide(p: Placed, axis: int) -> tuple[float, float]:
+    """Where an item starts and ends, across the panel (0) or down (1)."""
+    return (p.y, p.y + p.height) if axis else (p.x, p.x + p.width)
+
+
+def _meets(a: tuple[float, float], b: tuple[float, float]) -> bool:
+    return a[0] < b[1] - NEAR and b[0] < a[1] - NEAR
+
+
+def _box(t: Text) -> tuple[float, float, float, float]:
+    """The space that a text takes, about."""
+    long, high = LETTER * len(t.text) * t.size, t.size
+    before = {"start": 0.0, "middle": long / 2, "end": long}[t.anchor]
+    if t.turned:
+        return t.x - high / 2, t.y - long + before, t.x + high / 2, t.y + before
+    return t.x - before, t.y - high / 2, t.x - before + long, t.y + high / 2
+
+
+def _inside(t: Text, p: Placed) -> bool:
+    return p.x <= t.x <= p.x + p.width and p.y <= t.y <= p.y + p.height
 
 
 _FLAT = {"above": "top", "below": "bottom", "left": "left", "right": "right"}

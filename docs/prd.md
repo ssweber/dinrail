@@ -108,6 +108,7 @@ with BackPanel(width=28, height=27) as panel:
             with row():
                 with dinrail():
                     device("TB1", part="KN-T12GRY", count=6)
+                    bracket()
                     device("CB1", part="GMCB-3D-1")
                     device("PWS1", part="PSR-24-120-3")
                 device("T1", part="PH50MLI")        # not on a rail: screwed to the panel
@@ -147,14 +148,17 @@ The shop builds from a print, and nobody sees the terminal there. So the sheet i
 - **A number stands on the side from which nothing hides what it is for.** With two columns of rails, the left column has its numbers at the left of the panel, and the right column at the right. A column in the middle has them at the start of its own rails and ducts. Ducts in rows work the same way, with the top and the bottom. A thin line runs from each number to its piece.
 - **What the drawing can show isn't a note.** The corner that every number starts from and the margin are marked on the panel. The cut list says what opening a piece fits in. The space that a part needs, such as for a battery door, is drawn with its reason. The notes are only what someone has to do, and your own lines from `notes=`.
 - Each rail and duct is drawn at the length that it is cut to, in the middle of its opening.
-- The gaps between the devices of a rail are dimensioned. Devices with no number between them touch.
+- **Every size in inches is a fraction, to 1/16**, as on a tape measure. The holes are too, and `save_lists` writes them exactly. A warning has decimals, because it compares two numbers.
+- The length of a rail is drawn along the rail. The gaps between its devices go from device to device, past the end brackets. Devices with no number between them touch, or have just a bracket between them.
+- A part that is screwed to the panel has a number for its left edge and one for its top edge. The table has its holes.
+- `device("MC1", label="Motion controller")` draws what a device is for with its tag.
 - The column at the right has the title block, the parts, the cut list, the holes and the notes. `title=`, `drawing=`, `revision=` and `date=` print what you write, and dinrail never adds today's date, so the same file always gives the same drawing.
 - The text grows with the panel, because the sheet is printed to fit the paper. A bar of 10 in or 200 mm gives the scale of a print.
 
 ## End brackets, end covers and room for a screwdriver
 
-- Devices slide on a rail. CLICK modules lock together, and still slide left and right as one. So each group of devices gets an end bracket at both ends. Breakers in a row are a group, and so are relays, contactors, terminals with one tag, and modules that lock together. Two groups that touch share the bracket between them. AutomationDirect's AMC panel does the same.
-- `bracket()` places one by hand, to hold a device such as a relay or as a small space between two of them. dinrail doesn't double it. `brackets=False` leaves out those that dinrail adds, on the whole panel or on one rail: `dinrail(brackets=False)`.
+- Devices slide on a rail. CLICK modules lock together, and still slide left and right as one. So dinrail adds an end bracket wherever there is space to slide into: at both ends of a rail, on both sides of a spacer, and in a gap that a maker asks for.
+- Between devices that touch, terminals too, brackets are yours to place: `bracket()` holds a device such as a relay, or is a small space between two of them. dinrail doesn't double it. `brackets=False` leaves out those that dinrail adds, on the whole panel or on one rail: `dinrail(brackets=False)`.
 - `brackets="DN-EB35"` uses another end bracket in place of the KN-EB3, on the whole panel or on one rail.
 - Modules that lock onto each other, such as a P1-RX and its cards, have no gap and no bracket between them, whatever their maker asks for beside other parts.
 - A bracket counts as part of the gap that a maker asks for beside a part. The 5 mm beside a power supply is one bracket of 8 mm, and 25 mm to a hot part has one at each end. The devices on both sides of a bracket are still neighbors, so it never hides a hot one.
