@@ -7,11 +7,12 @@ from typing import Any
 import pytest
 
 import dinrail.hardware.automationdirect as shop
-from dinrail import BackPanel, LayoutError, device, dinrail, duct, row
+from dinrail import BackPanel, LayoutError, bracket, device, dinrail, duct, row, spacer
 from dinrail._draw import scene_of
 from dinrail._lists import parts
 from dinrail._looks import LOOKS, turned
 from dinrail._scene import Circle, Line, Rect, Text
+from dinrail._tree import Device
 from dinrail.hardware import generic
 from dinrail.hardware.generic import (
     Breaker,
@@ -242,3 +243,75 @@ def test_every_type_but_a_bracket_has_a_look():
     types = [getattr(generic, name) for name in generic.__all__]
     plain = {t.__name__ for t in types if hasattr(t, "look") and not t.look}
     assert plain == {"OnRail", "ScrewedDown", "InDoor", "EndBracket"}
+
+
+# ---- What a part needs beside it ----
+
+# 10 mm on both sides. An end bracket KN-EB3 is 8.0 wide.
+SAFETY = Relay(
+    "SAFE-3",
+    units="mm",
+    width=22.5,
+    height=99,
+    center=45,
+    needs=Needs(left=10, right=10, why="air"),
+)
+
+
+def ends_on(*items):
+    """Where each device starts and ends on one rail, in mm. A number is a spacer, in inches."""
+    with BackPanel(width=20, height=12, grid=0) as panel, dinrail():
+        for i, item in enumerate(items):
+            if item == "bracket":
+                bracket()
+            elif isinstance(item, int | float | None):
+                spacer(item)
+            else:
+                device(f"D{i}", part=item)
+    placed = [(p.item.tag, p) for p in panel.layout().placed if isinstance(p.item, Device)]
+    start = placed[0][1].x
+    return [(tag, near(p.x - start), near(p.x + p.width - start)) for tag, p in placed]
+
+
+def near(value):
+    return pytest.approx(value, abs=0.01)
+
+
+def test_no_bracket_stands_in_the_space_that_a_part_needs():
+    other = Relay(units="mm", width=20, height=99, center=45)
+    # The neighbors have no bracket on the side of the safety relay, and it has none of its own.
+    found = ends_on(other, SAFETY, other)
+    assert found == [
+        ("", 0, 8),
+        ("D0", 8, 28),
+        ("", 28, 36),
+        ("D1", 46, 68.5),
+        ("", 78.5, 86.5),
+        ("D2", 86.5, 106.5),
+        ("", 106.5, 114.5),
+    ]
+
+
+def test_a_bracket_by_hand_keeps_out_of_that_space_too():
+    assert ends_on(SAFETY, "bracket", 1) == [("D0", 0, 22.5), ("", 32.5, 40.5)]
+    # The spacer of 0.2 in is 5.08 of the 10 mm.
+    assert ends_on("bracket", 0.2, SAFETY, 1) == [("", 0, 8), ("D2", 18, 40.5)]
+
+
+def test_two_parts_that_need_space_share_it():
+    # As with gaps, the larger of the two counts, not the sum.
+    assert ends_on(SAFETY, SAFETY) == [("D0", 0, 22.5), ("D1", 32.5, 55)]
+
+
+def test_a_gap_to_the_edge_counts_the_margin():
+    # The supply asks for 3.15 in above it. Its top is 63.5 mm above the rail, and the rail is at
+    # 5 in: that leaves 2.5 in to the edge of the panel, with the 1 in of the margin.
+    with BackPanel(width=21, height=10) as panel, dinrail(at=5):
+        device("PS1", part="PSR-24-120-3")
+    layout = panel.layout()
+    (warning,) = [f.text for f in layout.findings if f.level == "warning"]
+    assert warning == (
+        "PS1 has 2.50 in free above it, to the edge of the panel. "
+        "By the maker's gap, it should have 3.15 in."
+    )
+    assert "of 3.15" in words(layout)

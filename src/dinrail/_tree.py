@@ -516,9 +516,10 @@ def _end_bracket(part: OnRail, site: Site) -> Device:
 
 def _with_brackets(rail: Rail, margin: float) -> list[Device | Spacer]:
     """Put end brackets where devices could slide: at the ends of the rail, beside a spacer, and in
-    a gap that a maker asks for. Devices that touch have none between them.
+    a gap that a maker asks for. Devices that touch have none between them, and none stands in the
+    space that a part can't do without.
     """
-    from ._gaps import Face, GapRules, width_of
+    from ._gaps import Face, GapRules, needs_of, width_of
 
     rules, items, spacing = GapRules(margin), rail.items, rail.spacing
     out: list[Device | Spacer] = []
@@ -531,17 +532,21 @@ def _with_brackets(rail: Rail, margin: float) -> list[Device | Spacer]:
     def held(after: Device | None, before: Device | None) -> list[Device | Spacer]:
         """What is between two devices, with the brackets that it needs."""
         site = (before or after or items[0]).site
+        after_it = after and not needs_of(after.part).right
+        before_it = before and not needs_of(before.part).left
         if after and before and not any(isinstance(i, Spacer) for i in between):
             if between:
                 return between
             here = Face(after.part, "right", spacing)
             gap = rules.between(before.part, "left", spacing, (here,))
             one = _end_bracket(rail.bracket, site)
+            if not after_it or not before_it:
+                return [one] if gap and (after_it or before_it) else []
             if gap > width_of(one):
                 return [one, _end_bracket(rail.bracket, site)]
             return [one] if gap else []
-        first = after and not (between and is_bracket(between[0]))
-        final = before and not (between and is_bracket(between[-1]))
+        first = after_it and not (between and is_bracket(between[0]))
+        final = before_it and not (between and is_bracket(between[-1]))
         return [
             *([_end_bracket(rail.bracket, site)] if first else []),
             *between,

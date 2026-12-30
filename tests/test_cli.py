@@ -41,7 +41,7 @@ def test_build_writes_the_panel_and_the_door(write, tmp_path, capsys):
     file = write(PANEL.format(name="panel", width=16) + DOOR.format(name="front"))
     assert main(["build", file]) == 0
     assert made(tmp_path) == PANEL_FILES | DOOR_FILES
-    assert capsys.readouterr().out.endswith("0 errors, 0 warnings\n")
+    assert capsys.readouterr().out.endswith("0 errors, 0 warnings, 1 note to read\n")
 
 
 def test_two_panels_have_the_names_of_their_variables(write, tmp_path):

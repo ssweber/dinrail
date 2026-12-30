@@ -40,6 +40,7 @@ from ._gaps import (
     GapRules,
     Neighbors,
     height_of,
+    needs_of,
     reach,
     sides_across,
     width_of,
@@ -219,23 +220,35 @@ class _Solver:
 
     def _run(self, rail: Rail, before: Neighbors, after: Neighbors) -> _Run:
         """An end bracket asks for nothing. It takes its width out of the gap that it stands in, so
-        the devices on both sides of it are still neighbors.
+        the devices on both sides of it are still neighbors. It stays out of the space that a part
+        can't do without.
         """
         rules = self.rules[rail.along]
         gaps, grow, widths = [0.0], [0.0], []
         previous: Device | None = None
         filled = 0.0  # since the previous device, by spacers and brackets
+        since = 0.0  # since the last bracket, by spacers
         brackets: list[int] = []  # the gaps before them
         for item in rail.items:
             if isinstance(item, Spacer):
                 gaps[-1] += item.size
                 grow[-1] += item.grow
                 filled += item.size
+                since += item.size
                 continue
             if item.bracket:
+                if previous is not None and not brackets:
+                    keep = max(0.0, (needs_of(previous.part).right or 0.0) - since)
+                    gaps[-1] += keep
+                    filled += keep
                 brackets.append(len(gaps) - 1)
                 filled += width_of(item)
+                since = 0.0
             else:
+                if brackets:
+                    keep = max(0.0, (needs_of(item.part).left or 0.0) - since)
+                    gaps[-1] += keep
+                    filled += keep
                 others = (
                     before if previous is None else (Face(previous.part, "right", rail.spacing),)
                 )
@@ -247,7 +260,7 @@ class _Solver:
                 elif len(brackets) > 1:
                     slot = brackets[-1]
                 gaps[slot] += max(0.0, short)
-                previous, filled, brackets = item, 0.0, []
+                previous, filled, since, brackets = item, 0.0, 0.0, []
             widths.append(width_of(item))
             gaps.append(0.0)
             grow.append(0.0)
@@ -487,6 +500,7 @@ class _Solver:
                 full=GapRules(rules.margin).between(part, side, spacing, others),
                 maker=max((rules.maker(part, side, o) or 0.0) for o in others),
                 spacing=spacing,
+                outside=self.panel.margin if all(o == "edge" for o in others) else 0.0,
             )
         )
 

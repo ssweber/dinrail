@@ -40,6 +40,7 @@ STYLES = {
     "behind": Style("#c4c8ce", 0.35),
     "behind-tag": Style(fill="#a9aeb6"),
     "cutout": Style("#04a", 0.6, dash=(3, 2)),
+    "cutout-center": Style("#04a", 0.6),
     "origin": Style("#04a", 0.5, "#fff"),
     "outside": Style(fill="#f6b8b8", see_through=True),
     "error-banner": Style(fill="#c00000"),

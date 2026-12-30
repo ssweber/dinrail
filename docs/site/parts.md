@@ -35,8 +35,8 @@ A part can also have these:
 | Option | What it is |
 | --- | --- |
 | `what="Safety relay"` | the words in the parts list |
-| `gaps=Gaps(above=2, below=2)` | the space that its maker recommends |
-| `needs=Needs(above=1.5, why="battery door")` | the space that it can't do without |
+| `gaps=Gaps(above=2, below=2, beside=0.5)` | the space that its maker recommends |
+| `needs=Needs(above=1.5, why="battery door")` | the space that it can't do without: `above`, `below`, `left` or `right`. Nothing goes there, not even an end bracket. |
 | `holes=[(0.5, 0.5), (0.5, 3.5)]`, `hole=0.2` | for a part that is screwed to the panel: its holes from its top left corner, and their diameter |
 | `cutout=0.89`, `cutout=(4, 2.8)` | for a part in the door: a diameter, or a width and a height |
 | `depth=3.1` | from the rail, the panel or the outside of the door |

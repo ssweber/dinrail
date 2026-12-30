@@ -103,8 +103,8 @@ class _DoorSheet(Paper):
         else:
             self.out.append(Rect("cutout", x - wide / 2, y - high / 2, wide, high))
         n = 0.5 * self.em
-        self.out.append(Line("hole", ((x - n, y), (x + n, y))))
-        self.out.append(Line("hole", ((x, y - n), (x, y + n))))
+        self.out.append(Line("cutout-center", ((x - n, y), (x + n, y))))
+        self.out.append(Line("cutout-center", ((x, y - n), (x, y + n))))
 
     def name(self, device: DoorDevice) -> None:
         """The tag and the label below the device, where they hide none of it."""
@@ -177,7 +177,7 @@ class _DoorSheet(Paper):
         y += 2.6 * em
         about = [
             ("Door", f"{self.size(door.width)} x {self.size(door.height)} {door.units}"),
-            ("Sizes", "inches" if door.units == "in" else "mm"),
+            ("Sizes", "inches, unless a cutout says mm" if door.units == "in" else "mm"),
             ("Seen from", "the outside"),
         ]
         if door.depth is not None:
