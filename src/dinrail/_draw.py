@@ -14,7 +14,7 @@ the paper.
 from __future__ import annotations
 
 from collections import Counter
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, field
 from typing import Literal
 
 from ._check import bare, show
@@ -24,7 +24,7 @@ from ._lists import Row, cut_of, cut_span, holes_of, number, parts
 from ._looks import LOOKS, moved, turned
 from ._paper import BRACKET, CAPITAL, LETTER, Paper, column_widths, spread, text_box, wrap
 from ._parts import ScrewedDown
-from ._scene import Circle, Line, Mark, Rect, Scene, Shape, Text
+from ._scene import Circle, Line, Mark, Rect, Scene, Shape, Text, shifted
 from ._sizes import larger
 from ._tree import (
     BOLT_ROOM,
@@ -61,7 +61,7 @@ def sizes_of(layout: Layout) -> Scene:
         sheet = _Sheet(one)
         sheet.em = 0.8 * em
         sheet.panel(plain=True)
-        shapes += [_shifted(shape, x, base - 2 * em - one.panel.height) for shape in sheet.out]
+        shapes += [shifted(shape, x, base - 2 * em - one.panel.height) for shape in sheet.out]
         gaps = [c.free for c in one.clearances if c.asked < c.full - NEAR]
         lines = ["Your panel"]
         if size:
@@ -87,12 +87,6 @@ def sizes_of(layout: Layout) -> Scene:
     left, top = -2 * em, top - 2 * em
     wide, high = x - left, base + 4.5 * em - top
     return Scene(left, top, wide, high, (Rect("paper", left, top, wide, high), *shapes))
-
-
-def _shifted(shape: Shape, x: float, y: float) -> Shape:
-    if isinstance(shape, Line):
-        return replace(shape, points=tuple((x + u, y + v) for u, v in shape.points))
-    return replace(shape, x=x + shape.x, y=y + shape.y)
 
 
 @dataclass

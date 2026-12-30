@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Literal
 
 Point = tuple[float, float]
@@ -98,6 +98,8 @@ class Text:
     over: str = "paper"  # the style whose fill the halo has
 
 
+HALO = 0.62  # the width of the line around the letters, as a share of their size
+
 Shape = Rect | Line | Circle | Text
 
 
@@ -110,3 +112,9 @@ class Scene:
     width: float
     height: float
     shapes: tuple[Shape, ...]
+
+
+def shifted(shape: Shape, x: float, y: float) -> Shape:
+    if isinstance(shape, Line):
+        return replace(shape, points=tuple((x + u, y + v) for u, v in shape.points))
+    return replace(shape, x=x + shape.x, y=y + shape.y)

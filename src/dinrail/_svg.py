@@ -5,9 +5,10 @@ from __future__ import annotations
 import re
 from html import escape
 
-from ._scene import MARKS, STYLES, Circle, Line, Rect, Scene, Shape, Style, Text
+from ._scene import HALO, MARKS, STYLES, Circle, Line, Rect, Scene, Shape, Style, Text
 
 # What an XML file can't hold, not even escaped.
+FONT = "Arial, Helvetica, sans-serif"
 _BAD = re.compile("[\x00-\x08\x0b\x0c\x0e-\x1f\ud800-\udfff\ufffe\uffff]")
 
 
@@ -25,10 +26,17 @@ def as_svg(scene: Scene) -> str:
     )
 
 
+def as_part(scene: Scene) -> str:
+    """The shapes alone, for inside the SVG of another tool. Each one states every property that it
+    relies on, because the rules of that SVG apply here too, and a style of its own beats them.
+    """
+    return "\n".join(_shape(shape, inline=True) for shape in scene.shapes)
+
+
 def _css() -> str:
     """Every rule is for a dinrail drawing only, so it changes nothing else on a page that has one."""
     rules = [f".dinrail .{name} {{ {_look(style)} }}" for name, style in STYLES.items()]
-    font = "font-family: Arial, Helvetica, sans-serif"
+    font = f"font-family: {FONT}"
     return "\n".join(
         [
             *rules,
@@ -54,11 +62,44 @@ def _look(style: Style) -> str:
     return look
 
 
-def _shape(shape: Shape) -> str:
-    name = f'class="{shape.style}"'
+def _inline(shape: Shape) -> str:
+    style = STYLES[shape.style]
+    pen = MARKS[shape.mark] if isinstance(shape, Rect) and shape.mark else style
+    stroke, wide, join = pen.stroke, pen.width, "miter"
+    if isinstance(shape, Text):
+        halo = shape.halo
+        stroke, wide, join = (
+            (STYLES[shape.over].fill, HALO * shape.size, "round") if halo else ("", 0, join)
+        )
+    look = {
+        "fill": style.fill or "none",
+        "stroke": stroke or "none",
+        "stroke-width": _n(wide),
+        "stroke-dasharray": " ".join(_n(d) for d in style.dash) or "none",
+        "stroke-linecap": "butt",
+        "stroke-linejoin": join,
+        "stroke-miterlimit": "4",
+        "opacity": "0.5" if style.see_through else "1",
+    }
+    if isinstance(shape, Text):
+        look |= {
+            "paint-order": "stroke",
+            "font-family": FONT,
+            "font-size": f"{_n(shape.size)}px",
+            "font-weight": "bold" if style.bold else "normal",
+            "font-style": "normal",
+            "letter-spacing": "normal",
+            "text-anchor": shape.anchor,
+            "dominant-baseline": "central",
+        }
+    return "; ".join(f"{name}: {value}" for name, value in look.items())
+
+
+def _shape(shape: Shape, inline: bool = False) -> str:
+    name = f'style="{_inline(shape)}"' if inline else f'class="{shape.style}"'
     match shape:
         case Rect(style, x, y, width, height, mark):
-            name = f'class="{style} {mark}"' if mark else name
+            name = f'class="{style} {mark}"' if mark and not inline else name
             size = f'width="{_n(width)}" height="{_n(height)}"'
             if shape.radius:
                 size += f' rx="{_n(shape.radius)}"'
@@ -70,21 +111,24 @@ def _shape(shape: Shape) -> str:
         case Circle(_, x, y, radius):
             return f'<circle {name} cx="{_n(x)}" cy="{_n(y)}" r="{_n(radius)}"/>'
         case Text():
-            return _text(shape, name)
+            return _text(shape, name, inline)
 
 
-def _text(t: Text, name: str) -> str:
-    x, y = _n(t.x), _n(t.y)
-    more = f' style="text-anchor: {t.anchor}"' if t.anchor != "middle" else ""
-    if t.halo:
+def _text(t: Text, name: str, inline: bool) -> str:
+    x, y, more = _n(t.x), _n(t.y), ""
+    if not inline:
+        more = f' font-size="{_n(t.size)}"'
+        if t.anchor != "middle":
+            more += f' style="text-anchor: {t.anchor}"'
+    if t.halo and not inline:
         # Wide enough to hide a line behind the spaces too.
         # Round, or else the corners of the letters have spikes that cut what is near them.
-        more += f' stroke="{STYLES[t.over].fill}" stroke-width="{_n(0.62 * t.size)}" stroke-linejoin="round"'
+        more += f' stroke="{STYLES[t.over].fill}" stroke-width="{_n(HALO * t.size)}" stroke-linejoin="round"'
         more += ' paint-order="stroke"'
     if t.turned:
         more += f' transform="rotate(-90 {x} {y})"'
     text = escape(_BAD.sub("\ufffd", t.text))
-    return f'<text {name} x="{x}" y="{y}" font-size="{_n(t.size)}"{more}>{text}</text>'
+    return f'<text {name} x="{x}" y="{y}"{more}>{text}</text>'
 
 
 def _n(value: float) -> str:

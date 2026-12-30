@@ -25,6 +25,7 @@ from .hardware import END_BRACKET, PARTS
 if TYPE_CHECKING:
     from ._door import DoorLayout
     from ._layout import Layout
+    from ._picture import Picture
 
 X, Y = 0, 1
 MARGIN = {"in": 1.0, "mm": 25.0}
@@ -286,6 +287,16 @@ class BackPanel(_Block):
             print(finding, file=sys.stderr)
         return layout
 
+    def picture(self) -> Picture:
+        """Return the panel and its dimensions as finished SVG and PDF, for another tool to place on
+        a page of its own, such as ferrule. It writes and prints nothing.
+        """
+        from ._draw import scene_of
+        from ._picture import picture_of
+
+        layout = self.layout()
+        return picture_of(scene_of(layout, tables=False), layout.findings, self.site)
+
     def save_sizes(self, path: str | Path) -> None:
         """Draw the layout on this panel, and beside it on the next two common sizes."""
         from ._draw import sizes_of
@@ -372,6 +383,16 @@ class Door(_Block):
         for finding in layout.findings:
             print(finding, file=sys.stderr)
         return layout
+
+    def picture(self) -> Picture:
+        """Return the door and its dimensions as finished SVG and PDF, for another tool to place on
+        a page of its own, such as ferrule. It writes and prints nothing.
+        """
+        from ._draw_door import scene_of_door
+        from ._picture import picture_of
+
+        layout = self.layout()
+        return picture_of(scene_of_door(layout, tables=False), layout.findings, self.site)
 
     def save_lists(self, path: str | Path) -> None:
         """Write the cutouts and the parts as CSV: `save_lists("door")` writes door-cutouts.csv and

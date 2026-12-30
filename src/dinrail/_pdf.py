@@ -8,13 +8,25 @@ which every reader has, so the file embeds no font. A character that isn't in Wi
 from __future__ import annotations
 
 from ._helvetica import width
-from ._scene import MARKS, STYLES, Circle, Line, Rect, Scene, Shape, Style, Text
+from ._scene import HALO, MARKS, STYLES, Circle, Line, Rect, Scene, Shape, Style, Text
 
 PAGES = {"in": (1224.0, 792.0), "mm": (1190.55, 841.89)}  # in points, lying down
 POINT = 72 / 25.4  # points in a mm
 MARGIN = 0.4 * 72
 ROUND = 0.5523  # how far the control points of a quarter circle are, as a share of its radius
 MIDDLE = 0.35  # from the baseline up to the middle of the letters, as a share of their size
+
+
+FONT = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica{} /Encoding /WinAnsiEncoding >>"
+HALF = "/ExtGState << /Half << /ca 0.5 /CA 0.5 >> >>"
+RESOURCES = f"<< /Font << /F1 {FONT.format('')} /F2 {FONT.format('-Bold')} >> {HALF} >>"
+# What a PDF page starts with. Inside the page of another tool, its last values would apply.
+START = "0 J 0 j 10 M [] 0 d 0 Tc 0 Tw 100 Tz 0 Ts 0 Tr"
+
+
+def as_part(scene: Scene) -> str:
+    """The shapes alone, in mm with y down, for a page of another tool. It needs `RESOURCES`."""
+    return "\n".join([START, *(_shape(shape) for shape in scene.shapes)])
 
 
 def as_pdf(scene: Scene, units: str) -> bytes:
@@ -24,16 +36,14 @@ def as_pdf(scene: Scene, units: str) -> bytes:
     # y is up in a PDF. This turns it over, and every number after it is in mm, as in the scene.
     start = f"{_n(scale, 6)} 0 0 {_n(-scale, 6)} {_n(left)} {_n(top)} cm"
     content = "\n".join([start, *(_shape(shape) for shape in scene.shapes)]).encode("ascii")
-    font = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica{} /Encoding /WinAnsiEncoding >>"
     return _file(
         "<< /Type /Catalog /Pages 2 0 R >>",
         "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
         f"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 {_n(wide)} {_n(high)}] /Contents 4 0 R "
-        "/Resources << /Font << /F1 5 0 R /F2 6 0 R >> "
-        "/ExtGState << /Half << /ca 0.5 /CA 0.5 >> >> >> >>",
+        f"/Resources << /Font << /F1 5 0 R /F2 6 0 R >> {HALF} >> >>",
         b"<< /Length %d >>\nstream\n%s\nendstream" % (len(content), content),
-        font.format(""),
-        font.format("-Bold"),
+        FONT.format(""),
+        FONT.format("-Bold"),
     )
 
 
@@ -137,7 +147,7 @@ def _text(t: Text, style: Style) -> str:
     out = ["q BT", font]
     if t.halo:
         # As in the SVG: wide enough to hide a line behind the spaces too, and round.
-        out.append(f"{_color(STYLES[t.over].fill)} RG {_n(0.62 * t.size)} w 1 j 1 Tr {shown} 0 Tr")
+        out.append(f"{_color(STYLES[t.over].fill)} RG {_n(HALO * t.size)} w 1 j 1 Tr {shown} 0 Tr")
     return " ".join([*out, f"{_color(style.fill)} rg", shown, "ET Q"])
 
 
