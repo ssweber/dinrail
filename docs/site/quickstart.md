@@ -59,7 +59,7 @@ Or leave out the lines that save, and run this:
 dinrail build pump.py
 ```
 
-It writes the SVG, the PDF and the lists of each panel and door in the file. Add `--dxf` for the DXF. `dinrail check pump.py` writes nothing, and only prints what is wrong.
+It writes the SVG, the PDF and the lists of each panel and door in the file. Add `--dxf` for the DXF, and `--out shop` to write them to a folder. `dinrail check pump.py` writes nothing, and only prints what is wrong.
 
 ## Choose the size
 

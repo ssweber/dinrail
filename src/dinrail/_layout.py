@@ -47,6 +47,7 @@ class Clearance:
     full: float  # by the spacing, on a panel that is large enough
     maker: float  # what the maker recommends, or 0
     spacing: Spacing  # what `asked` goes by
+    outside: float = 0.0  # the margin of the panel, which is free too, if nothing else is there
 
     @property
     def where(self) -> str:

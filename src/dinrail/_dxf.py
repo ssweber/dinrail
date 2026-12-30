@@ -27,7 +27,7 @@ LAYERS: dict[str, tuple[int, tuple[str, ...]]] = {
     "CUTOUTS": (5, ("cutout",)),
     "DUCT": (8, ("duct",)),
     "RAILS": (32, ("rail",)),
-    "CENTERLINES": (1, ("center",)),
+    "CENTERLINES": (1, ("center", "cutout-center")),
     "DEVICES": (7, ("device", "outline", "unit")),
     "DETAILS": (9, ("look", "look-dark")),
     "KEEP_CLEAR": (8, ("keep",)),

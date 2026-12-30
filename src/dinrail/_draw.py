@@ -526,7 +526,7 @@ class _Sheet(Paper):
                 place = (_TURNED if p.vertical else _FLAT)[c.side]
                 far = place in ("bottom", "right")
                 edge = across(spots[c.device])[far]
-                taken[far].append(edge + (c.free / 2 if far else -c.free / 2))
+                taken[far].append(edge + (c.free + c.outside) / 2 * (1 if far else -1))
 
         def clear(at: float, far: bool) -> bool:
             return all(abs(at - t) > 1.4 * em for t in taken[far])
@@ -742,7 +742,7 @@ class _Sheet(Paper):
         spots = {p.item: p for p in self.layout.placed}
         for c in self.low:
             p = spots[c.device]
-            free = max(0.0, c.free)
+            free = max(0.0, c.free + c.outside)
             x, y = p.x + p.width / 2, p.y + p.height / 2
             ends = {
                 "above": ((x, p.y - free), (x, p.y)),
@@ -777,9 +777,10 @@ class _Sheet(Paper):
         return [c for f in self.layout.findings if f.level != "info" for c in f.clearances]
 
     def should(self, c: Clearance) -> float:
+        """What a clearance should be, to the edge of the panel if nothing else is there."""
         if c.free < c.need - NEAR:
-            return c.need
-        return c.asked if c.free < c.asked - NEAR else c.maker
+            return c.need + c.outside
+        return (c.asked if c.free < c.asked - NEAR else c.maker) + c.outside
 
     def overall(self) -> None:
         """The size of the panel and its margin, and a bar to check the scale of a print."""
@@ -883,7 +884,9 @@ class _Sheet(Paper):
         """
         rows: dict[Row, list[str]] = {}
         for c in [c for n in ("warning", "info") for f in self.findings(n) for c in f.clearances]:
-            has, should = (show(self.layout.panel, mm) for mm in (c.free, self.should(c)))
+            has, should = (
+                show(self.layout.panel, mm) for mm in (c.free + c.outside, self.should(c))
+            )
             shop = c.free < c.asked - NEAR and not (c.spacing.makers and c.maker > c.asked - 1e-6)
             side = c.where.removeprefix("to the ").removesuffix(" of")
             rows.setdefault((side, has, should, "the shop" if shop else "its maker"), []).append(

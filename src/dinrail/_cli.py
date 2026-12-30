@@ -59,7 +59,10 @@ def main(argv: Sequence[str] | None = None) -> int:
             formats = ("svg", "pdf", "dxf") if args.dxf else ("svg", "pdf")
             failed |= not _write(block, scene, folder / name, formats)
     errors, warnings = count["error"], count["warning"]
-    print(f"{_many(errors, 'error')}, {_many(warnings, 'warning')}")
+    said = [_many(errors, "error"), _many(warnings, "warning")]
+    if count["info"]:
+        said.append(f"{_many(count['info'], 'note')} to read")
+    print(", ".join(said))
     return int(failed or errors > 0 or (args.strict and warnings > 0))
 
 

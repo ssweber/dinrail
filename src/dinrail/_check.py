@@ -143,7 +143,8 @@ def room(layout: Layout) -> Iterator[Finding]:
 
 
 def _one_side(panel: BackPanel, c: Clearance) -> Iterator[Finding]:
-    device, free = c.device, show(panel, c.free)
+    device, free = c.device, show(panel, c.free + c.outside)
+    where = f"{c.where} it" + (", to the edge of the panel" if c.outside else "")
     if c.free < -SLACK:
         # Along a rail, this means that the layout doesn't fit, which has its own finding.
         if c.side in ENDS:
@@ -156,15 +157,15 @@ def _one_side(panel: BackPanel, c: Clearance) -> Iterator[Finding]:
         why = needs_of(device.part).why
         level = "error"
         text = (
-            f"{device.called} has {free} free {c.where} it, "
-            f"and {why} can't do with less than {show(panel, c.need)}."
+            f"{device.called} has {free} free {where}, "
+            f"and {why} can't do with less than {show(panel, c.need + c.outside)}."
         )
     elif c.free < c.asked - SLACK and c.side not in ENDS:
         whose = "maker" if c.spacing.makers and c.maker > c.asked - 1e-6 else "shop"
         level = "warning"
         text = (
-            f"{device.called} has {free} free {c.where} it. "
-            f"By the {whose}'s gap, it should have {show(panel, c.asked)}."
+            f"{device.called} has {free} free {where}. "
+            f"By the {whose}'s gap, it should have {show(panel, c.asked + c.outside)}."
         )
     else:
         return
@@ -197,7 +198,8 @@ def less(layout: Layout) -> Iterator[Finding]:
         each = "; ".join(
             f"{tag} has "
             + ", ".join(
-                f"{bare(panel, c.free)} of {show(panel, c.maker)} {c.where} it" for c in some
+                f"{bare(panel, c.free + c.outside)} of {show(panel, c.maker + c.outside)} {c.where} it"
+                for c in some
             )
             for tag, some in under.items()
         )
