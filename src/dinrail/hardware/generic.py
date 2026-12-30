@@ -32,7 +32,7 @@ example of such a file, and it uses only the names in this module.
 
 from __future__ import annotations
 
-from typing import Unpack
+from typing import Literal, Unpack
 
 from .._parts import (
     Cover,
@@ -59,6 +59,7 @@ __all__ = [
     "Gaps",
     "Hmi",
     "InDoor",
+    "Lock",
     "MotorProtector",
     "Needs",
     "OnRail",
@@ -251,3 +252,46 @@ class Selector(InDoor):
 class PilotLight(InDoor):
     what = "Pilot light"
     look = "pilot light"
+
+
+class Lock(InDoor):
+    """A lock or a latch of the door. Without a `cutout`, it comes with the enclosure: other devices
+    keep clear of it, and it isn't in the lists. `body` is the space that its latch turns in.
+    """
+
+    what = "Door lock"
+    look = "lock"
+    lock = True
+
+    def __init__(
+        self,
+        part: str = "",
+        *,
+        width: float,
+        height: float,
+        cutout: float | tuple[float, float] | None = None,
+        depth: float | None = None,
+        body: tuple[float, float] | None = None,
+        units: Literal["in", "mm"] = "in",
+        what: str | None = None,
+        look: str | None = None,
+        gaps: Gaps | None = None,
+        source: str = "",
+        note: str = "",
+    ) -> None:
+        face = width if width == height else (width, height)
+        super().__init__(
+            part,
+            width=width,
+            height=height,
+            cutout=face if cutout is None else cutout,
+            depth=depth,
+            body=body,
+            units=units,
+            what=what,
+            look=look,
+            gaps=gaps,
+            source=source,
+            note=note,
+        )
+        self.with_door = cutout is None

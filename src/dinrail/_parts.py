@@ -267,6 +267,9 @@ class InDoor(_Part):
     `body` is the width and the height of what is behind the door, if that isn't the same as in front.
     """
 
+    lock = False  # its latch reaches past the edge of the door, to hold it shut
+    with_door = False  # it comes with the enclosure, so there is no hole to cut and nothing to buy
+
     def __init__(
         self,
         part: str = "",

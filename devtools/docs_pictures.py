@@ -35,6 +35,7 @@ SIZES = {
     "ethernet switch": (30, 90, 5),
     "fuse": (54, 81, 3),
     "hmi": (100, 72, 1),
+    "lock": (30, 30, 1),
     "motor protector": (45, 90, 1),
     "overload": (45, 65, 1),
     "pilot light": (30, 30, 1),
@@ -51,7 +52,7 @@ SIZES = {
     "transformer": (75, 90, 1),
 }
 
-ROUND = ("pilot light", "pushbutton", "selector")
+ROUND = ("lock", "pilot light", "pushbutton", "selector")
 
 # A picture of a panel after the change that its page tells the reader to make.
 # Its file is the one that the code saves under the name at the end.

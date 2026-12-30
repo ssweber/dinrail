@@ -47,6 +47,8 @@ text { font-family: Arial, Helvetica, sans-serif; text-anchor: middle; dominant-
 <rect class="behind" x="88.9" y="381.05" width="53.5" height="85"/>
 <text class="behind-tag" x="115.65" y="423.55" font-size="7.866">PLC1</text>
 <rect class="behind" x="63.5" y="504.825" width="381" height="38.1"/>
+<rect class="keep" x="441.96" y="63.5" width="30.48" height="76.2"/>
+<rect class="keep" x="441.96" y="469.9" width="30.48" height="76.2"/>
 <polyline class="dim" points="120.65,406.4 120.65,-7.866 120.65,-15.732"/>
 <text class="size" x="120.65" y="-18.681" font-size="9.832" style="text-anchor: start" transform="rotate(-90 120.65 -18.681)">4 3/4</text>
 <polyline class="dim" points="203.2,406.4 203.2,-7.866 203.2,-15.732"/>
@@ -59,6 +61,14 @@ text { font-family: Arial, Helvetica, sans-serif; text-anchor: middle; dominant-
 <text class="size" x="-18.681" y="127" font-size="9.832" style="text-anchor: end">5</text>
 <polyline class="dim" points="279.4,406.4 -7.866,406.4 -15.732,406.4"/>
 <text class="size" x="-18.681" y="406.4" font-size="9.832" style="text-anchor: end">16</text>
+<circle class="device" cx="457.2" cy="101.6" r="15.24"/>
+<circle class="look" cx="457.2" cy="101.6" r="12.192"/>
+<rect class="look-dark" x="455.371" y="101.6" width="3.658" height="8.534"/>
+<circle class="look-dark" cx="457.2" cy="99.771" r="3.962"/>
+<circle class="device" cx="457.2" cy="508" r="15.24"/>
+<circle class="look" cx="457.2" cy="508" r="12.192"/>
+<rect class="look-dark" x="455.371" y="508" width="3.658" height="8.534"/>
+<circle class="look-dark" cx="457.2" cy="506.171" r="3.962"/>
 <rect class="device" x="193.55" y="82.85" width="120.9" height="88.3"/>
 <rect class="look-dark" x="202.38" y="91.68" width="103.24" height="70.64"/>
 <rect class="cutout" x="202.95" y="91.95" width="102.1" height="70.1"/>
@@ -83,6 +93,8 @@ text { font-family: Arial, Helvetica, sans-serif; text-anchor: middle; dominant-
 <circle class="cutout" cx="279.4" cy="406.4" r="11.25"/>
 <line class="hole" x1="274.484" y1="406.4" x2="284.316" y2="406.4"/>
 <line class="hole" x1="279.4" y1="401.484" x2="279.4" y2="411.316"/>
+<text class="tag" x="457.2" y="126.672" font-size="10.815" stroke="#fff" stroke-width="6.706" stroke-linejoin="round" paint-order="stroke">LOCK1</text>
+<text class="tag" x="457.2" y="533.072" font-size="10.815" stroke="#fff" stroke-width="6.706" stroke-linejoin="round" paint-order="stroke">LOCK2</text>
 <text class="tag" x="254" y="180.982" font-size="10.815" stroke="#fff" stroke-width="6.706" stroke-linejoin="round" paint-order="stroke">HMI1</text>
 <text class="tag" x="120.65" y="440.232" font-size="10.815" stroke="#fff" stroke-width="6.706" stroke-linejoin="round" paint-order="stroke">TC1</text>
 <text class="detail" x="120.65" y="450.556" font-size="7.374" stroke="#fff" stroke-width="4.572" stroke-linejoin="round" paint-order="stroke">Tank</text>
@@ -141,50 +153,58 @@ text { font-family: Arial, Helvetica, sans-serif; text-anchor: middle; dominant-
 <text class="text" x="699.057" y="166.057" font-size="7.669" style="text-anchor: start">22.5 mm round</text>
 <text class="head" x="566.994" y="186.764" font-size="8.82" style="text-anchor: start">Behind the door</text>
 <text class="detail" x="566.994" y="199.801" font-size="7.669" style="text-anchor: start">Tag</text>
-<text class="detail" x="596.75" y="199.801" font-size="7.669" style="text-anchor: start">Reaches in</text>
-<text class="detail" x="655.036" y="199.801" font-size="7.669" style="text-anchor: start">Behind it</text>
-<text class="detail" x="708.566" y="199.801" font-size="7.669" style="text-anchor: start">Room left</text>
-<text class="detail" x="790.626" y="199.801" font-size="7.669" style="text-anchor: start">Recommended</text>
+<text class="detail" x="601.505" y="199.801" font-size="7.669" style="text-anchor: start">Reaches in</text>
+<text class="detail" x="659.79" y="199.801" font-size="7.669" style="text-anchor: start">Behind it</text>
+<text class="detail" x="713.321" y="199.801" font-size="7.669" style="text-anchor: start">Room left</text>
+<text class="detail" x="795.381" y="199.801" font-size="7.669" style="text-anchor: start">Recommended</text>
 <line class="rule" x1="566.994" y1="205.553" x2="901.29" y2="205.553"/>
-<text class="text" x="566.994" y="211.305" font-size="7.669" style="text-anchor: start">HMI1</text>
-<text class="text" x="596.75" y="211.305" font-size="7.669" style="text-anchor: start">1.07 in</text>
-<text class="text" x="655.036" y="211.305" font-size="7.669" style="text-anchor: start">the duct</text>
-<text class="text" x="708.566" y="211.305" font-size="7.669" style="text-anchor: start">1.93 in</text>
-<text class="text" x="790.626" y="211.305" font-size="7.669" style="text-anchor: start">1.72 in</text>
-<text class="text" x="566.994" y="222.809" font-size="7.669" style="text-anchor: start">TC1</text>
-<text class="text" x="596.75" y="222.809" font-size="7.669" style="text-anchor: start">3.15 in</text>
-<text class="text" x="655.036" y="222.809" font-size="7.669" style="text-anchor: start">PLC1</text>
-<text class="text" x="708.566" y="222.809" font-size="7.669" style="text-anchor: start">hits by 0.63 in</text>
-<text class="text" x="790.626" y="222.809" font-size="7.669" style="text-anchor: start">2.00 in</text>
-<text class="text" x="566.994" y="234.313" font-size="7.669" style="text-anchor: start">PB1</text>
-<text class="text" x="596.75" y="234.313" font-size="7.669" style="text-anchor: start">2.62 in</text>
-<text class="text" x="655.036" y="234.313" font-size="7.669" style="text-anchor: start">the rail</text>
-<text class="text" x="708.566" y="234.313" font-size="7.669" style="text-anchor: start">3.09 in</text>
-<text class="text" x="566.994" y="245.816" font-size="7.669" style="text-anchor: start">PB2</text>
-<text class="text" x="596.75" y="245.816" font-size="7.669" style="text-anchor: start">1.79 in</text>
-<text class="text" x="655.036" y="245.816" font-size="7.669" style="text-anchor: start">the rail</text>
-<text class="text" x="708.566" y="245.816" font-size="7.669" style="text-anchor: start">3.91 in</text>
-<text class="head" x="566.994" y="266.523" font-size="8.82" style="text-anchor: start">Parts</text>
-<text class="detail" x="566.994" y="279.561" font-size="7.669" style="text-anchor: start">Tag</text>
-<text class="detail" x="596.75" y="279.561" font-size="7.669" style="text-anchor: start">Qty</text>
-<text class="detail" x="621.751" y="279.561" font-size="7.669" style="text-anchor: start">Part</text>
-<line class="rule" x1="566.994" y1="285.312" x2="901.29" y2="285.312"/>
-<text class="text" x="566.994" y="291.064" font-size="7.669" style="text-anchor: start">HMI1</text>
-<text class="text" x="596.75" y="291.064" font-size="7.669" style="text-anchor: start">1</text>
-<text class="text" x="621.751" y="291.064" font-size="7.669" style="text-anchor: start">CM5-T4W</text>
-<text class="text" x="684.792" y="291.064" font-size="7.669" style="text-anchor: start">C-more touch screen, 4 in</text>
-<text class="text" x="566.994" y="302.568" font-size="7.669" style="text-anchor: start">PB2</text>
-<text class="text" x="596.75" y="302.568" font-size="7.669" style="text-anchor: start">1</text>
-<text class="text" x="621.751" y="302.568" font-size="7.669" style="text-anchor: start">GCX3131</text>
-<text class="text" x="684.792" y="302.568" font-size="7.669" style="text-anchor: start">Mushroom pushbutton</text>
-<text class="text" x="566.994" y="314.072" font-size="7.669" style="text-anchor: start">PB1</text>
+<text class="text" x="566.994" y="211.305" font-size="7.669" style="text-anchor: start">LOCK1</text>
+<text class="text" x="601.505" y="211.305" font-size="7.669" style="text-anchor: start">1.00 in</text>
+<text class="text" x="659.79" y="211.305" font-size="7.669" style="text-anchor: start">the duct</text>
+<text class="text" x="713.321" y="211.305" font-size="7.669" style="text-anchor: start">2.00 in</text>
+<text class="text" x="566.994" y="222.809" font-size="7.669" style="text-anchor: start">LOCK2</text>
+<text class="text" x="601.505" y="222.809" font-size="7.669" style="text-anchor: start">1.00 in</text>
+<text class="text" x="659.79" y="222.809" font-size="7.669" style="text-anchor: start">the duct</text>
+<text class="text" x="713.321" y="222.809" font-size="7.669" style="text-anchor: start">2.00 in</text>
+<text class="text" x="566.994" y="234.313" font-size="7.669" style="text-anchor: start">HMI1</text>
+<text class="text" x="601.505" y="234.313" font-size="7.669" style="text-anchor: start">1.07 in</text>
+<text class="text" x="659.79" y="234.313" font-size="7.669" style="text-anchor: start">the duct</text>
+<text class="text" x="713.321" y="234.313" font-size="7.669" style="text-anchor: start">1.93 in</text>
+<text class="text" x="795.381" y="234.313" font-size="7.669" style="text-anchor: start">1.72 in</text>
+<text class="text" x="566.994" y="245.816" font-size="7.669" style="text-anchor: start">TC1</text>
+<text class="text" x="601.505" y="245.816" font-size="7.669" style="text-anchor: start">3.15 in</text>
+<text class="text" x="659.79" y="245.816" font-size="7.669" style="text-anchor: start">PLC1</text>
+<text class="text" x="713.321" y="245.816" font-size="7.669" style="text-anchor: start">hits by 0.63 in</text>
+<text class="text" x="795.381" y="245.816" font-size="7.669" style="text-anchor: start">2.00 in</text>
+<text class="text" x="566.994" y="257.32" font-size="7.669" style="text-anchor: start">PB1</text>
+<text class="text" x="601.505" y="257.32" font-size="7.669" style="text-anchor: start">2.62 in</text>
+<text class="text" x="659.79" y="257.32" font-size="7.669" style="text-anchor: start">the rail</text>
+<text class="text" x="713.321" y="257.32" font-size="7.669" style="text-anchor: start">3.09 in</text>
+<text class="text" x="566.994" y="268.824" font-size="7.669" style="text-anchor: start">PB2</text>
+<text class="text" x="601.505" y="268.824" font-size="7.669" style="text-anchor: start">1.79 in</text>
+<text class="text" x="659.79" y="268.824" font-size="7.669" style="text-anchor: start">the rail</text>
+<text class="text" x="713.321" y="268.824" font-size="7.669" style="text-anchor: start">3.91 in</text>
+<text class="head" x="566.994" y="289.531" font-size="8.82" style="text-anchor: start">Parts</text>
+<text class="detail" x="566.994" y="302.568" font-size="7.669" style="text-anchor: start">Tag</text>
+<text class="detail" x="596.75" y="302.568" font-size="7.669" style="text-anchor: start">Qty</text>
+<text class="detail" x="621.751" y="302.568" font-size="7.669" style="text-anchor: start">Part</text>
+<line class="rule" x1="566.994" y1="308.32" x2="901.29" y2="308.32"/>
+<text class="text" x="566.994" y="314.072" font-size="7.669" style="text-anchor: start">HMI1</text>
 <text class="text" x="596.75" y="314.072" font-size="7.669" style="text-anchor: start">1</text>
-<text class="text" x="621.751" y="314.072" font-size="7.669" style="text-anchor: start">GCX3202-24L</text>
-<text class="text" x="684.792" y="314.072" font-size="7.669" style="text-anchor: start">Pushbutton with a green light, 24 V, 1 NO</text>
-<text class="text" x="566.994" y="325.576" font-size="7.669" style="text-anchor: start">TC1</text>
+<text class="text" x="621.751" y="314.072" font-size="7.669" style="text-anchor: start">CM5-T4W</text>
+<text class="text" x="684.792" y="314.072" font-size="7.669" style="text-anchor: start">C-more touch screen, 4 in</text>
+<text class="text" x="566.994" y="325.576" font-size="7.669" style="text-anchor: start">PB2</text>
 <text class="text" x="596.75" y="325.576" font-size="7.669" style="text-anchor: start">1</text>
-<text class="text" x="621.751" y="325.576" font-size="7.669" style="text-anchor: start">SL4848-RR-D</text>
-<text class="text" x="684.792" y="325.576" font-size="7.669" style="text-anchor: start">SOLO temperature controller</text>
+<text class="text" x="621.751" y="325.576" font-size="7.669" style="text-anchor: start">GCX3131</text>
+<text class="text" x="684.792" y="325.576" font-size="7.669" style="text-anchor: start">Mushroom pushbutton</text>
+<text class="text" x="566.994" y="337.079" font-size="7.669" style="text-anchor: start">PB1</text>
+<text class="text" x="596.75" y="337.079" font-size="7.669" style="text-anchor: start">1</text>
+<text class="text" x="621.751" y="337.079" font-size="7.669" style="text-anchor: start">GCX3202-24L</text>
+<text class="text" x="684.792" y="337.079" font-size="7.669" style="text-anchor: start">Pushbutton with a green light, 24 V, 1 NO</text>
+<text class="text" x="566.994" y="348.583" font-size="7.669" style="text-anchor: start">TC1</text>
+<text class="text" x="596.75" y="348.583" font-size="7.669" style="text-anchor: start">1</text>
+<text class="text" x="621.751" y="348.583" font-size="7.669" style="text-anchor: start">SL4848-RR-D</text>
+<text class="text" x="684.792" y="348.583" font-size="7.669" style="text-anchor: start">SOLO temperature controller</text>
 <rect class="error-banner" x="-49.358" y="-91.44" width="950.648" height="25.564"/>
 <text class="banner-text" x="425.966" y="-78.658" font-size="15.732">DO NOT CUT. 1 error, listed at the right.</text>
 </svg>

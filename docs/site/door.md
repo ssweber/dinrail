@@ -4,6 +4,9 @@ Lay out the panel first. Then place the devices in the door, each by the center 
 
 ```python
 from dinrail import *
+from dinrail.hardware.generic import Lock
+
+LATCH = Lock(width=1.2, height=1.2, depth=1, body=(1.2, 3))
 
 with BackPanel(width=17, height=21) as panel:
     duct("1.5x3")
@@ -16,6 +19,8 @@ with BackPanel(width=17, height=21) as panel:
     duct("1.5x3")
 
 with Door(width=20, height=24, panel=panel, depth=8, title="Pump panel, door") as door:
+    device("LOCK1", part=LATCH, at=(18, 4))
+    device("LOCK2", part=LATCH, at=(18, 20))
     device("HMI1", part="CM5-T4W", at=(10, 5))
     device("TC1", part="SL4848-RR-D", at=(4.75, 16), label="Tank")
     device("PB1", part="GCX3202-24L", at=(8, 16), label="Start")
@@ -28,6 +33,8 @@ door.save_lists("door")
 [![The door from the outside, with its cutouts and what is behind it](images/door.svg)](images/door.svg)
 
 `at` is from the left and from the top of the door. `depth` is the room from the back panel to the closed door. The panel is behind the middle of the door, in light gray.
+
+A `Lock` with no `cutout` comes with the enclosure: nothing else can be on it, and it isn't in the lists of holes and parts. `body` is the space that its latch turns in behind the door. For a lock that you add, give the `cutout`.
 
 ## When something hits
 

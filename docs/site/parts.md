@@ -87,6 +87,7 @@ The type picks the look, which stretches to your size. For anything else, use `O
 | ![](images/look-pushbutton.svg) | `PushButton` | A pushbutton |
 | ![](images/look-selector.svg) | `Selector` | A selector switch |
 | ![](images/look-pilot-light.svg) | `PilotLight` | A pilot light |
+| ![](images/look-lock.svg) | `Lock` | A lock or latch. Leave out `cutout=` if it comes with the enclosure. |
 
 ## Parts that dinrail knows
 

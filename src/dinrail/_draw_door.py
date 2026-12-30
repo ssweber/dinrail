@@ -9,7 +9,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 from ._check import show
-from ._door import DoorLayout, door_parts, front, name_of
+from ._door import DoorLayout, body, door_parts, front, name_of
 from ._layout import NEAR
 from ._lists import Row, on_tape
 from ._looks import LOOKS, moved
@@ -74,6 +74,14 @@ class _DoorSheet(Paper):
                 x, y = p.x + p.width / 2, p.y + p.height / 2
                 self.out.append(Text("behind-tag", x, y, p.item.tag, size, turned=not flat))
 
+        for device in self.door.devices:
+            if device.part.lock:  # where its latch turns, as far as that is on the door
+                left, top, right, bottom = body(device)
+                x, y = max(left, 0.0), max(top, 0.0)
+                wide, high = min(right, self.door.width) - x, min(bottom, self.door.height) - y
+                if wide > 0 and high > 0:
+                    self.out.append(Rect("keep", x, y, wide, high))
+
     def device(self, device: DoorDevice) -> None:
         part, (x, y) = device.part, device.at
         left, top, right, bottom = front(device)
@@ -85,12 +93,13 @@ class _DoorSheet(Paper):
         if part.look:
             shapes = LOOKS[part.look](part.width, part.height, part.ways)
             self.out += [moved(shape, left, top) for shape in shapes]
+        if part.round and mark:
+            self.out.append(Rect("outline", left, top, right - left, bottom - top, mark=mark))
+        if part.with_door:
+            return
         wide, high = part.cutout
         if part.round:
             self.out.append(Circle("cutout", x, y, wide / 2))
-            if mark:
-                box = (left, top, right - left, bottom - top)
-                self.out.append(Rect("outline", *box, mark=mark))
         else:
             self.out.append(Rect("cutout", x - wide / 2, y - high / 2, wide, high))
         n = 0.5 * self.em
@@ -113,6 +122,8 @@ class _DoorSheet(Paper):
         em = self.em
         found: dict[float, float] = {}  # each center, and the farthest device that has it
         for device in self.door.devices:
+            if device.part.with_door:
+                continue
             at = round(device.at[axis], 3)
             found[at] = max(found.get(at, 0.0), device.at[1 - axis])
         if not found:
@@ -190,6 +201,8 @@ class _DoorSheet(Paper):
         rows: list[Row] = [("Tag", "From left", "From top", "Cutout")]
         for device in self.door.devices:
             part, unit = device.part, device.part.unit
+            if part.with_door:
+                continue
             wide, high = (f"{round(mm / unit, 3):g}" for mm in part.cutout)
             hole = f"{wide} {part.units} round" if part.round else f"{wide} x {high} {part.units}"
             rows.append((device.tag, *(self.size(mm) for mm in device.at), hole))
