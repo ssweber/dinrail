@@ -16,6 +16,21 @@ PRINTED_HEIGHT = {
     "RS4N-DE": 69.0,
     "ZL-RTB20": 86.8,
     "SC-E04P-24VAC": 80.0,
+    "DN-EB35": 58.0,
+    "DN-TL14-A": 78.6,
+    "DN-Q12B-2-2-A": 87.5,
+    "DN-QG12-2-2": 87.5,
+    "DN-G10": 58.0,
+    "DN-F10MN": 67.8,
+    "787-1668-106-000": 127.0,
+    "PSB24-120S": 121.0,
+    "011419-00": 61.0,
+    "FAZ-C20/3-NA": 105.0,
+    "FAZ-C5/2-NA": 105.0,
+    "SE2-SW5U": 114.5,
+    "MOSAIC-M1": 113.6,
+    "MOSAIC-MOR4S8": 113.6,
+    "P1-RX": 77.0,
 }
 
 
@@ -30,7 +45,7 @@ def test_every_part_cites_the_maker(part):
     assert part.source.startswith("https://")
 
 
-@pytest.mark.parametrize("part", RAIL_PARTS, ids=lambda p: p.part)
+@pytest.mark.parametrize("part", PARTS.values(), ids=lambda p: p.part)
 def test_every_published_gap_cites_the_maker(part):
     gaps = part.gaps
     values = (gaps.above, gaps.below, gaps.beside, gaps.beside_heat, gaps.duct, gaps.door)

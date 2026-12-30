@@ -57,7 +57,14 @@ def height_of(device: Device) -> float:
 
 
 def gaps_of(part: Part) -> Gaps:
-    return part.gaps if isinstance(part, RailPart) else Gaps()
+    return part.gaps if part else Gaps()
+
+
+def locked(part: Part, other: Neighbor) -> bool:
+    """Modules that lock onto each other, such as a PLC and its cards."""
+    if not isinstance(part, RailPart) or not isinstance(other, Face):
+        return False
+    return bool(part.locks) and part.locks == getattr(other.part, "locks", "")
 
 
 def needs_of(part: Part) -> Needs:
@@ -124,6 +131,8 @@ class GapRules:
 
     def asked_by(self, part: Part, side: Side, spacing: Spacing, other: Neighbor) -> float:
         """The gap that a part asks for on one side of it."""
+        if locked(part, other) and side in ENDS:
+            return 0.0
         maker, need = self.maker(part, side, other), self.need(part, side, other)
         if side in ENDS:
             shop = shop_beside(part, spacing, other)

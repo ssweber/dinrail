@@ -155,6 +155,8 @@ The shop builds from a print, and nobody sees the terminal there. So the sheet i
 
 - Devices slide on a rail. CLICK modules lock together, and still slide left and right as one. So each group of devices that touch gets an end bracket at both ends, and each group of terminals gets one on both sides. Two groups that touch share the one between them.
 - `bracket()` places one by hand, to hold a device such as a relay or as a small space between two of them. dinrail doesn't double it. `brackets=False` leaves out those that dinrail adds, on the whole panel or on one rail: `dinrail(brackets=False)`.
+- `brackets="DN-EB35"` uses another end bracket in place of the KN-EB3, on the whole panel or on one rail.
+- Modules that lock onto each other, such as a P1-RX and its cards, have no gap and no bracket between them, whatever their maker asks for beside other parts.
 - A bracket counts as part of the gap that a maker asks for beside a part. The 5 mm beside a power supply is one bracket of 8 mm, and 25 mm to a hot part has one at each end. The devices on both sides of a bracket are still neighbors, so it never hides a hot one.
 - Terminals that are open on one side get one end cover for each group. Its 1.3 mm counts.
 - A part that is screwed to the panel keeps 1/2 in to the duct beside it, or 12 mm. `Spacing(beside=...)` changes it.

@@ -81,6 +81,7 @@ class RailPart:
     cover: Cover | None = None  # what closes the open side of a group of them
     bracket: bool = False  # an end bracket. No wire goes to it, so it asks for no space.
     heat: bool = False
+    locks: str = ""  # modules that lock onto each other share this, and have no gap between them
     clip: float = 0.0  # how far a release clip or a plug reaches past `below`
     note: str = ""
 
@@ -97,10 +98,10 @@ class PanelPart:
     width: float
     height: float
     depth: float
-    # Between the centers of the slots: across, down. They are centered on the body.
-    holes: tuple[float, float]
-    slot: tuple[float, float]
+    holes: tuple[tuple[float, float], ...]  # their centers, from the top left corner of the body
+    slot: tuple[float, float]  # wide and high. The same twice is a round hole.
     source: str
+    gaps: Gaps = field(default_factory=Gaps)
     what: str = ""
     heat: bool = False
     note: str = ""
@@ -119,6 +120,14 @@ _PSR_GAPS = Gaps(
     beside_heat=25,
     source=_ADC + "manuals/psxinstall/psr241203.pdf, page 1, mounted upright",
 )
+_P1_GAPS = Gaps(
+    beside=2 * INCH,
+    duct=3 * INCH,
+    door=2 * INCH,
+    source=_ADC + "manuals/p1userm/p1userm.pdf, page 5-14",
+)
+_AMC_GAPS = replace(_P1_GAPS, source=_ADC + "specs/ps-amc.pdf, page 5")
+_DINNECTOR = _ADC + "specs/dinendbkts.pdf"
 _FUJI = _ADC + "specs/fujimc9150.pdf"
 
 _RAIL_PARTS = (
@@ -292,7 +301,226 @@ _RAIL_PARTS = (
         note="Fuji doesn't draw the contactor and the overload together. The body of the contactor "
         "ends 30.5 below the rail (scaled), and the overload adds its 50.1.",
     ),
+    RailPart(
+        "DN-EB35",
+        width=9.0,
+        above=29.0,
+        below=29.0,
+        depth=36.0,
+        rail="worked out",  # 58 high, and the same on both sides of its screw
+        what="End bracket",
+        source=_DINNECTOR + ", page tTBL-133",
+        bracket=True,
+    ),
+    RailPart(
+        "DN-TL14-A",
+        width=5.0,
+        above=35.7,
+        below=42.9,
+        depth=47.6,  # 53.9 overall. The part behind the rail's face is scaled.
+        rail="scaled",
+        what="Terminal block, 3 levels",
+        source=_2D.format("DN-TL14-A"),
+        terminal=True,
+        cover=Cover("DN-EC14", 1.5, _DINNECTOR + ", page tTBL-135"),
+        note="Drawn with its sprung foot down. It can go on the rail either way up.",
+    ),
+    RailPart(
+        "DN-Q12B-2-2-A",
+        width=5.0,
+        above=43.7,
+        below=43.8,
+        depth=28.5,
+        rail="scaled",  # the rail is in the middle of the 87.5
+        what="Terminal block, blue",
+        source=_2D.format("DN-Q12B-2-2-A"),
+        terminal=True,
+        cover=Cover("DN-QEC12-2-2", 1.5, _DINNECTOR + ", page tTBL-135"),
+    ),
+    RailPart(
+        "DN-QG12-2-2",
+        width=5.0,
+        above=43.7,
+        below=43.8,
+        depth=28.5,
+        rail="scaled",
+        what="Terminal block, ground",
+        source=_ADC + "specs/screwlessdingnd.pdf, page tTBL-124",
+        terminal=True,
+        note="It takes the same end cover as the DN-Q12B-2-2-A, and closes a group of those.",
+    ),
+    RailPart(
+        "DN-G10",
+        width=7.0,
+        above=29.0,
+        below=29.0,
+        depth=36.5,
+        rail="worked out",  # 58 high, and the same on both sides
+        what="Terminal block, ground",
+        source=_2D.format("DN-G10"),
+        terminal=True,
+    ),
+    RailPart(
+        "DN-F10MN",
+        width=10.4,
+        above=32.9,
+        below=34.9,
+        depth=44.0,  # 49.5 overall. The part behind the rail's face is scaled.
+        rail="scaled",
+        what="Fuse holder",
+        source=_2D.format("DN-F10MN"),
+        terminal=True,
+        note="The drawing doesn't say which end is up. This assumes that the lever is up.",
+    ),
+    RailPart(
+        "787-1668-106-000",
+        width=42.0,
+        above=63.5,
+        below=63.5,
+        depth=146.9,  # 154.9 overall, less the 8.0 that reaches behind the rail's face
+        rail="printed",
+        what="Electronic circuit breaker, 8 channels",
+        source=_2D.format("787-1668-106-000"),
+    ),
+    RailPart(
+        "PSB24-120S",
+        width=50.0,
+        above=60.5,
+        below=60.5,
+        depth=118.0,  # 116.0, plus about 2 between the body and the rail's face (scaled)
+        rail="printed",
+        what="Power supply, 24 VDC",
+        source=_2D.format("PSB24-120S"),
+        gaps=Gaps(
+            above=50,
+            below=50,
+            beside=20,
+            source=_ADC + "manuals/psxinstall/psb24-120s.pdf, page 1",
+        ),
+        heat=True,
+        clip=5.0,
+    ),
+    RailPart(
+        "011419-00",
+        width=33.0,
+        above=30.8,
+        below=30.2,
+        depth=35.1,
+        rail="printed",
+        what="Thermostat",
+        source=_2D.format("011419-00"),
+    ),
+    RailPart(
+        "FAZ-C20/3-NA",
+        width=53.1,
+        above=52.5,
+        below=52.5,
+        depth=67.5,  # 73.0 overall, less the 5.5 that reaches behind the rail's face
+        rail="scaled",
+        what="Circuit breaker, 3-pole, 20 A",
+        source=_2D.format("FAZ-C20-3-NA"),
+    ),
+    RailPart(
+        "FAZ-C5/2-NA",
+        width=35.4,
+        above=52.5,
+        below=52.5,
+        depth=67.5,
+        rail="scaled",
+        what="Circuit breaker, 2-pole, 5 A",
+        source=_2D.format("FAZ-C5-2-NA"),
+    ),
+    RailPart(
+        "SE2-SW5U",
+        width=29.6,
+        above=60.0,
+        below=54.5,
+        depth=70.5,  # 68.0, plus about 2.5 between the body and the rail's face (scaled)
+        rail="printed",
+        what="Ethernet switch, 5 ports",
+        source=_2D.format("SE2-SW5U"),
+        note="Without the 2.0 that a terminal reaches above the body.",
+    ),
+    RailPart(
+        "MOSAIC-M1",
+        width=22.6,
+        above=56.8,
+        below=56.8,
+        depth=106.8,  # 113.6 overall. The part behind the rail's face is scaled.
+        rail="printed",
+        what="Safety controller",
+        source=_2D.format("MOSAIC-M1"),
+        locks="MOSAIC",
+        note="With its plugs. The body reaches 49.5.",
+    ),
+    RailPart(
+        "MOSAIC-MOR4S8",
+        width=22.6,
+        above=56.8,
+        below=56.8,
+        depth=106.8,
+        rail="printed",
+        what="Safety relay module",
+        source=_2D.format("MOSAIC-MOR4S8"),
+        locks="MOSAIC",
+    ),
+    RailPart(
+        "PS-AMC4",
+        width=196.2,
+        above=50.2,
+        below=50.2,
+        depth=53.1,  # 57.4 overall. The part behind the rail's face is scaled.
+        rail="scaled",
+        what="Motion controller, 4 axes",
+        source=_2D.format("PS-AMC4"),
+        gaps=_AMC_GAPS,
+        clip=14.4,
+        note="Without the four screw tabs, which reach 14.4 past the body at the top and the bottom. "
+        "129.1 is printed over the tabs.",
+    ),
+    RailPart(
+        "P1-RX",
+        width=23.1,
+        above=36.9,
+        below=40.1,
+        depth=85.8,  # 90.6 overall. The part behind the rail's face is scaled.
+        rail="scaled",
+        what="Remote I/O base controller",
+        source=_2D.format("P1-RX"),
+        gaps=_P1_GAPS,
+        locks="P1000",
+        clip=6.7,
+        note="Without the screw tab, which reaches 8.9 above the body.",
+    ),
+    *(
+        RailPart(
+            name,
+            width=17.2,
+            above=36.9,
+            below=40.1,
+            depth=77.8,
+            rail="scaled",
+            what=what,
+            source=_2D.format(name),
+            gaps=_P1_GAPS,
+            locks="P1000",
+            clip=6.7,
+            note="The body is as high as that of the P1-RX, which prints 77.0. The plug to the next "
+            "module reaches into it, so the width is that of the body.",
+        )
+        for name, what in (
+            ("P1-15CDD2", "Digital input and output module"),
+            ("P1-4ADL2DAL-1", "Analog input and output module"),
+        )
+    ),
 )
+
+
+def _corners(width: float, height: float, across: float, down: float) -> tuple:
+    """Four holes, centered on the body."""
+    x, y = (width - across) / 2, (height - down) / 2
+    return tuple((i, j) for j in (y, y + down) for i in (x, x + across))
+
 
 _PANEL_PARTS = (
     PanelPart(
@@ -300,13 +528,44 @@ _PANEL_PARTS = (
         width=82.6,
         height=135.1,
         depth=111.0,
-        holes=(66.8, 63.5),
+        holes=_corners(82.6, 135.1, across=66.8, down=63.5),
         slot=(5.6, 11.2),
         what="Transformer",
         source=_ADC + "specs/oldspec/hpsxformers480240mli_2026_09_23.pdf, page tTXF-11",
         heat=True,
         note="With both finger guards. It is 103.1 high and 90.4 deep without them. The maker's 3D "
         "model shows the slots centered on the body without guards. We take the guards as even.",
+    ),
+    PanelPart(
+        "BW125JAGU-3P040SB",
+        width=90.0,
+        height=171.0,
+        depth=95.0,
+        holes=((29.9, 19.5), (60.1, 151.5)),  # 30.2 across and 132 down, centered
+        slot=(4.5, 4.5),
+        what="Molded case circuit breaker, 40 A",
+        source=_2D.format("BW125JAGU-3P040SB"),
+        note="Without the insulation barriers, which reach 50 above and below, and come off.",
+    ),
+    PanelPart(
+        "SV2A-2075+SV2-CM-MODTCP",
+        width=71.0,
+        height=180.0,
+        depth=180.0,
+        holes=((44.5, 5.5), (8.2, 177.9)),  # the 5.5 from the top is scaled
+        slot=(5.0, 5.0),
+        what="Servo drive with its Ethernet module",
+        source=f"{_2D.format('SV2A-2075')}; {_2D.format('SV2-CM-MODTCP')}",
+        gaps=Gaps(
+            above=100,
+            below=80,
+            beside=20,  # between drives, for 50 C with a communication module
+            duct=50,
+            door=50,
+            source=_ADC + "manuals/sureservo2manual/ch2.pdf, page 2-4",
+        ),
+        heat=True,
+        note="The drive is 50.0 wide, and the module adds its 21.0 on the right.",
     ),
 )
 

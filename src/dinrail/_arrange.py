@@ -98,6 +98,7 @@ class _Solver:
     crowded: list[tuple[Rail, float]] = field(default_factory=list)
     clashes: list[tuple[Rail | Duct, float]] = field(default_factory=list)
     over: list[float] = field(default_factory=lambda: [0.0, 0.0])
+    screwed: list[tuple] = field(default_factory=list)  # to the panel: their places and neighbors
 
     def __post_init__(self) -> None:
         self.rules = GapRules(self.panel.margin)
@@ -107,6 +108,7 @@ class _Solver:
         size = (panel.width - 2 * m, panel.height - 2 * m)
         edges: tuple[Neighbors, Neighbors] = (("edge",), ("edge",))
         self._place(panel.body, (m, m), size, (edges, edges))
+        self._around_screwed()
         for bolt in panel.bolts:
             self.placed = [_clear(p, bolt, self._up) for p in self.placed]
         return Layout(
@@ -310,6 +312,7 @@ class _Solver:
             self._overflow(axis, -spare)
             corner.append(start[axis] + before + max(0.0, spare) / 2)
         self.placed.append(Placed(node, corner[X], corner[Y], *body))
+        self.screwed.append((self.placed[-1], sides))
 
     def _place_box(self, box: Box, start, size, sides) -> None:
         axis, other = box.along, 1 - box.along
@@ -438,11 +441,12 @@ class _Solver:
             self.over[axis] = max(self.over[axis], amount)
 
     def _record(
-        self, rail: Rail, device: Device, side: Side, free: float, others: Neighbors
+        self, rail: Rail | None, device: Device, side: Side, free: float, others: Neighbors
     ) -> None:
         if not others:
             return  # The neighbor counts this gap.
         part, rules = device.part, self.rules
+        spacing = rail.spacing if rail else self.panel.spacing
         self.clearances.append(
             Clearance(
                 rail,
@@ -450,10 +454,33 @@ class _Solver:
                 side,
                 free,
                 need=max(rules.need(part, side, o) for o in others),
-                asked=rules.between(part, side, rail.spacing, others),
+                asked=rules.between(part, side, spacing, others),
                 maker=max((rules.maker(part, side, o) or 0.0) for o in others),
+                spacing=spacing,
             )
         )
+
+    def _around_screwed(self) -> None:
+        """The free space around the parts that are screwed to the panel. It goes to the nearest item
+        on each side, past any spacer, so everything has to have its place first.
+        """
+        for placed, sides in self.screwed:
+            device = placed.item
+            assert isinstance(device, Device)
+            for axis, names in ((X, ENDS), (Y, UPRIGHT)):
+                low, high = _along(placed, axis)
+                margin, end = self.panel.margin, (self.panel.width, self.panel.height)[axis]
+                before, after = low - margin, end - margin - high  # if nothing is on that side
+                beside = [
+                    _along(q, axis)
+                    for q in self.placed
+                    if q is not placed and _overlap(_along(q, 1 - axis), _along(placed, 1 - axis))
+                ]
+                middle = (low + high) / 2
+                before = min((low - b for a, b in beside if (a + b) / 2 < middle), default=before)
+                after = min((a - high for a, b in beside if (a + b) / 2 > middle), default=after)
+                for name, free, others in zip(names, (before, after), sides[axis], strict=True):
+                    self._record(None, device, name, free, others)
 
     def _tallest(self) -> tuple[float, Device] | None:
         """The height of the rail that takes the most, and the device that causes it."""
@@ -480,6 +507,17 @@ class _Solver:
 
 
 T = TypeVar("T", Placed, Clearance)
+
+
+def _along(placed: Placed, axis: int) -> tuple[float, float]:
+    """Where an item starts and ends along an axis."""
+    if axis == X:
+        return placed.x, placed.x + placed.width
+    return placed.y, placed.y + placed.height
+
+
+def _overlap(a: tuple[float, float], b: tuple[float, float]) -> bool:
+    return a[0] < b[1] - NEAR and b[0] < a[1] - NEAR
 
 
 def _even(record: T) -> T:

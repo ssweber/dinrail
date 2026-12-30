@@ -71,13 +71,11 @@ def decimal(layout: Layout, mm: float) -> str:
 
 
 def holes_of(placed: Placed) -> list[tuple[float, float]]:
-    """The centers of the slots of a part that is screwed to the panel."""
+    """The centers of the holes of a part that is screwed to the panel."""
     part = placed.item.part if isinstance(placed.item, Device) else None
     if not isinstance(part, PanelPart):
         return []
-    x, y = placed.x + placed.width / 2, placed.y + placed.height / 2
-    across, down = part.holes
-    return [(x + i * across / 2, y + j * down / 2) for j in (-1, 1) for i in (-1, 1)]
+    return [(placed.x + x, placed.y + y) for x, y in part.holes]
 
 
 def cuts(layout: Layout) -> list[Row]:

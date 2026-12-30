@@ -8,7 +8,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Literal
 
-from ._tree import BackPanel, Device, Duct, Rail, Site, X
+from ._tree import BackPanel, Device, Duct, Rail, Site, Spacing, X
 
 Item = Duct | Rail | Device
 Side = Literal["above", "below", "left", "right"]
@@ -36,20 +36,21 @@ class Placed:
 
 @dataclass(frozen=True)
 class Clearance:
-    """The free space on one side of a device on a rail, next to what it should be."""
+    """The free space on one side of a device, next to what it should be."""
 
-    rail: Rail
+    rail: Rail | None  # None for a part that is screwed to the panel
     device: Device
     side: Side  # of the part, so it turns with the part on a vertical rail
     free: float  # less than 0 if the device reaches into its neighbor
     need: float  # the part can't be used with less
-    asked: float  # by the spacing of the rail
+    asked: float  # by the spacing
     maker: float  # what the maker recommends, or 0
+    spacing: Spacing  # what `asked` goes by
 
     @property
     def where(self) -> str:
         """Which side of the device this is on the panel. A vertical rail turns it clockwise."""
-        return (_FLAT if self.rail.along == X else _TURNED)[_SIDES.index(self.side)]
+        return (_TURNED if self.rail and self.rail.along != X else _FLAT)[_SIDES.index(self.side)]
 
 
 @dataclass(frozen=True)

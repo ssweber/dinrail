@@ -148,6 +148,7 @@ class Rail(_Block):
     at: float | None
     spacing: Spacing  # in mm
     brackets: bool
+    bracket: RailPart  # which end bracket
     grow: float = 0
     items: list[Device | Spacer] = field(default_factory=list)
 
@@ -167,7 +168,7 @@ class Rail(_Block):
         trace: TracebackType | None,
     ) -> None:
         if kind is None and self.brackets:
-            self.items = _with_brackets(self.items, self.spacing, _panel().margin)
+            self.items = _with_brackets(self, _panel().margin)
         super().__exit__(kind, error, trace)
 
 
@@ -190,7 +191,7 @@ class BackPanel(_Block):
 
     Each group of devices that touch gets an end bracket at both ends, and so does each group of
     terminals. `brackets=False` leaves them out, here or on one rail, and `bracket()` places one by
-    hand.
+    hand. `brackets="DN-EB35"` uses that one in place of the KN-EB3.
 
     `bolts` is how far the bolt in each corner is from both edges, for a panel that dinrail doesn't
     know. `title`, `drawing`, `revision` and `date` are text for the title block, printed as you write
@@ -208,7 +209,7 @@ class BackPanel(_Block):
         spacing: str | Spacing = "normal",
         grid: float | None = None,
         cut_short: float | None = None,
-        brackets: bool = True,
+        brackets: bool | str = True,
         bolts: float | None = None,
         title: str = "",
         drawing: str = "",
@@ -254,7 +255,7 @@ class BackPanel(_Block):
         self.grid = _not_negative("grid", GRID[units] if grid is None else grid) * UNITS[units]
         short = CUT_SHORT[units] if cut_short is None else cut_short
         self.cut_short = _not_negative("cut_short", short) * UNITS[units]
-        self.brackets = brackets
+        self.brackets, self.bracket = _brackets(brackets, END_BRACKET)
         self.title = title
         self.notes = (notes,) if isinstance(notes, str) else tuple(notes)
         self.stated = {"Drawing": drawing, "Revision": revision, "Date": date}
@@ -309,7 +310,7 @@ def dinrail(
     vertical: bool = False,
     at: float | None = None,
     spacing: str | Spacing | None = None,
-    brackets: bool | None = None,
+    brackets: bool | str | None = None,
     grow: float = 0,
 ) -> Rail:
     """A DIN rail, with the devices inside clipped onto it.
@@ -327,6 +328,7 @@ def dinrail(
         raise LayoutError(f"dinrail only knows rail that is 35 mm wide, not {type!r}.")
     panel = _panel()
     unit = UNITS[panel.units]
+    held, which = _brackets(panel.brackets if brackets is None else brackets, panel.bracket.part)
     return _add(
         Rail(
             _site(),
@@ -336,7 +338,8 @@ def dinrail(
             length=None if length is None else _positive("length", length) * unit,
             at=None if at is None else _not_negative("at", at) * unit,
             spacing=panel.spacing if spacing is None else _spacing(spacing, panel.units),
-            brackets=panel.brackets if brackets is None else brackets,
+            brackets=held,
+            bracket=which,
             grow=_not_negative("grow", grow),
         )
     )
@@ -373,24 +376,32 @@ def bracket() -> None:
     have put your own.
     """
     _panel()
-    if not isinstance(_stack[-1], Rail):
+    rail = _stack[-1]
+    if not isinstance(rail, Rail):
         raise LayoutError("A bracket clips onto a rail. Put it inside `with dinrail():`.")
-    _add(_end_bracket(_site()))
+    _add(_end_bracket(rail.bracket, _site()))
 
 
-def _end_bracket(site: Site) -> Device:
-    return Device("", PARTS[END_BRACKET], END_BRACKET, 1, site)
+def _brackets(value: bool | str, usual: str) -> tuple[bool, RailPart]:
+    """If dinrail adds end brackets, and which one."""
+    name = value if isinstance(value, str) else usual
+    part = PARTS.get(name)
+    if not isinstance(part, RailPart) or not part.bracket:
+        raise LayoutError(f"brackets must be True, False or an end bracket, not {value!r}.")
+    return bool(value), part
 
 
-def _with_brackets(
-    items: list[Device | Spacer], spacing: Spacing, margin: float
-) -> list[Device | Spacer]:
+def _end_bracket(part: RailPart, site: Site) -> Device:
+    return Device("", part, part.part, 1, site)
+
+
+def _with_brackets(rail: Rail, margin: float) -> list[Device | Spacer]:
     """Put end brackets where devices could slide: at the ends of the rail, beside a spacer, beside
     terminals, and in a gap that a maker asks for.
     """
     from ._gaps import Face, GapRules, width_of
 
-    rules = GapRules(margin)
+    rules, items, spacing = GapRules(margin), rail.items, rail.spacing
     out: list[Device | Spacer] = []
     last: Device | None = None
     between: list[Device | Spacer] = []  # spacers and your own brackets, since the last device
@@ -406,9 +417,9 @@ def _with_brackets(
                 return between
             here = Face(after.part, "right", spacing)
             gap = rules.between(before.part, "left", spacing, (here,))
-            one = _end_bracket(site)
+            one = _end_bracket(rail.bracket, site)
             if gap > width_of(one):
-                return [one, _end_bracket(site)]
+                return [one, _end_bracket(rail.bracket, site)]
             terminals = any(
                 isinstance(d.part, RailPart) and d.part.terminal for d in (after, before)
             )
@@ -416,9 +427,9 @@ def _with_brackets(
         first = after and not (between and is_bracket(between[0]))
         final = before and not (between and is_bracket(between[-1]))
         return [
-            *([_end_bracket(site)] if first else []),
+            *([_end_bracket(rail.bracket, site)] if first else []),
             *between,
-            *([_end_bracket(site)] if final else []),
+            *([_end_bracket(rail.bracket, site)] if final else []),
         ]
 
     for item in items:
