@@ -25,7 +25,6 @@ X, Y = 0, 1
 UNITS = {"in": INCH, "mm": 1.0}
 MARGIN = {"in": 1.0, "mm": 25.0}
 RAIL_WIDTH = 35.0
-SHOP_GAP = 2 * INCH  # above and below a part whose maker publishes no gap
 BOLT_ROOM = 0.5 * INCH  # kept free around the center of a bolt, for its nut
 
 _PACKAGE = str(Path(__file__).parent)
@@ -33,6 +32,27 @@ _PACKAGE = str(Path(__file__).parent)
 
 class LayoutError(ValueError):
     """A value that has no meaning, or a call in a place where it can't be."""
+
+
+@dataclass(frozen=True)
+class Spacing:
+    """How a shop spaces its parts, in the panel's unit.
+
+    `duct` is the space above and below a part, up to the duct. `terminals` is the same for terminal
+    blocks. With `makers`, a maker's recommendation comes first, and these numbers are for the parts
+    that have none. Without it, these numbers win, and dinrail lists the recommendations that they
+    go under. The space that a part needs to be used is always kept.
+    """
+
+    duct: float
+    terminals: float
+    makers: bool = True
+
+
+SPACINGS = {
+    "in": {"normal": Spacing(2, 1.5), "tight": Spacing(1, 1, makers=False)},
+    "mm": {"normal": Spacing(50, 40), "tight": Spacing(25, 25, makers=False)},
+}
 
 
 @dataclass(frozen=True)
@@ -111,6 +131,7 @@ class Rail(_Block):
     along: int
     length: float | None
     at: float | None
+    spacing: Spacing  # in mm
     grow: float = 0
     items: list[Device | Spacer] = field(default_factory=list)
 
@@ -130,7 +151,7 @@ class BackPanel(_Block):
 
     Give the part number of a panel that dinrail knows, such as `BackPanel("NP2424")`, or its
     `width` and `height`. `margin` stays free along every edge: 1 in, or 25 mm with `units="mm"`.
-    `gap` is the space above and below a part whose maker publishes none: 2 in.
+    `spacing` is "normal", "tight" or a `Spacing` of your own.
     """
 
     def __init__(
@@ -141,7 +162,7 @@ class BackPanel(_Block):
         height: float | None = None,
         units: str = "in",
         margin: float | None = None,
-        gap: float | None = None,
+        spacing: str | Spacing = "normal",
     ) -> None:
         super().__init__(_site())
         if _stack:
@@ -173,7 +194,7 @@ class BackPanel(_Block):
             self.height = _positive("height", height) * UNITS[units]
         self.margin = _not_negative("margin", MARGIN[units] if margin is None else margin)
         self.margin *= UNITS[units]
-        self.gap = SHOP_GAP if gap is None else _not_negative("gap", gap) * UNITS[units]
+        self.spacing = _spacing(spacing, units)
         self.body = Box(self.site, along=Y)
 
     def layout(self) -> Layout:
@@ -209,18 +230,20 @@ def dinrail(
     length: float | None = None,
     vertical: bool = False,
     at: float | None = None,
+    spacing: str | Spacing | None = None,
     grow: float = 0,
 ) -> Rail:
     """A DIN rail, with the devices inside clipped onto it.
 
     `type` is the rail's width and height in mm. Without a `length`, the rail fills the space that it
     has. `at` pins its centerline, from the top of the panel, or from the left if it is `vertical`.
-    `grow` adds room above and below it.
+    `spacing` is for this rail only, in place of the panel's. `grow` adds room above and below it.
     """
     width, height = _size("A rail", type, "35x7.5")
     if width != RAIL_WIDTH:
         raise LayoutError(f"dinrail only knows rail that is 35 mm wide, not {type!r}.")
-    unit = UNITS[_panel().units]
+    panel = _panel()
+    unit = UNITS[panel.units]
     return _add(
         Rail(
             _site(),
@@ -229,6 +252,7 @@ def dinrail(
             along=Y if vertical else X,
             length=None if length is None else _positive("length", length) * unit,
             at=None if at is None else _not_negative("at", at) * unit,
+            spacing=panel.spacing if spacing is None else _spacing(spacing, panel.units),
             grow=_not_negative("grow", grow),
         )
     )
@@ -262,6 +286,21 @@ def spacer(size: float | None = None, *, grow: float | None = None) -> None:
     share = (1 if size is None else 0) if grow is None else _not_negative("grow", grow)
     fixed = 0 if size is None else _not_negative("size", size) * unit
     _add(Spacer(fixed, share, _site()))
+
+
+def _spacing(value: str | Spacing, units: str) -> Spacing:
+    """The spacing by its name or as it is, in mm."""
+    if isinstance(value, str):
+        named = SPACINGS[units].get(value)
+        if named is None:
+            raise LayoutError(f'spacing must be "normal", "tight" or a Spacing, not {value!r}.')
+        value = named
+    unit = UNITS[units]
+    return Spacing(
+        _not_negative("duct", value.duct) * unit,
+        _not_negative("terminals", value.terminals) * unit,
+        value.makers,
+    )
 
 
 def _panel() -> BackPanel:

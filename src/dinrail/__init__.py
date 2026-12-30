@@ -2,8 +2,18 @@
 
 from importlib.metadata import version
 
-from ._tree import BackPanel, LayoutError, column, device, dinrail, duct, row, spacer
+from ._tree import BackPanel, LayoutError, Spacing, column, device, dinrail, duct, row, spacer
 
 __version__ = version("dinrail")
 
-__all__ = ["BackPanel", "LayoutError", "column", "device", "dinrail", "duct", "row", "spacer"]
+__all__ = [
+    "BackPanel",
+    "LayoutError",
+    "Spacing",
+    "column",
+    "device",
+    "dinrail",
+    "duct",
+    "row",
+    "spacer",
+]
