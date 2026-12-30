@@ -38,11 +38,15 @@ classifiers = [
 
 dependencies = []
 
+[project.optional-dependencies]
+dxf = ["ezdxf>=1.4"]
+
 
 # ---- Dev dependencies ----
 
 [dependency-groups]
 dev = [
+    "ezdxf>=1.4",
     "pytest>=8.3.5",
     "ruff>=0.16.0",
     "ty>=1.0",

@@ -45,6 +45,12 @@ Open `pump.svg` in a browser:
 
 [![The pump panel, with its dimensions, parts and cut list](images/pump.svg)](images/pump.svg)
 
+Name it `pump.pdf` to print it on 11 x 17 in paper, or on A3 for a panel in mm. Name it `pump.dxf` for CAD, in full size. A DXF needs one more package:
+
+```bash
+pip install "dinrail[dxf]"
+```
+
 `save_lists` writes the cuts, the parts and the holes as CSV files.
 
 ## Choose the size

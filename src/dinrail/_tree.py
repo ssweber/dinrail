@@ -271,23 +271,24 @@ class BackPanel(_Block):
         return replace(layout, findings=check(layout))
 
     def save(self, path: str | Path) -> Layout:
-        """Write the drawing as SVG, print the findings, and return the layout."""
+        """Write the drawing, print the findings, and return the layout. The end of the name picks the
+        format: .svg, .pdf or .dxf.
+        """
         from ._draw import scene_of
-        from ._svg import as_svg
+        from ._files import write
 
         layout = self.layout()
-        Path(path).write_text(as_svg(scene_of(layout)), encoding="utf-8", newline="\n")
+        write(scene_of(layout), path, self.units)
         for finding in layout.findings:
             print(finding, file=sys.stderr)
         return layout
 
     def save_sizes(self, path: str | Path) -> None:
-        """Draw the layout on this panel, and beside it on the next two common sizes, as SVG."""
+        """Draw the layout on this panel, and beside it on the next two common sizes."""
         from ._draw import sizes_of
-        from ._svg import as_svg
+        from ._files import write
 
-        svg = as_svg(sizes_of(self.layout()))
-        Path(path).write_text(svg, encoding="utf-8", newline="\n")
+        write(sizes_of(self.layout()), path, self.units)
 
     def save_lists(self, path: str | Path) -> None:
         """Write the cut list, the parts and the holes as CSV.
@@ -357,13 +358,12 @@ class Door(_Block):
         return arrange_door(self)
 
     def save(self, path: str | Path) -> DoorLayout:
-        """Write the drawing as SVG, print the findings, and return the layout."""
+        """Write the drawing as .svg, .pdf or .dxf, print the findings, and return the layout."""
         from ._draw_door import scene_of_door
-        from ._svg import as_svg
+        from ._files import write
 
         layout = self.layout()
-        svg = as_svg(scene_of_door(layout))
-        Path(path).write_text(svg, encoding="utf-8", newline="\n")
+        write(scene_of_door(layout), path, self.units)
         for finding in layout.findings:
             print(finding, file=sys.stderr)
         return layout
