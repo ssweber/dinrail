@@ -329,3 +329,8 @@ def test_a_door_without_tables_is_only_the_drawing():
     said = [s.text for s in scene_of_door(layout, tables=False).shapes if isinstance(s, Text)]
     assert {"PB1", "20 wide", "10 high"} <= set(said)
     assert not {"Door", "Parts", "Cutouts, by their centers"} & set(said)
+
+
+def test_a_panel_that_is_larger_than_the_door_has_a_warning():
+    assert texts(door_with(panel_with(width=20), depth=7, width=16), "warning")
+    assert not texts(door_with(panel_with(width=20), depth=7, width=20), "warning")

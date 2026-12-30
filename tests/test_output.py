@@ -604,3 +604,9 @@ def test_the_styles_of_an_svg_stay_inside_it(panel, tmp_path):
     rules = svg.split("<style>")[1].split("</style>")[0].splitlines()
     assert 'class="dinrail"' in svg
     assert all(rule.startswith(".dinrail ") for rule in rules)
+
+
+def test_an_svg_holds_no_character_that_xml_forbids():
+    with BackPanel(width=20, height=20, title="Pump\x07 1") as panel:
+        pass
+    assert "Pump\ufffd 1" in words(panel.layout())
