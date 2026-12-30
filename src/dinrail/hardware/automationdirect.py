@@ -135,6 +135,23 @@ _ON_RAIL = (
         "The battery holder lifts out of the top, about 26 high, so the antenna's space covers it. "
         "9.5 below is the plug of the 24 VDC supply.",
     ),
+    *(
+        PowerSupply(
+            name,
+            units="mm",
+            width=34.9,
+            height=85.0,
+            center=44.3,
+            depth=85.0,  # 75.0 + 13.5 overall. The part behind the rail's face is scaled.
+            center_from="scaled",
+            what=f"CLICK power supply, {amps} A",
+            locks="CLICK",  # "designed to attach to the left side of the CLICK PLC case", page 3-16
+            source=_2D.format(name.lower()),
+            gaps=_CLICK_GAPS,
+            clip=4.0,
+        )
+        for name, amps in (("C0-00AC", "0.5"), ("C0-01AC", "1.3"))
+    ),
     PlcCard(
         "C0-04THM",
         units="mm",

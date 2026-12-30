@@ -111,11 +111,13 @@ with BackPanel(width=28, height=27) as panel:
                     bracket()
                     device("CB1", part="GMCB-3D-1")
                     device("PWS1", part="PSR-24-120-3")
+                    device("PLC1", part="C0-10DD2E-D")
+                    device("AI2", part="C0-04THM")
                 device("T1", part="PH50MLI")        # not on a rail: screwed to the panel
             duct("1.5x3")
             with dinrail("35x7.5", grow=1):
-                device("PLC1", part="C0-10DD2E-D")
-                device("AI2", part="C0-04THM")
+                device("R5-8", part="RS4N-DE")
+                device("C1", part="SC-E04P-24VAC")
             duct("1.5x3")
         duct("1.5x3")
         with dinrail(vertical=True):                # field terminals
@@ -207,7 +209,7 @@ A mistake becomes a finding with `file:line` and a fix, as in ferrule. The drawi
 - `center` is from the top of a part down to the middle of the rail, and `height` is the whole part. That is how people measure one. A part without a `center` is drawn with the rail halfway up, and a warning on the sheet names it. The parts that dinrail ships always have one.
 - Duct is only a width and a height, such as `duct("1.5x3")`, in the panel's unit. It needs no part data.
 - Check the part number on the drawing itself. The file for T1E-1530G duct holds the drawing of T1E-1015.
-- A part also says whether it gives off heat, because its neighbors' gaps depend on that.
+- A part also says whether it gives off heat, because its neighbors' gaps depend on that. Transformers, drives, contactors and overloads do. A DC power supply doesn't: the CLICK manual asks for 3 in to "any heat producing device", and on the same page has the C0-00AC and C0-01AC supplies clip onto the PLC.
 - `dinrail.hardware.generic` has the types: a relay, a contactor, a terminal block, a transformer and so on. A type says how its parts behave, such as giving off heat, and never a size, because a typical size would be built from. Only `width` and `height` are required.
 - A type also has a look: a few light lines that stretch to the size, so that a breaker isn't a plain box. `poles=` and `ports=` change it, `look=` picks another, and `look=""` is a plain box. A look isn't the real part, so it shows no screws, and nothing is dimensioned to it.
 - `dinrail.hardware.automationdirect` has the parts that the examples use, and a layout names them by part number. It is an example of a file that a shop writes for itself, and uses only the public names.
