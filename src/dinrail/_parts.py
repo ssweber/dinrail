@@ -81,7 +81,6 @@ class RailPart:
     cover: Cover | None = None  # what closes the open side of a group of them
     bracket: bool = False  # an end bracket. No wire goes to it, so it asks for no space.
     heat: bool = False
-    kind: str = ""  # parts of one kind share a pair of end brackets. "" is a kind of its own.
     locks: str = ""  # modules that lock onto each other share this, and have no gap between them
     clip: float = 0.0  # how far a release clip or a plug reaches past `below`
     note: str = ""
@@ -140,7 +139,6 @@ _RAIL_PARTS = (
         depth=73.7,  # 79.2 overall, less the 5.5 that reaches behind the rail's face
         rail="scaled",
         what="Circuit breaker, 3-pole",
-        kind="breaker",
         source=_2D.format("GMCB-3D-1"),
         clip=6.3,
     ),
@@ -246,7 +244,6 @@ _RAIL_PARTS = (
         depth=79.1,  # 85.4 overall. The part behind the rail's face is scaled.
         rail="scaled",
         what="Interface relay, 24 V",
-        kind="relay",
         source=_2D.format("KPR-SCE-24VACDC-1"),
         note="The drawing doesn't say which end is up. This assumes the sprung foot is down.",
     ),
@@ -258,7 +255,6 @@ _RAIL_PARTS = (
         depth=28.3,
         rail="scaled",
         what="Relay module, 4 relays",
-        kind="relay",
         source=_2D.format("RS4N-DE"),
         clip=8.0,
         note="Without the two screw tabs, which reach 8.0 past the body at each end.",
@@ -293,7 +289,6 @@ _RAIL_PARTS = (
         depth=76.0,  # 91 on a rail 15 high
         rail="worked out",
         what="Contactor",
-        kind="contactor",
         source=_FUJI + ", page tMRC-57",
     ),
     RailPart(
@@ -304,7 +299,6 @@ _RAIL_PARTS = (
         depth=107.0,  # 76, plus 28 for the auxiliary block and about 3 for its actuator
         rail="scaled",
         what="Contactor, auxiliary block and overload",
-        kind="contactor",
         source=f"{_FUJI}, pages tMRC-57 and tMRC-59; {_2D.format('TK26E-005')}",
         heat=True,
         note="Fuji doesn't draw the contactor and the overload together. The body of the contactor "
@@ -427,7 +421,6 @@ _RAIL_PARTS = (
         depth=67.5,  # 73.0 overall, less the 5.5 that reaches behind the rail's face
         rail="scaled",
         what="Circuit breaker, 3-pole, 20 A",
-        kind="breaker",
         source=_2D.format("FAZ-C20-3-NA"),
     ),
     RailPart(
@@ -438,7 +431,6 @@ _RAIL_PARTS = (
         depth=67.5,
         rail="scaled",
         what="Circuit breaker, 2-pole, 5 A",
-        kind="breaker",
         source=_2D.format("FAZ-C5-2-NA"),
     ),
     RailPart(

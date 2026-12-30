@@ -54,13 +54,10 @@ def _ends_at(placed: Placed, other: Placed, axis: int, end: int) -> bool:
 
 
 def number(layout: Layout, mm: float) -> str:
-    """A size in the panel's unit, as the drawing prints it: 8 1/4 if a tape measure shows it."""
+    """A size in the panel's unit, as the drawing prints it: to 1/16 in, as on a tape measure."""
     if layout.panel.units == "mm":
         return f"{mm:.1f}".removesuffix(".0")
-    inches = mm / UNITS["in"]
-    steps = round(inches * 16)
-    if abs(inches - steps / 16) > 0.01:
-        return f"{inches:.2f}"
+    steps = floor(mm / UNITS["in"] * 16 + 0.5 + 1e-6)
     whole, rest = divmod(Fraction(steps, 16), 1)
     return " ".join(str(n) for n in (whole, rest) if n) or "0"
 

@@ -57,7 +57,7 @@ def tumbler():
 #
 # Terminals. Left: 23.4 + 38.1 = 61.5 = 2.42, up to 2.5. Right: 20.8 + 38.1 = 58.9 = 2.32, up to 2.375.
 # Across: 26 - 3 ducts of 1.5 - 4.875 = 16.625 for the two rows. Row 2 needs 369.7, plus the 3 in to
-#         the overload, less 2 of the 6 brackets in it.
+#         the overload, less 2 of the 4 brackets in it.
 
 
 def inches(*values):
@@ -79,7 +79,7 @@ def test_ducts_are_where_the_hand_calculation_puts_them(tumbler):
 
 def test_the_row_of_the_plc_keeps_heat_away_from_it(tumbler):
     card, starter = placed(tumbler, "AI2"), placed(tumbler, "C1")
-    assert starter.x - (card.x + card.width) == near(76.2 + 16.625 * 25.4 - 369.7 - 4 * BRACKET)
+    assert starter.x - (card.x + card.width) == near(76.2 + 16.625 * 25.4 - 369.7 - 2 * BRACKET)
 
 
 def test_devices_hang_from_the_line(tumbler):
@@ -105,9 +105,9 @@ def changed(old, new):
 def test_a_panel_that_is_too_small_says_what_it_needs():
     layout = changed("BackPanel(width=28, height=27", 'BackPanel("NP2424"')
     (error,) = texts(layout, "error")
-    # Across: 4.5 + 4.875 + 15.875 + 2. The devices of the lower rail take 369.7 mm and four more
-    # brackets, so 401.7 mm, which is 15.81 in. Down: 4.5 + 9.75 + 10 + 2.
-    assert "needs a back panel of 27.25 x 26.25 in, and this one is 21.00 x 21.00 in" in error
+    # Across: 4.5 + 4.875 + 15.25 + 2. The devices of the lower rail take 369.7 mm and two more
+    # brackets, so 385.7 mm, which is 15.19 in. Down: 4.5 + 9.75 + 10 + 2.
+    assert "needs a back panel of 26.63 x 26.25 in, and this one is 21.00 x 21.00 in" in error
     assert "takes 10.00 in, mostly for C1" in error
 
 
@@ -136,7 +136,7 @@ def test_a_device_added_in_free_space_moves_nothing(tumbler):
 def test_tight_spacing_saves_room_and_lists_what_it_goes_under():
     size = "BackPanel(width=28, height=27"
     layout = changed(size, 'BackPanel(width=10, height=10, spacing="tight"')
-    assert "needs a back panel of 26.25 x 21.38 in" in texts(layout, "error")[0]
+    assert "needs a back panel of 25.63 x 21.38 in" in texts(layout, "error")[0]
     layout = changed(size, 'BackPanel(width=27, height=21.5, spacing="tight"')
     (warning,) = texts(layout, "warning")
     # Half of the 0.125 that is left is less than a step of the grid, so the rail stays.
@@ -476,18 +476,21 @@ def tags_of(panel):
     return [d.tag or "|" for d in rail.devices]
 
 
-def test_each_group_of_terminals_gets_an_end_bracket_on_both_sides():
+def test_brackets_go_beside_a_space_and_where_you_put_them():
     with BackPanel(width=20, height=20) as panel, dinrail():
         device("CB1", part="GMCB-3D-1")
+        bracket()
         device("TB1", part="KN-T12GRY", count=4)
-        device("TB2", part="KN-T12GRY", count=2)  # shares the one between them
+        device("TB2", part="KN-T12GRY", count=2)  # touches TB1
         spacer(1)
         device("TB3", part="KN-T12GRY")
-    assert tags_of(panel) == ["|", "CB1", "|", "TB1", "|", "TB2", "|", "|", "TB3", "|"]
+    assert tags_of(panel) == ["|", "CB1", "|", "TB1", "TB2", "|", "|", "TB3", "|"]
     layout = panel.layout()
-    # 25.4 margin, the breaker of 54.4 and a bracket of 8 on both sides of it. The cover adds 1.3 to four terminals.
+    # 25.4 margin, the breaker of 54.4 and a bracket of 8 on both sides of it.
     assert placed(layout, "TB1").x == near(25.4 + 8 + 54.4 + 8)
+    # Each group has a cover of 1.3, also where two of them touch.
     assert placed(layout, "TB1").width == near(4 * 5 + 1.3)
+    assert placed(layout, "TB2").x == near(25.4 + 8 + 54.4 + 8 + 4 * 5 + 1.3)
     # The spacer of 1 in is between the brackets.
     after = placed(layout, "TB2").x + 2 * 5 + 1.3
     assert placed(layout, "TB3").x == near(after + 8 + 25.4 + 8)
@@ -522,8 +525,9 @@ CLICK, CARD, BREAKER, SUPPLY = "C0-10DD2E-D", "C0-04THM", "GMCB-3D-1", "PSR-24-1
     [
         ((CLICK, CARD, CARD), ["|", "D0", "D1", "D2", "|"]),  # they lock together, but can slide
         ((BREAKER, BREAKER), ["|", "D0", "D1", "|"]),
-        (("KPR-SCE-24VACDC-1", "RS4N-DE"), ["|", "D0", "D1", "|"]),  # both are relays
-        (("RS4N-DE", CLICK, CARD), ["|", "D0", "|", "D1", "D2", "|"]),  # two kinds
+        (("KPR-SCE-24VACDC-1", "RS4N-DE"), ["|", "D0", "D1", "|"]),
+        (("RS4N-DE", CLICK, CARD), ["|", "D0", "D1", "D2", "|"]),  # they touch
+        (("KN-T12GRY", BREAKER), ["|", "D0", "D1", "|"]),  # and so do terminals
         ((BREAKER, 2, BREAKER), ["|", "D0", "|", "|", "D2", "|"]),
         ((BREAKER, "|", BREAKER), ["|", "D0", "|", "D2", "|"]),
         ((BREAKER, "|", "|", BREAKER), ["|", "D0", "|", "|", "D3", "|"]),  # as a wider space
@@ -753,9 +757,8 @@ def test_the_amc_example_has_no_errors():
     path = Path(__file__).parents[1] / "examples" / "amc.py"
     layout = runpy.run_path(str(path))["panel"].layout()
     assert not texts(layout, "error")
-    # Their drawing has 21. Ours leaves the 20 mm that the power supply asks for on both sides of it,
-    # with a bracket at each end of the gap, and theirs has only one bracket there.
-    assert sum(getattr(p.item, "bracket", False) is True for p in layout.placed) == 23
+    # Their drawing has 21 end brackets too.
+    assert sum(getattr(p.item, "bracket", False) is True for p in layout.placed) == 21
     # The bracket between the switch and the safety modules, and the 2.00 in beside MC1.
     assert between_in(layout, "NET1", "SC1") == near(9)
     assert between_in(layout, "SC1-N2", "MC1") == near(50.8)

@@ -15,6 +15,7 @@ with BackPanel(width=28, height=27, title="Tumbler, example only") as panel:
             with row():
                 with dinrail():
                     device("TB1", part="KN-T12GRY", count=6)  # feeds the breaker
+                    bracket()
                     device("CB1", part="GMCB-3D-1")
                     device("PWS1", part="PSR-24-120-3")
                 device("T1", part="PH50MLI")  # screwed to the panel

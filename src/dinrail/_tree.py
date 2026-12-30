@@ -85,13 +85,14 @@ class Device:
     name: str
     count: int
     site: Site
+    label: str = ""  # what it is for, in a few words, for the drawing
 
     @property
     def bracket(self) -> bool:
         return isinstance(self.part, RailPart) and self.part.bracket
 
     @property
-    def label(self) -> str:
+    def called(self) -> str:
         """What a finding calls it."""
         return self.tag or "An end bracket"
 
@@ -189,9 +190,10 @@ class BackPanel(_Block):
     grows to reach it, and never shrinks. A rail or a duct that fits between two things is `cut_short`
     by 1/8 in or 3 mm, and its length is on the grid too. 0 turns either one off.
 
-    Each group of devices gets an end bracket at both ends. Breakers in a row are a group, and so are
-    relays, contactors, terminals with one tag, and modules that lock together, such as CLICKs. `brackets=False` leaves them out, here or on one rail, and `bracket()` places one by
-    hand. `brackets="DN-EB35"` uses that one in place of the KN-EB3.
+    dinrail adds an end bracket where there is space: at both ends of a rail, on both sides of a
+    spacer, and in a gap that a maker asks for. Between devices that touch, `bracket()` places one by
+    hand. `brackets=False` adds none, here or on one rail, and `brackets="DN-EB35"` uses that one in
+    place of the KN-EB3.
 
     `bolts` is how far the bolt in each corner is from both edges, for a panel that dinrail doesn't
     know. `title`, `drawing`, `revision` and `date` are text for the title block, printed as you write
@@ -358,22 +360,25 @@ def duct(size: str, *, at: float | None = None) -> None:
     _add(Duct(size, width * unit, height * unit, along, pin, _site()))
 
 
-def device(tag: str, *, part: str | RailPart | PanelPart | None = None, count: int = 1) -> None:
+def device(
+    tag: str, *, part: str | RailPart | PanelPart | None = None, count: int = 1, label: str = ""
+) -> None:
     """A device by its tag. It clips onto the rail that it is in. Outside a rail, it is screwed to
     the panel. `count` is for parts that stand side by side under one tag, such as terminals.
+    `label` says what it is for, such as "Motion controller", and is drawn with the tag.
     """
     if count < 1:
         raise LayoutError(f"count must be 1 or more, not {count!r}.")
     known = PARTS.get(part) if isinstance(part, str) else part
     name = part if isinstance(part, str) else part.part if part else ""
-    _add(Device(tag, known, name, count, _site()))
+    _add(Device(tag, known, name, count, _site(), label))
 
 
 def bracket() -> None:
     """An end bracket on a rail. Use it to hold a device, or as a small space between two of them.
 
-    dinrail adds one between devices of different kinds and at both ends of a row, and leaves the places alone where you
-    have put your own.
+    dinrail adds one only where there is space, and leaves the places alone where you have put your
+    own. Between devices that touch, it adds none.
     """
     _panel()
     rail = _stack[-1]
@@ -396,10 +401,10 @@ def _end_bracket(part: RailPart, site: Site) -> Device:
 
 
 def _with_brackets(rail: Rail, margin: float) -> list[Device | Spacer]:
-    """Put end brackets where devices could slide: at the ends of the rail, beside a spacer, between
-    devices of different kinds, beside terminals, and in a gap that a maker asks for.
+    """Put end brackets where devices could slide: at the ends of the rail, beside a spacer, and in
+    a gap that a maker asks for. Devices that touch have none between them.
     """
-    from ._gaps import Face, GapRules, one_group, width_of
+    from ._gaps import Face, GapRules, width_of
 
     rules, items, spacing = GapRules(margin), rail.items, rail.spacing
     out: list[Device | Spacer] = []
@@ -420,7 +425,7 @@ def _with_brackets(rail: Rail, margin: float) -> list[Device | Spacer]:
             one = _end_bracket(rail.bracket, site)
             if gap > width_of(one):
                 return [one, _end_bracket(rail.bracket, site)]
-            return [one] if gap or not one_group(after.part, before.part) else []
+            return [one] if gap else []
         first = after and not (between and is_bracket(between[0]))
         final = before and not (between and is_bracket(between[-1]))
         return [
