@@ -7,7 +7,7 @@ from xml.etree import ElementTree
 
 import pytest
 
-from dinrail import BackPanel, LayoutError, device, dinrail, duct, row, spacer
+from dinrail import BackPanel, LayoutError, Spacing, device, dinrail, duct, row, spacer
 
 EXAMPLE = Path(__file__).parent.parent / "examples" / "tumbler.py"
 STARTER = "SC-E04P-24VAC+SZ-A11T+TK26E"
@@ -54,8 +54,8 @@ def test_rails_are_where_the_hand_calculation_puts_them(tumbler):
     first, second, terminals = lines(tumbler)
     assert first == near(MARGIN + DUCT + 143.5)
     assert second == near(MARGIN + DUCT + 244.0 + DUCT + 12.35 + 120.6)
-    # From the right: the margin, a duct, and the terminals' 20.8 + 50.8.
-    assert terminals == near(685.8 - MARGIN - DUCT - 71.6)
+    # From the right: the margin, a duct, and the terminals' 20.8 + 38.1.
+    assert terminals == near(685.8 - MARGIN - DUCT - 58.9)
 
 
 def test_ducts_are_where_the_hand_calculation_puts_them(tumbler):
@@ -66,8 +66,8 @@ def test_ducts_are_where_the_hand_calculation_puts_them(tumbler):
 
 def test_the_row_of_the_plc_keeps_heat_away_from_it(tumbler):
     card, starter = placed(tumbler, "AI2"), placed(tumbler, "C1")
-    # The rail has 635.0 - 3 ducts - 145.8 for the terminals = 374.9, and its devices need 369.7.
-    assert starter.x - (card.x + card.width) == near(76.2 + 374.9 - 369.7)
+    # The rail has 635.0 - 3 ducts - 120.4 for the terminals = 400.3, and its devices need 369.7.
+    assert starter.x - (card.x + card.width) == near(76.2 + 400.3 - 369.7)
 
 
 def test_devices_hang_from_the_line(tumbler):
@@ -93,8 +93,8 @@ def changed(old, new):
 def test_a_panel_that_is_too_small_says_what_it_needs():
     layout = changed("BackPanel(width=27, height=27)", 'BackPanel("NP2424")')
     (error,) = texts(layout, "error")
-    # 629.8 + 50.8 across, and 610.3 + 50.8 down.
-    assert "needs a back panel of 26.80 x 26.03 in, and this one is 21.00 x 21.00 in" in error
+    # 604.4 + 50.8 across, and 610.3 + 50.8 down.
+    assert "needs a back panel of 25.80 x 26.03 in, and this one is 21.00 x 21.00 in" in error
     assert "takes 9.92 in, mostly for C1" in error
 
 
@@ -107,6 +107,82 @@ def test_a_device_added_in_free_space_moves_nothing(tumbler):
     after = spots(changed(supply, supply + '; device("CB2", part="GMCB-3D-1")'))
     assert after.pop("CB2")
     assert after == spots(tumbler)
+
+
+# ---- Spacing ----
+#
+# Tight has 25.4 above and below every part.
+# Row 1: T1 needs 135.1 + 50.8 = 185.9, more than the PSR's 124.0 + 50.8.
+# Row 2: R4 reaches 49.3 above, so 74.7. The overload reaches 80.6 below, so 106.0.
+# Down:   114.3 + 185.9 + 180.7 + 50.8 = 531.7.
+# Across: 114.3 + 369.7 + the terminals' 44.2 + 50.8, + 50.8 = 629.8. The heat gaps stay.
+
+
+def test_tight_spacing_saves_room_and_lists_what_it_goes_under():
+    size = "BackPanel(width=27, height=27"
+    layout = changed(size, 'BackPanel(width=10, height=10, spacing="tight"')
+    assert "needs a back panel of 24.80 x 20.93 in" in texts(layout, "error")[0]
+    layout = changed(size, 'BackPanel(width=27, height=21, spacing="tight"')
+    (warning,) = texts(layout, "warning")
+    assert "PLC1 has 1.2" in warning and "of 3.00 in above it" in warning
+    assert "CB1" not in warning
+    assert not texts(layout, "error")
+
+
+def test_a_rail_can_have_its_own_spacing():
+    with BackPanel(width=20, height=20, spacing="tight") as panel:
+        duct("1x3")
+        with dinrail():
+            device("CB1", part="GMCB-3D-1")
+        duct("1x3")
+        with dinrail(spacing="normal"):
+            device("CB2", part="GMCB-3D-1")
+    first, second = lines(panel.layout())
+    assert first == near(MARGIN + 25.4 + 25.4 + 41.2)
+    assert second == near(first + 39.8 + 25.4 + 25.4 + 50.8 + 41.2)
+
+
+def test_a_shop_can_have_its_own_spacing_and_keep_the_makers():
+    with BackPanel(width=20, height=20, spacing=Spacing(duct=0.5, terminals=0.25)) as panel:
+        for i, part in enumerate(["GMCB-3D-1", "KN-T12GRY", "C0-10DD2E-D"]):
+            duct("1x3")
+            with dinrail():
+                device(f"X{i}", part=part)
+    layout = panel.layout()
+    ends = [p.y + p.height for p in ducts(layout)]
+    breaker, terminal, plc = (placed(layout, f"X{i}") for i in range(3))
+    assert breaker.y - ends[0] == near(12.7)
+    assert terminal.y - ends[1] == near(6.35)
+    assert plc.y - ends[2] == near(76.2)
+
+
+def test_no_spacing_goes_under_what_a_part_needs():
+    with BackPanel(width=20, height=20, spacing=Spacing(0, 0, makers=False)) as panel:
+        duct("1x3")
+        with dinrail():
+            device("ZL1", part="ZL-RTB20")
+        duct("1x3")
+    layout = panel.layout()
+    above, below = ducts(layout)
+    module = placed(layout, "ZL1")
+    assert module.y - (above.y + above.height) == near(19.0)
+    assert below.y - (module.y + module.height) == near(12.7)
+
+
+def test_a_pin_that_takes_what_a_part_needs_is_an_error():
+    with BackPanel(width=20, height=20) as panel:
+        duct("1x3")
+        with dinrail(at=4):
+            device("ZL1", part="ZL-RTB20")
+    # 101.6 down to the line, less 50.8 for the margin and the duct, less the 43.3 of the module.
+    assert texts(panel.layout(), "error") == [
+        "ZL1 has 0.30 in free above it, and its cable and wires can't do with less than 0.75 in."
+    ]
+
+
+def test_space_that_nobody_measured_is_mentioned(tumbler):
+    notes = texts(tumbler, "info")
+    assert any(n.startswith("Check PLC1 by hand: its battery door swings up above") for n in notes)
 
 
 # ---- Rules ----
@@ -292,6 +368,8 @@ def test_a_finding_names_the_line_of_the_layout_file():
         lambda: device("X1", count=0),
         lambda: BackPanel(width=1, height=1),
         lambda: row(grow=-1),
+        lambda: dinrail(spacing="cozy"),
+        lambda: dinrail(spacing=Spacing(-1, 1)),
     ],
 )
 def test_a_value_without_a_meaning_is_refused(call):
@@ -325,7 +403,7 @@ def test_the_drawing_is_full_size_and_always_the_same(tumbler, tmp_path, capsys)
     once = path.read_bytes()
     tumbler.panel.save(path)
     assert path.read_bytes() == once
-    assert "info: No maker's gap is known" in capsys.readouterr().err
+    assert "info: These have no maker's gap" in capsys.readouterr().err
     root = ElementTree.fromstring(once)
     width = float(root.attrib["width"].removesuffix("mm"))
     assert width == near(float(root.attrib["viewBox"].split()[2]))

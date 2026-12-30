@@ -52,10 +52,26 @@ The rules:
 
 - **A gap is the larger of what the two neighbors ask for**, not the sum.
 - **Each device sets its own distance from the rail to the duct**: its `above` plus its gap to a duct. The largest one on the rail decides. A tall device with a small gap and a short one with a large gap can come out the same.
-- **A part with no published gap uses the shop's default**: 2 in to duct, to be tuned with use, and none to its neighbors on the rail, so they butt together. You can set another value once for the whole layout. The drawing's notes list these parts.
+- **A part with no published gap uses the shop's default**: 2 in to duct, or 1.5 in for a terminal block, and none to its neighbors on the rail, so they butt together. The drawing's notes list these parts.
 - **A gap above or below a part counts up to the duct**, not only up to the next solid device. This is the safe reading of a maker's "free space", and it takes the most room.
 - **The end of a rail needs no gap to the duct beside it**, except where the maker asks for one.
-- **You can go tighter, and dinrail says so.** Many real panels are built at the minimum size. A stated gap wins over the recommendation, and each recommendation that it misses becomes a warning with both numbers.
+- **You can go tighter, and dinrail says so.** Many real panels are built at the minimum size. A stated spacing wins over the recommendation, and a warning lists each recommendation that it goes under, with both numbers.
+
+### Three kinds of space
+
+| Kind | Whose | Example |
+| --- | --- | --- |
+| `Needs` | the part's. Without it, a plug doesn't fit or a door doesn't open | the ZL-RTB20's cable and wires: 0.5 in, printed as "Required" |
+| `Gaps` | the maker's recommendation | CLICK: 3 in to duct |
+| `Spacing` | the shop's preference | 2 in to duct, 1.5 in for terminal blocks |
+
+- `BackPanel(..., spacing="tight")` chooses the spacing, and `dinrail(spacing=...)` changes it for one rail.
+- `"normal"` follows the makers, and has 2 in to duct and 1.5 in for terminal blocks where they say nothing.
+- `"tight"` is 1 in to duct for everything. It goes under the makers' recommendations above, below and next to a duct. It keeps their gaps between neighbors on a rail, so a PLC stays away from heat.
+- `Spacing(duct=1.5, terminals=1)` is a shop's own. It follows the makers unless it has `makers=False`.
+- **What a part needs is kept in every spacing.** Only a pinned rail can take it away, and that is an error.
+- Each part states its needs `above`, `below`, `left` and `right`. These are sides of the part, not of the panel, so they turn with it on a vertical rail.
+- Some makers show that something needs space, and give no number, such as the battery door on top of a CLICK. The part says so, and a note asks you to check it by hand.
 
 ## Depth: what the door brings with it
 

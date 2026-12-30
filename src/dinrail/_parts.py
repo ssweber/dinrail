@@ -37,6 +37,23 @@ class Gaps:
 
 
 @dataclass(frozen=True)
+class Needs:
+    """The free space without which a part can't be used, on each side of it. None: nothing known.
+
+    This isn't advice, as `Gaps` is. With less, a plug doesn't fit or a door doesn't open. The sides
+    are those of the part, so they turn with it on a vertical rail.
+    """
+
+    above: float | None = None
+    below: float | None = None
+    left: float | None = None
+    right: float | None = None
+    why: str = ""  # what needs the space, such as "its cable plug"
+    source: str = ""
+    unmeasured: str = ""  # something that needs space, but nobody has the number yet
+
+
+@dataclass(frozen=True)
 class RailPart:
     """A part that clips onto a 35 mm rail."""
 
@@ -48,6 +65,8 @@ class RailPart:
     rail: Literal["printed", "worked out", "scaled"]
     source: str
     gaps: Gaps = field(default_factory=Gaps)
+    needs: Needs = field(default_factory=Needs)
+    terminal: bool = False  # a terminal block, which has a spacing of its own
     heat: bool = False
     clip: float = 0.0  # how far a release clip or a plug reaches past `below`
     note: str = ""
@@ -119,6 +138,10 @@ _RAIL_PARTS = (
         rail="scaled",
         source=_2D.format("C0-10DD2E-D"),
         gaps=_CLICK_GAPS,
+        needs=Needs(
+            unmeasured="its battery door swings up above it",
+            source=_ADC + "manuals/c0userm/ch3.pdf, page 3-10",
+        ),
         clip=9.2,
         note="9.2 below is the plug of the 24 VDC supply.",
     ),
@@ -141,6 +164,7 @@ _RAIL_PARTS = (
         depth=36.9,  # 42.5 overall. The part behind the rail's face is scaled.
         rail="scaled",
         source=_2D.format("KN-T12GRY"),
+        terminal=True,
         note="Drawn with its sprung foot down. It can go on the rail either way up.",
     ),
     RailPart(
@@ -172,6 +196,16 @@ _RAIL_PARTS = (
         depth=45.3,  # 52.8 to the back of the 35 x 7.5 rail, less 7.5
         rail="scaled",
         source=_2D.format("ZL-RTB20"),
+        # 12.7 is printed, as "Cable/Wire Clearance: Required". 19 is the plug of a ZL-C0-CBL20,
+        # scaled by its 3.0 mm pins, and good to about 4 mm. A built panel shows 15 to 19.
+        needs=Needs(
+            above=19.0,
+            below=12.7,
+            why="its cable and wires",
+            source=_ADC
+            + "manuals/ziplinks_10_18/specsheets/ZL-RTB20_ZL-RTB40.pdf; "
+            + _2D.format("ZL-C0-CBL20"),
+        ),
         note="The drawing's labels for the 35 mm and 32 mm rails are swapped: the rail labeled "
         "35 mm is 32 mm wide as drawn.",
     ),

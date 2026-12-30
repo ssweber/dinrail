@@ -5,6 +5,10 @@ largest `reach + gap` of its devices. A gap is the larger of what the two neighb
 a rail and a duct only the devices ask. Between two rails with no duct, the first rail takes the gap
 and the second takes none, so it isn't counted twice.
 
+A gap comes from three places: what the maker recommends (`Gaps`), what the shop likes (`Spacing`),
+and what the part can't do without (`Needs`). The spacing says which of the first two counts. The
+third always does.
+
 **Grow.** What is left over is shared by `grow`. A rail with no length grows along itself, and a row
 or a column grows if something in it does. If nothing grows, the space stays free at the end.
 
@@ -23,7 +27,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Literal
 
-from ._parts import INCH, Gaps, PanelPart, RailPart
+from ._parts import INCH, Gaps, Needs, PanelPart, RailPart
 from ._tree import (
     BOLT_ROOM,
     RAIL_WIDTH,
@@ -36,12 +40,14 @@ from ._tree import (
     Rail,
     Site,
     Spacer,
+    Spacing,
     X,
     Y,
 )
 
 Part = RailPart | PanelPart | None
-Side = Literal["above", "below", "beside"]
+Side = Literal["above", "below", "left", "right"]
+ENDS: tuple[Side, Side] = ("left", "right")
 
 UNKNOWN = 1 * INCH  # stands in for each size of a part that has none: drawn, and an error
 DUCT_END = 3 * INCH  # how much of a duct's end may go to clear a bolt
@@ -84,6 +90,7 @@ class _Face:
 
     part: Part
     side: Side
+    spacing: Spacing
 
 
 _Neighbor = Literal["duct", "edge"] | _Face
@@ -138,7 +145,16 @@ def _gaps_of(part: Part) -> Gaps:
     return part.gaps if isinstance(part, RailPart) else Gaps()
 
 
-def _uses_shop_gap(part: Part) -> bool:
+def _needs_of(part: Part) -> Needs:
+    return part.needs if isinstance(part, RailPart) else Needs()
+
+
+def _shop_gap(part: Part, spacing: Spacing) -> float:
+    terminal = isinstance(part, RailPart) and part.terminal
+    return spacing.terminals if terminal else spacing.duct
+
+
+def _no_makers_gap(part: Part) -> bool:
     gaps = _gaps_of(part)
     return part is not None and gaps.above is None and gaps.below is None and gaps.duct is None
 
@@ -158,6 +174,7 @@ class _Solver:
     placed: list[Placed] = field(default_factory=list)
     findings: list[Finding] = field(default_factory=list)
     over: list[float] = field(default_factory=lambda: [0.0, 0.0])
+    under: dict[str, list[str]] = field(default_factory=dict)
 
     def solve(self) -> Layout:
         panel, m = self.panel, self.panel.margin
@@ -165,35 +182,54 @@ class _Solver:
         edges: tuple[_Neighbors, _Neighbors] = (("edge",), ("edge",))
         self._check_devices(panel.body, on_rail=False, tags={})
         self._place(panel.body, (m, m), size, (edges, edges))
+        self._warn_under_makers()
         self._check_fit()
         self._clear_bolts()
         return Layout(panel, tuple(self.placed), tuple(self.findings))
 
     # ---- Gaps ----
 
-    def _ask(self, part: Part, side: Side, other: _Neighbor) -> float:
-        """The gap that a part asks for on one side of it."""
-        gaps, margin = _gaps_of(part), self.panel.margin
-        own = getattr(gaps, side)
+    def _maker(self, part: Part, side: Side, other: _Neighbor) -> float | None:
+        """The gap that a part's maker recommends to a neighbor on one side of it."""
+        gaps = _gaps_of(part)
+        own = {"above": gaps.above, "below": gaps.below}.get(side, gaps.beside)
         if other == "edge":
             # The makers mean the wall of the enclosure, which is no closer than the panel's edge.
-            return max(0.0, (_biggest(own, gaps.door) or 0) - margin)
+            wall = _biggest(own, gaps.door)
+            return None if wall is None else max(0.0, wall - self.panel.margin)
         if other == "duct":
-            maker = _biggest(own, gaps.duct)
-        else:
-            hot = isinstance(other, _Face) and other.part is not None and other.part.heat
-            maker = _biggest(own, gaps.beside_heat if hot else None)
-        if maker is None:
-            return 0.0 if side == "beside" else self.panel.gap
-        return maker
+            return _biggest(own if side in ("above", "below") else None, gaps.duct) or own
+        hot = isinstance(other, _Face) and other.part is not None and other.part.heat
+        return _biggest(own, gaps.beside_heat if hot else None)
 
-    def _gap(self, part: Part, side: Side, others: _Neighbors) -> float:
+    def _need_beside(self, part: Part, side: Side, other: _Neighbor) -> float:
+        """The space that a part can't do without on one side of it."""
+        need = getattr(_needs_of(part), side) or 0.0
+        return max(0.0, need - self.panel.margin) if other == "edge" else need
+
+    def _ask(self, part: Part, side: Side, spacing: Spacing, other: _Neighbor) -> float:
+        """The gap that a part asks for on one side of it."""
+        maker, need = self._maker(part, side, other), self._need_beside(part, side, other)
+        shop = 0.0 if other == "edge" or side in ENDS else _shop_gap(part, spacing)
+        if maker is None:
+            return max(shop, need)
+        if spacing.makers:
+            return max(maker, need)
+        if other == "duct" or side not in ENDS:
+            # Tight, but a hot neighbor keeps its distance.
+            hot = isinstance(other, _Face) and other.part is not None and other.part.heat
+            heat = (_gaps_of(part).beside_heat or 0.0) if hot else 0.0
+            maker = max(heat, min(maker, _shop_gap(part, spacing)))
+        return max(maker, need)
+
+    def _gap(self, part: Part, side: Side, spacing: Spacing, others: _Neighbors) -> float:
         """The larger of what a part and each of its neighbors ask for."""
         asked = [0.0]
         for other in others:
-            asked.append(self._ask(part, side, other))
+            asked.append(self._ask(part, side, spacing, other))
             if isinstance(other, _Face):
-                asked.append(self._ask(other.part, other.side, _Face(part, side)))
+                here = _Face(part, side, spacing)
+                asked.append(self._ask(other.part, other.side, other.spacing, here))
         return max(asked)
 
     def _faces(self, node: Node, axis: int, end: int) -> _Neighbors:
@@ -201,14 +237,13 @@ class _Solver:
         if isinstance(node, Duct):
             return ("duct",)
         if isinstance(node, Device):
-            sides: tuple[Side, Side] = ("above", "below") if axis == Y else ("beside", "beside")
-            return (_Face(node.part, sides[end]),)
+            sides: tuple[Side, Side] = ("above", "below") if axis == Y else ENDS
+            return (_Face(node.part, sides[end], self.panel.spacing),)
         if isinstance(node, Rail):
             if axis != node.along:
-                return tuple(_Face(d.part, _across(node)[end]) for d in node.devices)
-            return tuple(
-                _Face(d.part, "beside") for d in node.devices[-1:] * end or node.devices[:1]
-            )
+                return tuple(_Face(d.part, _across(node)[end], node.spacing) for d in node.devices)
+            last = node.devices[-1:] if end else node.devices[:1]
+            return tuple(_Face(d.part, ENDS[end], node.spacing) for d in last)
         if isinstance(node, Box):
             items = [i for i in node.items if not isinstance(i, Spacer)]
             if axis == node.along:
@@ -240,8 +275,8 @@ class _Solver:
         first, second = _across(rail)
         parts = [d.part for d in rail.devices]
         return (
-            max(reach(p, first) + self._gap(p, first, before) for p in parts),
-            max(reach(p, second) + self._gap(p, second, after) for p in parts),
+            max(reach(p, first) + self._gap(p, first, rail.spacing, before) for p in parts),
+            max(reach(p, second) + self._gap(p, second, rail.spacing, after) for p in parts),
         )
 
     def _run(self, rail: Rail, before: _Neighbors, after: _Neighbors) -> _Run:
@@ -252,14 +287,14 @@ class _Solver:
                 gaps[-1] += item.size
                 grow[-1] += item.grow
                 continue
-            others = before if previous is None else (_Face(previous.part, "beside"),)
-            gaps[-1] = max(gaps[-1], self._gap(item.part, "beside", others))
+            others = before if previous is None else (_Face(previous.part, "right", rail.spacing),)
+            gaps[-1] = max(gaps[-1], self._gap(item.part, "left", rail.spacing, others))
             widths.append(width_of(item))
             gaps.append(0.0)
             grow.append(0.0)
             previous = item
         if previous is not None:
-            gaps[-1] = max(gaps[-1], self._gap(previous.part, "beside", after))
+            gaps[-1] = max(gaps[-1], self._gap(previous.part, "right", rail.spacing, after))
         return _Run(gaps, grow, widths)
 
     def _need(self, node: Node, axis: int, before: _Neighbors, after: _Neighbors) -> float:
@@ -268,9 +303,11 @@ class _Solver:
         if isinstance(node, Duct):
             return 0.0 if axis == node.along else node.width
         if isinstance(node, Device):
-            first, second = ("above", "below") if axis == Y else ("beside", "beside")
+            first, second = ("above", "below") if axis == Y else ENDS
             size = _height_of(node) if axis == Y else width_of(node)
-            return size + self._gap(node.part, first, before) + self._gap(node.part, second, after)
+            shop = self.panel.spacing
+            before_it = self._gap(node.part, first, shop, before)
+            return size + before_it + self._gap(node.part, second, shop, after)
         if isinstance(node, Rail):
             if axis == node.along:
                 return max(node.length or 0.0, self._run(node, before, after).size)
@@ -334,9 +371,9 @@ class _Solver:
     def _place_device(self, node: Device, start, size, sides) -> None:
         body = (width_of(node), _height_of(node))
         corner = []
-        for axis, names in ((X, ("beside", "beside")), (Y, ("above", "below"))):
-            before = self._gap(node.part, names[0], sides[axis][0])
-            after = self._gap(node.part, names[1], sides[axis][1])
+        for axis, names in ((X, ENDS), (Y, ("above", "below"))):
+            before = self._gap(node.part, names[0], self.panel.spacing, sides[axis][0])
+            after = self._gap(node.part, names[1], self.panel.spacing, sides[axis][1])
             spare = size[axis] - body[axis] - before - after
             self._overflow(axis, -spare)
             corner.append(start[axis] + before + max(0.0, spare) / 2)
@@ -402,11 +439,6 @@ class _Solver:
         first, second = self._halves(rail, *sides[across])
         room = size[across]
         line = start[across] + first + (room - first - second) / 2 if rail.at is None else rail.at
-        if rail.at is not None:
-            self._check_pinned(
-                rail, line - start[across], start[across] + room - line, sides[across]
-            )
-
         run = self._run(rail, *sides[along])
         length = max(size[along], run.size) if rail.length is None else rail.length
         self._overflow(along, run.size - size[along])
@@ -437,6 +469,17 @@ class _Solver:
             wide, high = width_of(device), _height_of(device)
             box = (at, top, wide, high) if flat else (top, at, high, wide)
             self.placed.append(Placed(device, *box, vertical=not flat))
+
+        rooms = (line - start[across], start[across] + room - line)
+        for name, free, others in zip(_across(rail), rooms, sides[across], strict=True):
+            for device in rail.devices:
+                self._check_room(rail, device, name, free - reach(device.part, name), others)
+        if spots:
+            last = start[along] + size[along] - spots[-1] - run.widths[-1]
+            self._check_room(
+                rail, rail.devices[0], "left", spots[0] - start[along], sides[along][0]
+            )
+            self._check_room(rail, rail.devices[-1], "right", last, sides[along][1])
 
     # ---- Findings ----
 
@@ -478,34 +521,75 @@ class _Solver:
             self._find("error", text, node.site)
 
     def _note_shop_gaps(self) -> None:
-        def tags(node: Node) -> list[str]:
-            if isinstance(node, Device):
-                return [node.tag] if _uses_shop_gap(node.part) else []
-            return [t for i in node.items for t in tags(i)] if isinstance(node, Box | Rail) else []
+        gaps: dict[float, list[str]] = {}
+        unmeasured: list[Device] = []
 
-        names = tags(self.panel.body)
-        if names:
-            gap = self._show(self.panel.gap)
-            text = f"No maker's gap is known for these, so they keep {gap} above and below: "
-            self._find("info", text + ", ".join(names) + ".", self.panel.site)
+        def visit(node: Node, spacing: Spacing) -> None:
+            if isinstance(node, Box | Rail):
+                for item in node.items:
+                    visit(item, node.spacing if isinstance(node, Rail) else spacing)
+            elif isinstance(node, Device):
+                if _no_makers_gap(node.part):
+                    gaps.setdefault(_shop_gap(node.part, spacing), []).append(node.tag)
+                if _needs_of(node.part).unmeasured:
+                    unmeasured.append(node)
 
-    def _check_pinned(
-        self, rail: Rail, before: float, after: float, sides: tuple[_Neighbors, _Neighbors]
+        visit(self.panel.body, self.panel.spacing)
+        if gaps:
+            each = "; ".join(
+                f"{self._show(gap)} for {', '.join(tags)}" for gap, tags in sorted(gaps.items())
+            )
+            text = f"These have no maker's gap above and below, so they keep the shop's: {each}."
+            self._find("info", text, self.panel.site)
+        for device in unmeasured:
+            what = _needs_of(device.part).unmeasured
+            text = f"Check {device.tag} by hand: {what}, and its size isn't known."
+            self._find("info", text, device.site)
+
+    def _check_room(
+        self, rail: Rail, device: Device, side: Side, free: float, others: _Neighbors
     ) -> None:
-        for side, room, others in zip(_across(rail), (before, after), sides, strict=True):
-            for device in rail.devices:
-                asked = self._gap(device.part, side, others)
-                left = room - reach(device.part, side)
-                if left < -EPS:
-                    text = f"{device.tag} reaches {self._show(-left)} into what is next to it."
-                    self._find("error", text, device.site)
-                elif left < asked - EPS:
-                    whose = "the shop's gap" if _uses_shop_gap(device.part) else "the maker's gap"
-                    text = (
-                        f"{device.tag} has {self._show(left)} free {side} it. "
-                        f"By {whose}, it should have {self._show(asked)}."
-                    )
-                    self._find("warning", text, device.site)
+        """Compare the free space on one side of a device with what it needs and should have."""
+        if not others:
+            return  # The neighbor counts this gap.
+        part, where = device.part, self._where(rail, side)
+        need = max(self._need_beside(part, side, o) for o in others)
+        asked = self._gap(part, side, rail.spacing, others)
+        maker = max((self._maker(part, side, o) or 0.0) for o in others)
+        if free < -EPS:
+            # Along a rail, this means that the layout doesn't fit, which has its own finding.
+            if side not in ENDS:
+                text = f"{device.tag} reaches {self._show(-free)} into what is next to it."
+                self._find("error", text, device.site)
+        elif free < need - EPS:
+            text = (
+                f"{device.tag} has {self._show(free)} free {where} it, "
+                f"and {_needs_of(part).why} can't do with less than {self._show(need)}."
+            )
+            self._find("error", text, device.site)
+        elif free < asked - EPS and side not in ENDS:
+            whose = "maker" if rail.spacing.makers and maker > asked - EPS else "shop"
+            text = (
+                f"{device.tag} has {self._show(free)} free {where} it. "
+                f"By the {whose}'s gap, it should have {self._show(asked)}."
+            )
+            self._find("warning", text, device.site)
+        elif free < maker - EPS and not rail.spacing.makers:
+            numbers = f"{self._show(free).split()[0]} of {self._show(maker)} {where} it"
+            self.under.setdefault(device.tag, []).append(numbers)
+
+    def _where(self, rail: Rail, side: Side) -> str:
+        """Where a side of a device is on the panel. A vertical rail turns it clockwise."""
+        names = ("above", "below", "to the left of", "to the right of")
+        turned = ("to the right of", "to the left of", "above", "below")
+        sides: tuple[Side, ...] = ("above", "below", *ENDS)
+        return (names if rail.along == X else turned)[sides.index(side)]
+
+    def _warn_under_makers(self) -> None:
+        if self.under:
+            each = "; ".join(f"{tag} has {', '.join(n)}" for tag, n in self.under.items())
+            text = f"The tight spacing goes under what the makers recommend: {each}."
+            self._find("warning", text, self.panel.site)
 
     def _check_fit(self) -> None:
         if not any(self.over):
@@ -534,7 +618,9 @@ class _Solver:
                 total = sum(self._halves(node, *sides))
                 for device in node.devices:
                     for side, others in zip(names, sides, strict=True):
-                        room = reach(device.part, side) + self._gap(device.part, side, others)
+                        room = reach(device.part, side) + self._gap(
+                            device.part, side, node.spacing, others
+                        )
                         if best is None or (total, room) > best[:2]:
                             best = (total, room, device)
 
