@@ -53,6 +53,14 @@ pip install "dinrail[dxf]"
 
 `save_lists` writes the cuts, the parts and the holes as CSV files.
 
+Or leave out the lines that save, and run this:
+
+```bash
+dinrail build pump.py
+```
+
+It writes the SVG, the PDF and the lists of each panel and door in the file. Add `--dxf` for the DXF. `dinrail check pump.py` writes nothing, and only prints what is wrong.
+
 ## Choose the size
 
 The gaps to the duct shrink to fit the panel that you give, down to 1 in. `save_sizes` draws your panel beside the next two common sizes. With `height=20`:
