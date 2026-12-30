@@ -16,11 +16,13 @@ halfway up the part, and the sheet says to check it. Everything else is optional
 too, so you can lay out a panel before you choose its parts.
 
 A type knows how its parts behave: a contactor gives off heat, modules lock onto each other, and a
-terminal block keeps its own distance to a duct. `heat=`, `locks=` and `what=` change that for one
-part. For a type of your own, subclass one of these:
+terminal block keeps its own distance to a duct. It also knows how they look, in a few light lines
+that stretch to the size. `heat=`, `locks=`, `what=` and `look=` change that for one part, and
+`look=""` is a plain box. A look isn't the real part, so don't count or measure anything on it. For
+a type of your own, subclass one of these:
 
-    class TimerRelay(Relay):
-        what = "Timer relay"
+    class SafetyRelay(Relay):
+        what = "Safety relay"
 
 A shop keeps its parts in a Python file and imports them. `dinrail.hardware.automationdirect` is an
 example of such a file, and it uses only the names in this module.
@@ -28,7 +30,18 @@ example of such a file, and it uses only the names in this module.
 
 from __future__ import annotations
 
-from .._parts import Cover, Gaps, Needs, OnRail, ScrewedDown
+from typing import Unpack
+
+from .._parts import (
+    Cover,
+    Gaps,
+    Needs,
+    OnRail,
+    PanelOptions,
+    RailOptions,
+    ScrewedDown,
+    ways_of,
+)
 
 __all__ = [
     "Breaker",
@@ -37,16 +50,21 @@ __all__ = [
     "Disconnect",
     "Drive",
     "EndBracket",
-    "FuseHolder",
+    "EthernetSwitch",
+    "Fuse",
     "Gaps",
     "Needs",
     "OnRail",
     "Overload",
-    "PlcModule",
+    "Plc",
+    "PlcCard",
+    "PowerBlock",
     "PowerSupply",
     "Relay",
     "ScrewedDown",
-    "TerminalBlock",
+    "Starter",
+    "Terminal",
+    "Timer",
     "Transformer",
 ]
 
@@ -55,48 +73,95 @@ __all__ = [
 
 
 class Breaker(OnRail):
+    """A circuit breaker, with `poles`."""
+
     what = "Circuit breaker"
+    look = "breaker"
+
+    def __init__(self, part: str = "", *, poles: int = 1, **options: Unpack[RailOptions]) -> None:
+        super().__init__(part, **options)
+        self.ways = ways_of(self, "poles", poles)
 
 
-class FuseHolder(OnRail):
+class Fuse(OnRail):
+    """A fuse holder, with `poles`."""
+
     what = "Fuse holder"
+    look = "fuse"
+
+    def __init__(self, part: str = "", *, poles: int = 1, **options: Unpack[RailOptions]) -> None:
+        super().__init__(part, **options)
+        self.ways = ways_of(self, "poles", poles)
 
 
 class PowerSupply(OnRail):
     what = "Power supply"
+    look = "power supply"
     heat = True
 
 
-class Contactor(OnRail):
-    """A contactor, alone or with its overload and auxiliary blocks as one part."""
+class Plc(OnRail):
+    """A PLC. It and its cards have the same `locks`, so they lock onto each other, with no gap
+    between them. Give each family its own if a panel has two.
+    """
 
+    what = "PLC"
+    look = "plc"
+    locks = "PLC"
+
+
+class PlcCard(Plc):
+    what = "PLC card"
+    look = "plc card"
+
+
+class Relay(OnRail):
+    what = "Relay"
+    look = "relay"
+
+
+class Timer(Relay):
+    what = "Timer relay"
+    look = "timer"
+
+
+class Contactor(OnRail):
     what = "Contactor"
+    look = "contactor"
     heat = True
 
 
 class Overload(OnRail):
     what = "Overload relay"
+    look = "overload"
     heat = True
 
 
-class Relay(OnRail):
-    what = "Relay"
+class Starter(OnRail):
+    """A contactor with its overload below it, as one part."""
+
+    what = "Motor starter"
+    look = "starter"
+    heat = True
 
 
-class PlcModule(OnRail):
-    """A PLC or one of its modules. Those with the same `locks` lock onto each other, so they have
-    no gap between them. Give each family its own if a panel has two.
-    """
-
-    what = "PLC module"
-    locks = "PLC"
-
-
-class TerminalBlock(OnRail):
+class Terminal(OnRail):
     """One terminal block. `device(count=)` puts several under one tag, and `cover` closes them."""
 
     what = "Terminal block"
+    look = "terminal"
     terminal = True
+
+
+class EthernetSwitch(OnRail):
+    """An Ethernet switch, with `ports`."""
+
+    what = "Ethernet switch"
+    look = "ethernet switch"
+
+    def __init__(self, part: str = "", *, ports: int = 5, **options: Unpack[RailOptions]) -> None:
+        super().__init__(part, **options)
+        self.ways = ways_of(self, "ports", ports)
 
 
 class EndBracket(OnRail):
@@ -111,13 +176,27 @@ class EndBracket(OnRail):
 
 class Transformer(ScrewedDown):
     what = "Transformer"
+    look = "transformer"
     heat = True
 
 
 class Drive(ScrewedDown):
     what = "Drive"
+    look = "drive"
     heat = True
 
 
 class Disconnect(ScrewedDown):
     what = "Disconnect"
+    look = "disconnect"
+
+
+class PowerBlock(ScrewedDown):
+    """A power distribution block, with `poles`."""
+
+    what = "Power distribution block"
+    look = "power block"
+
+    def __init__(self, part: str = "", *, poles: int = 3, **options: Unpack[PanelOptions]) -> None:
+        super().__init__(part, **options)
+        self.ways = ways_of(self, "poles", poles)

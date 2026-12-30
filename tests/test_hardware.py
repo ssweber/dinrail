@@ -10,9 +10,11 @@ import dinrail.hardware.automationdirect as shop
 from dinrail import BackPanel, LayoutError, device, dinrail, duct, row
 from dinrail._draw import scene_of
 from dinrail._lists import parts
-from dinrail._scene import Text
+from dinrail._looks import LOOKS, turned
+from dinrail._scene import Circle, Line, Rect, Text
 from dinrail.hardware import generic
 from dinrail.hardware.generic import (
+    Breaker,
     Contactor,
     Cover,
     Drive,
@@ -20,11 +22,12 @@ from dinrail.hardware.generic import (
     Gaps,
     Needs,
     OnRail,
-    PlcModule,
+    Plc,
     PowerSupply,
     Relay,
     ScrewedDown,
-    TerminalBlock,
+    Terminal,
+    Timer,
     Transformer,
 )
 
@@ -88,19 +91,19 @@ def test_a_type_knows_how_its_parts_behave():
     assert Contactor(**SIZE).heat and PowerSupply(**SIZE).heat
     assert not Relay(**SIZE).heat and Relay(**SIZE, heat=True).heat
     assert Transformer(width=1, height=1).heat and Drive(width=1, height=1).heat
-    assert TerminalBlock(**SIZE).terminal and EndBracket(**SIZE).bracket
+    assert Terminal(**SIZE).terminal and EndBracket(**SIZE).bracket
     # Modules have no gap between them, whatever their maker asks for beside other parts.
-    card = PlcModule(**SIZE, gaps=Gaps(beside=2))
+    card = Plc(**SIZE, gaps=Gaps(beside=2))
     layout = laid_out(card, card, brackets=False)
     assert spot(layout, "D1").x - spot(layout, "D0").x == pytest.approx(25.4)
 
 
 def test_a_type_of_your_own():
-    class TimerRelay(Relay):
-        what = "Timer relay"
+    class SafetyRelay(Relay):
+        what = "Safety relay"
 
-    layout = laid_out(TimerRelay("T-1", width=1, height=2, center=1))
-    assert ("T-1", 1, "Timer relay", "D0") in parts(layout)
+    layout = laid_out(SafetyRelay("T-1", width=1, height=2, center=1))
+    assert ("T-1", 1, "Safety relay", "D0") in parts(layout)
 
 
 def test_parts_with_no_number_yet_are_counted_by_what_they_are():
@@ -112,7 +115,7 @@ def test_parts_with_no_number_yet_are_counted_by_what_they_are():
 
 
 def test_a_cover_and_an_end_bracket_of_your_own():
-    block = TerminalBlock("TB", width=0.25, height=2, center=1, cover=Cover("END", 0.1))
+    block = Terminal("TB", width=0.25, height=2, center=1, cover=Cover("END", 0.1))
     mine = EndBracket("EB", width=0.5, height=2, center=1)
     with BackPanel(width=20, height=20, brackets=mine) as panel, dinrail():
         device("TB1", part=block, count=4)
@@ -173,3 +176,56 @@ def test_a_duct_keeps_its_distance_to_a_part_of_your_own():
             device("K1", part=Relay(width=1, height=3, center=1.25, gaps=Gaps(above=3, below=1)))
         duct("1x3")
     assert spot(panel.layout(), "K1").y == pytest.approx((1 + 1 + 3) * 25.4)
+
+
+def looks_of(layout):
+    return [s for s in scene_of(layout).shapes if s.style.startswith("look")]
+
+
+@pytest.mark.parametrize("name", LOOKS)
+@pytest.mark.parametrize("size", [(3.0, 60.0), (45.0, 80.0), (200.0, 30.0)])
+@pytest.mark.parametrize("ways", [1, 3, 16])
+def test_a_look_stays_in_its_part(name, size, ways):
+    w, h = size
+    shapes = LOOKS[name](w, h, ways)
+    assert shapes
+    for shape in shapes:
+        for x, y in corners(shape):
+            assert -1e-6 <= x <= w + 1e-6 and -1e-6 <= y <= h + 1e-6
+        # Turned a quarter, the part is h wide and w high.
+        for x, y in corners(turned(shape, 0, 0, h)):
+            assert -1e-6 <= x <= h + 1e-6 and -1e-6 <= y <= w + 1e-6
+
+
+def corners(shape):
+    match shape:
+        case Rect():
+            assert shape.width > 0 and shape.height > 0
+            return [(shape.x, shape.y), (shape.x + shape.width, shape.y + shape.height)]
+        case Line():
+            return list(shape.points)
+        case Circle():
+            r = shape.radius
+            return [(shape.x - r, shape.y - r), (shape.x + r, shape.y + r)]
+
+
+def test_the_poles_of_a_breaker_show():
+    one, three = (looks_of(laid_out(Breaker(**SIZE, poles=n))) for n in (1, 3))
+    assert len(three) == len(one) + 2
+
+
+def test_a_look_can_be_another_or_none():
+    assert not looks_of(laid_out(Relay(**SIZE, look="")))
+    assert not looks_of(laid_out(OnRail(**SIZE)))
+    timer = looks_of(laid_out(OnRail(**SIZE, look="timer")))
+    assert timer == looks_of(laid_out(Timer(**SIZE)))
+    with pytest.raises(LayoutError, match="look must be"):
+        Relay(**SIZE, look="toaster")
+    with pytest.raises(LayoutError, match="poles must be 1 or more"):
+        Breaker(**SIZE, poles=0)
+
+
+def test_every_type_but_a_bracket_has_a_look():
+    types = [getattr(generic, name) for name in generic.__all__]
+    plain = {t.__name__ for t in types if hasattr(t, "look") and not t.look}
+    assert plain == {"OnRail", "ScrewedDown", "EndBracket"}

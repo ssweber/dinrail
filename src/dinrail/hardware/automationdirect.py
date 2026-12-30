@@ -23,13 +23,16 @@ from .generic import (
     Disconnect,
     Drive,
     EndBracket,
+    EthernetSwitch,
     Gaps,
     Needs,
     OnRail,
-    PlcModule,
+    Plc,
+    PlcCard,
     PowerSupply,
     Relay,
-    TerminalBlock,
+    Starter,
+    Terminal,
     Transformer,
 )
 
@@ -63,6 +66,7 @@ _FUJI = _ADC + "specs/fujimc9150.pdf"
 _ON_RAIL = (
     Breaker(
         "GMCB-3D-1",
+        poles=3,
         units="mm",
         width=54.4,
         height=81.0,
@@ -86,7 +90,7 @@ _ON_RAIL = (
         gaps=_PSR_GAPS,
         clip=5.0,
     ),
-    PlcModule(
+    Plc(
         "C0-10DD2E-D",
         units="mm",
         width=53.5,
@@ -108,7 +112,7 @@ _ON_RAIL = (
         clip=9.2,
         note="9.2 below is the plug of the 24 VDC supply.",
     ),
-    PlcModule(
+    Plc(
         "C2-03CPU",
         units="mm",
         width=53.5,
@@ -131,7 +135,7 @@ _ON_RAIL = (
         "The battery holder lifts out of the top, about 26 high, so the antenna's space covers it. "
         "9.5 below is the plug of the 24 VDC supply.",
     ),
-    PlcModule(
+    PlcCard(
         "C0-04THM",
         units="mm",
         width=27.0,
@@ -145,7 +149,7 @@ _ON_RAIL = (
         gaps=_CLICK_GAPS,
         clip=4.0,
     ),
-    TerminalBlock(
+    Terminal(
         "KN-T12GRY",
         units="mm",
         width=5.0,
@@ -226,7 +230,7 @@ _ON_RAIL = (
         center_from="worked out",
         source=_FUJI + ", page tMRC-57",
     ),
-    Contactor(
+    Starter(
         "SC-E04P-24VAC+SZ-A11T+TK26E",
         units="mm",
         width=53.0,
@@ -249,7 +253,7 @@ _ON_RAIL = (
         center_from="worked out",  # 58 high, and the same on both sides of its screw
         source=_DINNECTOR + ", page tTBL-133",
     ),
-    TerminalBlock(
+    Terminal(
         "DN-TL14-A",
         units="mm",
         width=5.0,
@@ -262,7 +266,7 @@ _ON_RAIL = (
         cover=Cover("DN-EC14", 1.5, _DINNECTOR + ", page tTBL-135"),
         note="Drawn with its sprung foot down. It can go on the rail either way up.",
     ),
-    TerminalBlock(
+    Terminal(
         "DN-Q12B-2-2-A",
         units="mm",
         width=5.0,
@@ -274,7 +278,7 @@ _ON_RAIL = (
         source=_2D.format("DN-Q12B-2-2-A"),
         cover=Cover("DN-QEC12-2-2", 1.5, _DINNECTOR + ", page tTBL-135"),
     ),
-    TerminalBlock(
+    Terminal(
         "DN-QG12-2-2",
         units="mm",
         width=5.0,
@@ -286,7 +290,7 @@ _ON_RAIL = (
         source=_ADC + "specs/screwlessdingnd.pdf, page tTBL-124",
         note="It takes the same end cover as the DN-Q12B-2-2-A, and closes a group of those.",
     ),
-    TerminalBlock(
+    Terminal(
         "DN-G10",
         units="mm",
         width=7.0,
@@ -297,8 +301,9 @@ _ON_RAIL = (
         what="Terminal block, ground",
         source=_2D.format("DN-G10"),
     ),
-    TerminalBlock(
+    Terminal(
         "DN-F10MN",
+        look="fuse",
         units="mm",
         width=10.4,
         height=67.8,
@@ -309,7 +314,7 @@ _ON_RAIL = (
         source=_2D.format("DN-F10MN"),
         note="The drawing doesn't say which end is up. This assumes that the lever is up.",
     ),
-    Breaker(
+    OnRail(
         "787-1668-106-000",
         units="mm",
         width=42.0,
@@ -340,6 +345,7 @@ _ON_RAIL = (
     ),
     OnRail(
         "011419-00",
+        look="timer",
         units="mm",
         width=33.0,
         height=61.0,
@@ -351,6 +357,7 @@ _ON_RAIL = (
     ),
     Breaker(
         "FAZ-C20/3-NA",
+        poles=3,
         units="mm",
         width=53.1,
         height=105.0,
@@ -362,6 +369,7 @@ _ON_RAIL = (
     ),
     Breaker(
         "FAZ-C5/2-NA",
+        poles=2,
         units="mm",
         width=35.4,
         height=105.0,
@@ -371,8 +379,9 @@ _ON_RAIL = (
         what="Circuit breaker, 2-pole, 5 A",
         source=_2D.format("FAZ-C5-2-NA"),
     ),
-    OnRail(
+    EthernetSwitch(
         "SE2-SW5U",
+        ports=5,
         units="mm",
         width=29.6,
         height=114.5,
@@ -383,7 +392,7 @@ _ON_RAIL = (
         source=_2D.format("SE2-SW5U"),
         note="Without the 2.0 that a terminal reaches above the body.",
     ),
-    PlcModule(
+    Plc(
         "MOSAIC-M1",
         units="mm",
         width=22.6,
@@ -396,7 +405,7 @@ _ON_RAIL = (
         locks="MOSAIC",
         note="With its plugs. The body reaches 49.5.",
     ),
-    PlcModule(
+    PlcCard(
         "MOSAIC-MOR4S8",
         units="mm",
         width=22.6,
@@ -410,6 +419,7 @@ _ON_RAIL = (
     ),
     OnRail(
         "PS-AMC4",
+        look="plc",
         units="mm",
         width=196.2,
         height=100.4,
@@ -423,7 +433,7 @@ _ON_RAIL = (
         note="Without the four screw tabs, which reach 14.4 past the body at the top and the bottom. "
         "129.1 is printed over the tabs.",
     ),
-    PlcModule(
+    Plc(
         "P1-RX",
         units="mm",
         width=23.1,
@@ -439,7 +449,7 @@ _ON_RAIL = (
         note="Without the screw tab, which reaches 8.9 above the body.",
     ),
     *(
-        PlcModule(
+        PlcCard(
             name,
             units="mm",
             width=17.2,
