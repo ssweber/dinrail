@@ -115,19 +115,20 @@ def test_a_device_added_in_free_space_moves_nothing(tumbler):
 #
 # Tight has 25.4 above and below every part.
 # Row 1: T1 needs 135.1 + 50.8 = 185.9, more than the PSR's 124.0 + 50.8.
-# Row 2: the CLICK reaches 44.4 above and its battery door needs 32.0, so 76.4.
+# Row 2: the CLICK reaches 44.4 above and its battery door needs 38.1, so 82.5.
 #        The overload reaches 80.6 below, so 106.0.
-# Down:   114.3 + 185.9 + 182.4 + 50.8 = 533.4.
+# Down:   114.3 + 185.9 + 188.5 + 50.8 = 539.5.
 # Across: 114.3 + 369.7 + the terminals' 44.2 + 50.8, + 50.8 = 629.8. The heat gaps stay.
 
 
 def test_tight_spacing_saves_room_and_lists_what_it_goes_under():
     size = "BackPanel(width=27, height=27"
     layout = changed(size, 'BackPanel(width=10, height=10, spacing="tight"')
-    assert "needs a back panel of 24.80 x 21.00 in" in texts(layout, "error")[0]
-    layout = changed(size, 'BackPanel(width=27, height=21, spacing="tight"')
+    assert "needs a back panel of 24.80 x 21.24 in" in texts(layout, "error")[0]
+    layout = changed(size, 'BackPanel(width=27, height=21.5, spacing="tight"')
     (warning,) = texts(layout, "warning")
-    assert "PLC1 has 1.26 of 3.00 in above it" in warning
+    # 546.1 - 539.5 = 6.6 is left, and half of it goes above the rail: 38.1 + 3.3 = 41.4.
+    assert "PLC1 has 1.63 of 3.00 in above it" in warning
     assert "CB1" not in warning
     assert not texts(layout, "error")
 

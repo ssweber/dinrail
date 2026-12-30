@@ -71,7 +71,7 @@ The rules:
 - `Spacing(duct=1.5, terminals=1)` is a shop's own. It follows the makers unless it has `makers=False`.
 - **What a part needs is kept in every spacing.** Only a pinned rail can take it away, and that is an error.
 - Each part states its needs `above`, `below`, `left` and `right`. These are sides of the part, not of the panel, so they turn with it on a vertical rail.
-- Some makers show that something needs space, and give no number. The battery door on top of a CLICK is scaled from the picture in its manual, by the 23 mm battery in it: 32 mm. If a number can't be had, the part says so, and a note asks you to check it by hand.
+- Some makers show that something needs space, and give no number. The battery door on top of a CLICK is scaled from the picture in its manual, by the 23 mm battery in it: 32 mm. With room for fingers, the CLICK needs 1.5 in. If a number can't be had, the part says so, and a note asks you to check it by hand.
 
 ## Depth: what the door brings with it
 
