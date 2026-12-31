@@ -72,6 +72,7 @@ class Finding:
     site: Site
     items: tuple[Item | DoorDevice, ...] = ()
     clearances: tuple[Clearance, ...] = ()
+    small: bool = False  # a note that only says which gaps are small
 
     @property
     def where(self) -> str:

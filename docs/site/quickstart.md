@@ -57,7 +57,7 @@ pip install "dinrail[dxf]"
 
 In [ferrule](https://pyrung.com/ferrule/), after 0.1.0, a sheet can show the panel and its lists beside the schematic: `Sheet("Panel layout", show=[panel, panel.table])`.
 
-To leave out the warnings, write `panel(warnings=False)` in that list, or `panel.save("pump.svg", warnings=False)`. An error is always shown.
+To leave out the warnings, write `show=[panel(warnings=False), panel.table(warnings=False)]`. For a file, write `panel.save("pump.svg", warnings=False)`. An error is always shown.
 
 Or leave out the lines that save, and run this:
 

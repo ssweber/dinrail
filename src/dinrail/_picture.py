@@ -29,10 +29,11 @@ class Picture:
 
 
 class View:
-    """A panel, a door or a table without its warnings, for the same place in the other tool."""
+    """A panel, a door or a table without its warnings. Another tool places its `picture()`."""
 
-    def __init__(self, picture: Callable[[], Picture]) -> None:
+    def __init__(self, picture: Callable[[], Picture], table: View | None = None) -> None:
         self.picture = picture
+        self.table = table  # of a panel or a door, without its warnings too
 
 
 class Table:
@@ -44,11 +45,11 @@ class Table:
         self, scene: Callable[[bool], tuple[Scene, tuple[Finding, ...]]], site: Site
     ) -> None:
         self._scene, self._site = scene, site
-        self._quiet = View(lambda: self.picture(warnings=False))
+        self.quiet = View(lambda: self.picture(warnings=False))
 
     def __call__(self, *, warnings: bool = True) -> Table | View:
         """The table to show in another tool. `warnings=False` leaves its warnings out."""
-        return self if warnings else self._quiet
+        return self if warnings else self.quiet
 
     def picture(self, *, warnings: bool = True) -> Picture:
         """Return the tables for another tool to place on a page of its own, such as ferrule."""

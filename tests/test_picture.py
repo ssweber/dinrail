@@ -1,6 +1,7 @@
 """What another tool gets to place on a page of its own. It relies on these names and rules."""
 
 import re
+from collections import Counter
 from xml.etree import ElementTree
 
 import pytest
@@ -229,19 +230,81 @@ def orange(picture):
     return "#b45000" in picture.svg
 
 
+def too_near():
+    """A panel with an error for a gap: the battery door of the PLC has no room to open."""
+    with Subpanel(width=16, height=20) as made:
+        duct("1x3")
+        with dinrail(at=4.5):
+            device("PLC1", part="C0-10DD2E-D")
+            spacer()
+    return made
+
+
+def too_small():
+    """A panel that doesn't fit, with a warning too."""
+    with Subpanel(width=16, height=8) as made:
+        duct("1x3")
+        with dinrail(at=5):
+            device("PS1", part="PSR-24-120-3")
+        duct("1x3")
+        with dinrail():
+            device("PS2", part="PSR-24-120-3")
+        duct("1x3")
+    return made
+
+
+def shrunk():
+    """A panel with smaller gaps to fit."""
+    with Subpanel(width=16, height=8.5) as made:
+        duct("1x3")
+        with dinrail():
+            device("PS1", part="PSR-24-120-3", label="24 VDC")
+        duct("1x3")
+    return made
+
+
+def of_a_warning(made, table):
+    """The texts that only the warnings and the small gaps bring."""
+    if not table:
+        return {t for t in said(made.picture()) if t and t.startswith("DESIGNER CHECK")}
+    small = [f for f in made.layout().findings if f.level == "warning" or f.small]
+    return {"Warnings", *(f.text for f in small)}
+
+
+@pytest.mark.parametrize("make", [panel, crowded, shrunk, too_near, too_small, door, shallow])
+def test_nothing_but_the_warnings_goes_away(make):
+    made = make()
+    for table, shown in enumerate((made, made.table)):
+        loud, quiet = shown().picture(), shown(warnings=False).picture()
+        texts, left = Counter(said(loud)), Counter(said(quiet))
+        gone = [t for t in (texts - left).elements() if t not in of_a_warning(made, table)]
+        if not table:  # the two numbers at a small gap
+            marks = [e.text for e in elements(loud) if "#b45000" in e.get("style", "")]
+            gone = [t for t in gone if t not in marks]
+        elif "Less space than recommended" in texts:  # the first table, up to the next one
+            rows = said(loud)
+            start = rows.index("Less space than recommended")
+            cells = Counter(rows[start : rows.index("Parts")])
+            gone = list((Counter(gone) - cells).elements())
+        else:  # a long warning is on several lines
+            words = " ".join(of_a_warning(made, table))
+            gone = [t for t in gone if t != "-" and t.removeprefix("- ") not in words]
+        assert not gone
+        assert not orange(quiet)
+        assert not [f for f in quiet.findings if f.level == "warning" or f.small]
+        kept = [f.text for f in loud.findings if f.level != "warning" and not f.small]
+        assert [f.text for f in quiet.findings] == kept
+
+
 @pytest.mark.parametrize("table", [False, True])
-def test_a_panel_without_its_warnings_looks_as_if_it_had_none(table):
+def test_a_panel_without_its_warnings_has_no_trace_of_them(table):
     made = crowded()
     shown = made.table if table else made
     loud, quiet = shown().picture(), shown(warnings=False).picture()
     assert orange(loud) or "Less space than recommended" in said(loud)
     assert [f for f in loud.findings if f.level == "warning"]
-    assert not orange(quiet)
-    assert not [f for f in quiet.findings if f.level == "warning"]
     text = " ".join(filter(None, said(quiet)))
     assert not re.search("DESIGNER CHECK|Less space|Warnings", text)
-    # Nothing else is gone, and the layout still knows.
-    assert {t for t in said(loud) if t in ("PS1", "20", "Parts")} <= set(said(quiet))
     assert [f for f in made.layout().findings if f.level == "warning"]
 
 
@@ -256,13 +319,59 @@ def test_a_gap_that_is_small_by_choice_is_left_out_with_the_warnings():
     assert "Less space than recommended" not in said(made.table(warnings=False).picture())
 
 
-@pytest.mark.parametrize("make", [lambda: crowded("NOPE"), lambda: shallow(1)])
-def test_an_error_is_never_left_out(make):
+@pytest.mark.parametrize(
+    ("make", "banner"),
+    [
+        (lambda: crowded("NOPE"), "DO NOT BUILD. 1 error."),
+        (too_near, "DO NOT BUILD. 1 error."),
+        (too_small, "DOES NOT FIT. DO NOT BUILD."),
+        (lambda: shallow(1), "DO NOT CUT."),
+    ],
+)
+def test_an_error_is_never_left_out(make, banner):
     made = make()
     errors = [f for f in made.layout().findings if f.level == "error"]
+    assert errors
     for shown in (made, made.table):
         assert [f for f in shown(warnings=False).picture().findings if f.level == "error"] == errors
-    assert errors and "#c00000" in made(warnings=False).picture().svg
+    quiet = made(warnings=False).picture()
+    assert [t for t in said(quiet) if t and t.startswith(banner)]
+    assert "Errors" in said(made.table(warnings=False).picture())
+
+
+def test_a_gap_with_an_error_is_red():
+    for picture in (too_near().picture(), too_near()(warnings=False).picture()):
+        (has,) = [e for e in elements(picture) if e.text == "0.75"]
+        assert "#c00000" in has.attrib["style"] and not orange(picture)
+
+
+def test_a_door_leaves_out_its_note_on_small_room_too():
+    with Subpanel(width=20, height=10) as behind, dinrail(at=5):
+        device("PLC1", part="C0-10DD2E-D")
+    with Door(width=20, height=10, panel=behind, depth=6) as made:
+        device("PB1", part="GCX1100", at=(4, 5))
+    assert [f for f in made.picture().findings if "Some room is less" in f.text]
+    assert not [f for f in made(warnings=False).picture().findings if "Some room" in f.text]
+
+
+def test_a_note_that_is_not_about_small_gaps_stays():
+    made = crowded("FAZ-C5/2-NA")  # its maker states no gap
+    for shown in (made, made.table):
+        notes = [f.text for f in shown(warnings=False).picture().findings if f.level == "info"]
+        assert any("no maker's gap" in text for text in notes)
+
+
+def test_a_label_is_on_the_panel_or_in_the_table_whichever_has_its_warnings():
+    # Only the numbers at the small gap leave no room for the label.
+    with Subpanel(width=16, height=20) as made:
+        duct("1x3")
+        with dinrail(at=4):
+            device("D1", part="KN-T12GRY", label="24 VDC supply")
+    assert "24 VDC supply" not in said(made.picture())
+    for one in (True, False):
+        for other in (True, False):
+            shown = made(warnings=one).picture(), made.table(warnings=other).picture()
+            assert "24 VDC supply" in " ".join(t for p in shown for t in said(p) if t)
 
 
 def test_a_door_without_its_warnings_has_no_banner():
@@ -280,6 +389,7 @@ def test_another_tool_gets_the_same_object_each_time(make):
     for shown in (made, made.table):
         assert shown() is shown(warnings=True) is shown
         assert shown(warnings=False) is shown(warnings=False)
+    assert made(warnings=False).table is made.table(warnings=False)
 
 
 @pytest.mark.parametrize("make", [crowded, shallow])

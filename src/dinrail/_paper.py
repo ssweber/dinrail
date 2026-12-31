@@ -44,7 +44,7 @@ class Paper:
         share = min(0.6 * self.em, 0.45 * length) / length
         x, y = x * share, y * share
         sides = [(tip[0] + x + s * y / 5, tip[1] + y + s * x / 5) for s in (-1, 1)]
-        name = "low-arrow" if style == "low" else "arrow"
+        name = f"{style}-arrow" if style in ("low", "wrong") else "arrow"
         self.out.append(Line(name, (sides[0], tip, sides[1])))
 
     def masked(self, *texts: Text, fill: str = "mask", inside: Box | None = None) -> None:

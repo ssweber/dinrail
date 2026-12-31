@@ -56,6 +56,8 @@ STYLES = {
     "grid": Style(BLACK, THIN),  # of a table
     "low": Style(ORANGE, THIN),
     "low-arrow": Style(fill=ORANGE),
+    "wrong": Style(RED, THIN),  # as "low", for an error
+    "wrong-arrow": Style(fill=RED),
     "keep": Style(BLACK, HAIR, dash=(0.35, 0.26)),
     "latch": Style(GRAY, HAIR, dash=(0.35, 0.26)),  # unlike a cutout, so that nobody cuts it
     "behind": Style(FAINT, HAIR),
@@ -75,6 +77,7 @@ STYLES = {
     "text": Style(fill=BLACK),
     "head": Style(fill=BLACK, bold=True),
     "low-size": Style(fill=ORANGE, bold=True),
+    "wrong-size": Style(fill=RED, bold=True),
     "error-text": Style(fill=RED, bold=True),
     "banner-text": Style(fill=WHITE, bold=True),
 }

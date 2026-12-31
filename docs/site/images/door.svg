@@ -19,6 +19,8 @@
 .dinrail-9-832 .grid { fill: none; stroke: #000; stroke-width: 0.59 }
 .dinrail-9-832 .low { fill: none; stroke: #b45000; stroke-width: 0.59 }
 .dinrail-9-832 .low-arrow { fill: #b45000 }
+.dinrail-9-832 .wrong { fill: none; stroke: #c00000; stroke-width: 0.59 }
+.dinrail-9-832 .wrong-arrow { fill: #c00000 }
 .dinrail-9-832 .keep { fill: none; stroke: #000; stroke-width: 0.442; stroke-dasharray: 3.441 2.556 }
 .dinrail-9-832 .latch { fill: none; stroke: #8a8a8a; stroke-width: 0.442; stroke-dasharray: 3.441 2.556 }
 .dinrail-9-832 .behind { fill: none; stroke: #c8c8c8; stroke-width: 0.442 }
@@ -38,6 +40,7 @@
 .dinrail-9-832 .text { fill: #000 }
 .dinrail-9-832 .head { fill: #000; font-weight: bold }
 .dinrail-9-832 .low-size { fill: #b45000; font-weight: bold }
+.dinrail-9-832 .wrong-size { fill: #c00000; font-weight: bold }
 .dinrail-9-832 .error-text { fill: #c00000; font-weight: bold }
 .dinrail-9-832 .banner-text { fill: #fff; font-weight: bold }
 .dinrail-9-832 .error { stroke: #c00000; stroke-width: 1.327 }

@@ -289,7 +289,7 @@ class Subpanel(_Block):
 
     def __call__(self, *, warnings: bool = True) -> Subpanel | View:
         """The panel to show in another tool: in a sheet of ferrule, `show=[panel(warnings=False)]` leaves
-        its warnings out. An error is always shown.
+        out its warnings and the notes on small gaps. An error is always shown.
         """
         return self if warnings else self._quiet
 
@@ -297,12 +297,13 @@ class Subpanel(_Block):
     def _quiet(self) -> View:
         from ._picture import View
 
-        return View(lambda: self.picture(warnings=False))
+        return View(lambda: self.picture(warnings=False), self.table.quiet)
 
     def save(self, path: str | Path, *, tables: bool = True, warnings: bool = True) -> Layout:
         """Write the drawing, print the findings, and return the layout. The end of the name picks the
         format: .svg, .pdf or .dxf. `tables=False` writes only the panel and its dimensions, to put
-        in another document. `warnings=False` leaves out the warnings, but never an error.
+        in another document. `warnings=False` leaves out the warnings and the notes on small gaps, but
+        never an error.
         """
         from ._draw import alone_of, scene_of
         from ._files import write
@@ -336,8 +337,10 @@ class Subpanel(_Block):
         from ._picture import Table
 
         def drawn(warnings: bool) -> tuple[Scene, tuple[Finding, ...]]:
-            layout = _shown(self.layout(), warnings)
-            return table_of(layout), layout.findings
+            layout = self.layout()
+            shown = _shown(layout, warnings)
+            # The panel beside it may be the one with the warnings, or the one without.
+            return table_of(shown, (layout, _shown(layout, False))), shown.findings
 
         return Table(drawn, self.site)
 
@@ -418,7 +421,7 @@ class Door(_Block):
 
     def __call__(self, *, warnings: bool = True) -> Door | View:
         """The door to show in another tool: in a sheet of ferrule, `show=[door(warnings=False)]` leaves
-        its warnings out. An error is always shown.
+        out its warnings and the notes on small gaps. An error is always shown.
         """
         return self if warnings else self._quiet
 
@@ -426,12 +429,13 @@ class Door(_Block):
     def _quiet(self) -> View:
         from ._picture import View
 
-        return View(lambda: self.picture(warnings=False))
+        return View(lambda: self.picture(warnings=False), self.table.quiet)
 
     def save(self, path: str | Path, *, tables: bool = True, warnings: bool = True) -> DoorLayout:
         """Write the drawing as .svg, .pdf or .dxf, print the findings, and return the layout.
         `tables=False` writes only the door and its dimensions, to put in another document.
-        `warnings=False` leaves out the warnings, but never an error.
+        `warnings=False` leaves out the warnings and the notes on small gaps, but
+        never an error.
         """
         from ._draw_door import scene_of_door
         from ._files import write
@@ -721,14 +725,12 @@ def _size(what: str, text: str, example: str) -> tuple[float, float]:
 
 def _shown(layout: AnyLayout, warnings: bool) -> AnyLayout:
     """The layout with the findings to show. Without `warnings`, those are the errors, and the notes
-    that aren't about a small gap.
+    that aren't about small gaps.
     """
     if warnings:
         return layout
-    kept = (f for f in layout.findings if f.level != "warning")
-    return replace(
-        layout, findings=tuple(f for f in kept if f.level == "error" or not f.clearances)
-    )
+    kept = tuple(f for f in layout.findings if f.level != "warning" and not f.small)
+    return replace(layout, findings=kept)
 
 
 def _positive(name: str, value: float) -> float:
