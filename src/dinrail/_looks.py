@@ -13,7 +13,7 @@ from collections.abc import Callable
 
 from ._scene import Circle, Line, Rect, Shape
 
-LINE, DARK = "look", "look-dark"
+LINE, FRONT = "look", "look-front"
 Look = Callable[[float, float, int], list[Shape]]
 
 
@@ -48,13 +48,13 @@ def _lights(w: float, h: float) -> list[Shape]:
 def _dial(w: float, h: float, y: float) -> list[Shape]:
     """The dial of an overload, and its reset button."""
     size = min(0.14 * w, 0.07 * h, 6.0)
-    button = Rect(DARK, 0.68 * w - size * 0.8, y - size * 0.8, 1.6 * size, 1.6 * size, radius=1)
+    button = Rect(FRONT, 0.68 * w - size * 0.8, y - size * 0.8, 1.6 * size, 1.6 * size, radius=1)
     return [Circle(LINE, 0.32 * w, y, size), button]
 
 
 def _breaker(w: float, h: float, n: int) -> list[Shape]:
     end = _end(h)
-    handle = Rect(DARK, 0.14 * w, 0.17 * h, 0.72 * w, min(8.0, 0.08 * h), radius=1)
+    handle = Rect(FRONT, 0.14 * w, 0.17 * h, 0.72 * w, min(8.0, 0.08 * h), radius=1)
     return [*_poles(w, h, n), *_across(w, end, h - end), handle]
 
 
@@ -98,7 +98,7 @@ def _front(w: float, h: float, drop: float) -> list[Shape]:
     left, right = 0.275 * w, 0.725 * w
     step = ((0, top), (left, top), (left, low), (right, low), (right, top), (w, top))
     size = min(0.26 * w, 0.65 * drop * h)
-    middle = Rect(DARK, (w - size) / 2, (top + low - size) / 2, size, size, radius=size / 10)
+    middle = Rect(FRONT, (w - size) / 2, (top + low - size) / 2, size, size, radius=size / 10)
     return [Line(LINE, step), middle]
 
 
@@ -121,7 +121,7 @@ def _terminal(w: float, h: float, n: int) -> list[Shape]:
 def _power_block(w: float, h: float, n: int) -> list[Shape]:
     each, high = w / n, 0.2 * h
     blocks = [
-        Rect(DARK, (i + 0.15) * each, y, 0.7 * each, high)
+        Rect(FRONT, (i + 0.15) * each, y, 0.7 * each, high)
         for i in range(n)
         for y in (0.07 * h, 0.93 * h - high)
     ]
@@ -151,7 +151,7 @@ def _transformer(w: float, h: float, n: int) -> list[Shape]:
 
 def _drive(w: float, h: float, n: int) -> list[Shape]:
     keypad = Rect(LINE, 0.2 * w, 0.18 * h, 0.6 * w, 0.18 * h, radius=2)
-    screen = Rect(DARK, 0.28 * w, 0.205 * h, 0.44 * w, 0.055 * h)
+    screen = Rect(FRONT, 0.28 * w, 0.205 * h, 0.44 * w, 0.055 * h)
     return [*_vents(w, h), keypad, screen, *_across(w, 0.86 * h)]
 
 
@@ -159,27 +159,27 @@ def _motor_protector(w: float, h: float, n: int) -> list[Shape]:
     """A breaker with a knob in place of the handle."""
     end, y = _end(h), 0.27 * h
     size = min(0.3 * w, 0.09 * h)
-    grip = Rect(DARK, w / 2 - 0.8 * size, y - 0.25 * size, 1.6 * size, 0.5 * size, radius=size / 8)
+    grip = Rect(FRONT, w / 2 - 0.8 * size, y - 0.25 * size, 1.6 * size, 0.5 * size, radius=size / 8)
     return [*_across(w, end, h - end), Circle(LINE, w / 2, y, size), grip]
 
 
 def _disconnect(w: float, h: float, n: int) -> list[Shape]:
     end = _end(h)
     plate = Rect(LINE, 0.28 * w, end + 0.04 * h, 0.44 * w, 0.18 * h, radius=2)
-    handle = Rect(DARK, 0.42 * w, end + 0.06 * h, 0.16 * w, 0.14 * h, radius=1)
+    handle = Rect(FRONT, 0.42 * w, end + 0.06 * h, 0.16 * w, 0.14 * h, radius=1)
     return [*_across(w, end, h - end), plate, handle]
 
 
 def _hmi(w: float, h: float, n: int) -> list[Shape]:
     edge = 0.1 * min(w, h)
-    return [Rect(DARK, edge, edge, w - 2 * edge, h - 2 * edge)]
+    return [Rect(FRONT, edge, edge, w - 2 * edge, h - 2 * edge)]
 
 
 def _controller(w: float, h: float, n: int) -> list[Shape]:
     """Two rows of digits above its keys."""
     key, y = 0.15 * w, 0.76 * h
     keys = [Rect(LINE, (0.11 + 0.21 * i) * w, y, key, 0.11 * h, radius=1) for i in range(4)]
-    return [Rect(DARK, 0.15 * w, 0.14 * h, 0.7 * w, 0.46 * h), *keys]
+    return [Rect(FRONT, 0.15 * w, 0.14 * h, 0.7 * w, 0.46 * h), *keys]
 
 
 def _ring(w: float, h: float, size: float, style: str = LINE) -> Shape:
@@ -187,18 +187,18 @@ def _ring(w: float, h: float, size: float, style: str = LINE) -> Shape:
 
 
 def _pushbutton(w: float, h: float, n: int) -> list[Shape]:
-    return [_ring(w, h, 0.8, DARK)]
+    return [_ring(w, h, 0.8, FRONT)]
 
 
 def _selector(w: float, h: float, n: int) -> list[Shape]:
     wide, high = 0.2 * min(w, h), 0.74 * min(w, h)
-    return [_ring(w, h, 0.8), Rect(DARK, (w - wide) / 2, (h - high) / 2, wide, high, radius=1)]
+    return [_ring(w, h, 0.8), Rect(FRONT, (w - wide) / 2, (h - high) / 2, wide, high, radius=1)]
 
 
 def _lock(w: float, h: float, n: int) -> list[Shape]:
     size = min(w, h)
-    slot = Rect(DARK, w / 2 - 0.06 * size, h / 2, 0.12 * size, 0.28 * size)
-    return [_ring(w, h, 0.8), slot, Circle(DARK, w / 2, h / 2 - 0.06 * size, 0.13 * size)]
+    slot = Rect(FRONT, w / 2 - 0.06 * size, h / 2, 0.12 * size, 0.28 * size)
+    return [_ring(w, h, 0.8), slot, Circle(FRONT, w / 2, h / 2 - 0.06 * size, 0.13 * size)]
 
 
 def _pilot_light(w: float, h: float, n: int) -> list[Shape]:

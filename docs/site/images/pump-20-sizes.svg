@@ -1,41 +1,45 @@
-<svg xmlns="http://www.w3.org/2000/svg" class="dinrail" width="1581.15mm" height="885.825mm" viewBox="-38.1 -76.2 1581.15 885.825">
-<style>.dinrail .paper { fill: #fff }
-.dinrail .panel { fill: none; stroke: #000; stroke-width: 1.4 }
-.dinrail .margin { fill: none; stroke: #777; stroke-width: 0.35; stroke-dasharray: 4 3 }
-.dinrail .bolt { fill: #fff; stroke: #000; stroke-width: 0.6 }
-.dinrail .duct { fill: #d9dbdf; stroke: #555; stroke-width: 0.5 }
-.dinrail .rail { fill: #e6dcb8; stroke: #776; stroke-width: 0.4 }
-.dinrail .device { fill: #fff; stroke: #000; stroke-width: 0.7 }
-.dinrail .outline { fill: none; stroke: #000; stroke-width: 0.7 }
-.dinrail .unit { fill: none; stroke: #000; stroke-width: 0.2 }
-.dinrail .look { fill: none; stroke: #9298a1; stroke-width: 0.3 }
-.dinrail .look-dark { fill: #e6e8ec; stroke: #9298a1; stroke-width: 0.3 }
-.dinrail .center { fill: none; stroke: #c00; stroke-width: 0.3; stroke-dasharray: 10 2 2 2 }
-.dinrail .hole { fill: none; stroke: #04a; stroke-width: 0.6 }
-.dinrail .dim { fill: none; stroke: #04a; stroke-width: 0.35 }
-.dinrail .bar { fill: #000; stroke: #000; stroke-width: 0.5 }
-.dinrail .rule { fill: none; stroke: #000; stroke-width: 0.35 }
-.dinrail .low { fill: none; stroke: #b45000; stroke-width: 0.8 }
-.dinrail .keep { fill: none; stroke: #777; stroke-width: 0.35; stroke-dasharray: 1.5 1.5 }
-.dinrail .behind { fill: none; stroke: #c4c8ce; stroke-width: 0.35 }
-.dinrail .behind-tag { fill: #a9aeb6 }
-.dinrail .cutout { fill: none; stroke: #04a; stroke-width: 0.6; stroke-dasharray: 3 2 }
-.dinrail .cutout-center { fill: none; stroke: #04a; stroke-width: 0.6 }
-.dinrail .origin { fill: #fff; stroke: #04a; stroke-width: 0.5 }
-.dinrail .outside { fill: #f6b8b8; opacity: 0.5 }
-.dinrail .error-banner { fill: #c00000 }
-.dinrail .warning-banner { fill: #b45000 }
-.dinrail .tag { fill: #000; font-weight: bold }
-.dinrail .size { fill: #04a; font-weight: bold }
-.dinrail .detail { fill: #333 }
-.dinrail .text { fill: #000 }
-.dinrail .head { fill: #000; font-weight: bold }
-.dinrail .low-size { fill: #b45000; font-weight: bold }
-.dinrail .error-text { fill: #c00000; font-weight: bold }
-.dinrail .banner-text { fill: #fff; font-weight: bold }
-.dinrail .error { stroke: #c00000; stroke-width: 1.6 }
-.dinrail .warning { stroke: #b45000; stroke-width: 1.4 }
-.dinrail text { font-family: Arial, Helvetica, sans-serif; text-anchor: middle; dominant-baseline: central }</style>
+<svg xmlns="http://www.w3.org/2000/svg" class="dinrail dinrail-15-24" width="1581.15mm" height="885.825mm" viewBox="-38.1 -76.2 1581.15 885.825">
+<style>.dinrail-15-24 .paper { fill: #fff }
+.dinrail-15-24 .panel { fill: none; stroke: #000; stroke-width: 2.057 }
+.dinrail-15-24 .margin { fill: none; stroke: #8a8a8a; stroke-width: 0.686; stroke-dasharray: 7.62 5.334 }
+.dinrail-15-24 .bolt { fill: #fff; stroke: #000; stroke-width: 0.914 }
+.dinrail-15-24 .duct { fill: #ececec; stroke: #000; stroke-width: 0.914 }
+.dinrail-15-24 .rail { fill: #fff; stroke: #000; stroke-width: 0.914 }
+.dinrail-15-24 .bend { fill: none; stroke: #000; stroke-width: 0.686 }
+.dinrail-15-24 .device { fill: #fff; stroke: #000; stroke-width: 1.372 }
+.dinrail-15-24 .outline { fill: none; stroke: #000; stroke-width: 1.372 }
+.dinrail-15-24 .unit { fill: none; stroke: #000; stroke-width: 0.686 }
+.dinrail-15-24 .look { fill: none; stroke: #8a8a8a; stroke-width: 0.686 }
+.dinrail-15-24 .look-front { fill: #fff; stroke: #8a8a8a; stroke-width: 0.686 }
+.dinrail-15-24 .center { fill: none; stroke: #000; stroke-width: 0.686; stroke-dasharray: 18.288 3.962 3.962 3.962 }
+.dinrail-15-24 .hole { fill: none; stroke: #000; stroke-width: 0.914 }
+.dinrail-15-24 .dim { fill: none; stroke: #000; stroke-width: 0.914 }
+.dinrail-15-24 .arrow { fill: #000 }
+.dinrail-15-24 .bar { fill: #000; stroke: #000; stroke-width: 0.914 }
+.dinrail-15-24 .rule { fill: none; stroke: #000; stroke-width: 0.914 }
+.dinrail-15-24 .low { fill: none; stroke: #b45000; stroke-width: 0.914 }
+.dinrail-15-24 .low-arrow { fill: #b45000 }
+.dinrail-15-24 .keep { fill: none; stroke: #000; stroke-width: 0.686; stroke-dasharray: 5.334 3.962 }
+.dinrail-15-24 .latch { fill: none; stroke: #8a8a8a; stroke-width: 0.686; stroke-dasharray: 5.334 3.962 }
+.dinrail-15-24 .behind { fill: none; stroke: #c8c8c8; stroke-width: 0.686 }
+.dinrail-15-24 .behind-tag { fill: #aaa }
+.dinrail-15-24 .cutout { fill: none; stroke: #000; stroke-width: 0.914; stroke-dasharray: 4.572 3.048 }
+.dinrail-15-24 .cutout-center { fill: none; stroke: #000; stroke-width: 0.914 }
+.dinrail-15-24 .origin { fill: #fff; stroke: #000; stroke-width: 0.914 }
+.dinrail-15-24 .outside { fill: #f6b8b8; opacity: 0.5 }
+.dinrail-15-24 .error-banner { fill: #c00000 }
+.dinrail-15-24 .warning-banner { fill: #b45000 }
+.dinrail-15-24 .tag { fill: #000; font-weight: bold }
+.dinrail-15-24 .size { fill: #000 }
+.dinrail-15-24 .detail { fill: #000 }
+.dinrail-15-24 .text { fill: #000 }
+.dinrail-15-24 .head { fill: #000; font-weight: bold }
+.dinrail-15-24 .low-size { fill: #b45000; font-weight: bold }
+.dinrail-15-24 .error-text { fill: #c00000; font-weight: bold }
+.dinrail-15-24 .banner-text { fill: #fff; font-weight: bold }
+.dinrail-15-24 .error { stroke: #c00000; stroke-width: 2.057 }
+.dinrail-15-24 .warning { stroke: #b45000; stroke-width: 2.057 }
+.dinrail-15-24 text { font-family: Arial, Helvetica, sans-serif; text-anchor: middle; dominant-baseline: central }</style>
 <rect class="paper" x="-38.1" y="-76.2" width="1581.15" height="885.825"/>
 <rect class="margin" x="25.4" y="203.2" width="355.6" height="457.2"/>
 <rect class="duct" x="25.4" y="203.2" width="355.6" height="38.1"/>
@@ -45,13 +49,17 @@
 <rect class="duct" x="25.4" y="622.3" width="355.6" height="38.1"/>
 <line class="center" x1="25.4" y1="641.35" x2="381" y2="641.35"/>
 <rect class="rail" x="25.4" y="319.05" width="355.6" height="35"/>
+<line class="bend" x1="25.4" y1="323.05" x2="381" y2="323.05"/>
+<line class="bend" x1="25.4" y1="350.05" x2="381" y2="350.05"/>
 <line class="center" x1="25.4" y1="336.55" x2="381" y2="336.55"/>
 <rect class="rail" x="25.4" y="531.775" width="355.6" height="35"/>
+<line class="bend" x1="25.4" y1="535.775" x2="381" y2="535.775"/>
+<line class="bend" x1="25.4" y1="562.775" x2="381" y2="562.775"/>
 <line class="center" x1="25.4" y1="549.275" x2="381" y2="549.275"/>
 <rect class="keep" x="50.8" y="466.775" width="53.5" height="38.1"/>
-<text class="detail" x="77.55" y="475.28" font-size="8.787">keep free:</text>
-<text class="detail" x="77.55" y="485.825" font-size="8.787">battery</text>
-<text class="detail" x="77.55" y="496.37" font-size="8.787">door</text>
+<text class="detail" x="77.55" y="473.962" font-size="9.886">keep free:</text>
+<text class="detail" x="77.55" y="485.825" font-size="9.886">battery</text>
+<text class="detail" x="77.55" y="497.688" font-size="9.886">door</text>
 <rect class="device" x="25.4" y="316.95" width="8" height="45.1"/>
 <rect class="device" x="25.4" y="316.95" width="8" height="45.1"/>
 <line class="unit" x1="25.4" y1="316.95" x2="33.4" y2="362.05"/>
@@ -61,7 +69,7 @@
 <line class="look" x1="69.667" y1="295.35" x2="69.667" y2="376.35"/>
 <line class="look" x1="33.4" y1="307.35" x2="87.8" y2="307.35"/>
 <line class="look" x1="33.4" y1="364.35" x2="87.8" y2="364.35"/>
-<rect class="look-dark" x="41.016" y="309.12" width="39.168" height="6.48" rx="1"/>
+<rect class="look-front" x="41.016" y="309.12" width="39.168" height="6.48" rx="1"/>
 <rect class="device" x="87.8" y="316.95" width="8" height="45.1"/>
 <rect class="device" x="87.8" y="316.95" width="8" height="45.1"/>
 <line class="unit" x1="87.8" y1="316.95" x2="95.8" y2="362.05"/>
@@ -140,16 +148,17 @@
 <rect class="device" x="373" y="529.675" width="8" height="45.1"/>
 <line class="unit" x1="373" y1="529.675" x2="381" y2="574.775"/>
 <line class="unit" x1="373" y1="574.775" x2="381" y2="529.675"/>
-<text class="tag" x="60.6" y="335.85" font-size="16.764" stroke="#fff" stroke-width="10.394" stroke-linejoin="round" paint-order="stroke">CB1</text>
-<text class="detail" x="60.6" y="352.614" font-size="9.449" stroke="#fff" stroke-width="5.858" stroke-linejoin="round" paint-order="stroke">Main</text>
+<text class="tag" x="60.6" y="335.85" font-size="15.24" stroke="#fff" stroke-width="9.449" stroke-linejoin="round" paint-order="stroke">CB1</text>
+<text class="detail" x="60.6" y="351.852" font-size="11.43" stroke="#fff" stroke-width="7.087" stroke-linejoin="round" paint-order="stroke">Main</text>
 <rect class="outline" x="33.4" y="295.35" width="54.4" height="81"/>
-<text class="tag" x="114.8" y="335.05" font-size="16.764" stroke="#fff" stroke-width="10.394" stroke-linejoin="round" paint-order="stroke">PS1</text>
-<text class="detail" x="114.8" y="351.814" font-size="9.449" stroke="#fff" stroke-width="5.858" stroke-linejoin="round" paint-order="stroke">24 VDC</text>
+<text class="tag" x="114.8" y="335.05" font-size="15.24" stroke="#fff" stroke-width="9.449" stroke-linejoin="round" paint-order="stroke">PS1</text>
+<text class="detail" x="114.8" y="351.052" font-size="11.43" stroke="#fff" stroke-width="7.087" stroke-linejoin="round" paint-order="stroke">24</text>
+<text class="detail" x="114.8" y="364.006" font-size="11.43" stroke="#fff" stroke-width="7.087" stroke-linejoin="round" paint-order="stroke">VDC</text>
 <rect class="outline" x="95.8" y="273.05" width="38" height="124"/>
-<text class="tag" x="77.55" y="547.375" font-size="16.764" stroke="#fff" stroke-width="10.394" stroke-linejoin="round" paint-order="stroke">PLC1</text>
+<text class="tag" x="77.55" y="547.375" font-size="15.24" stroke="#fff" stroke-width="9.449" stroke-linejoin="round" paint-order="stroke">PLC1</text>
 <rect class="outline" x="50.8" y="504.875" width="53.5" height="85"/>
-<text class="tag" x="342.35" y="550.575" font-size="10.367" stroke="#fff" stroke-width="6.427" stroke-linejoin="round" paint-order="stroke">TB1 (12)</text>
-<text class="detail" x="342.35" y="564.14" font-size="9.449" stroke="#fff" stroke-width="5.858" stroke-linejoin="round" paint-order="stroke">Field</text>
+<text class="tag" x="342.35" y="550.575" font-size="13.335" stroke="#fff" stroke-width="8.268" stroke-linejoin="round" paint-order="stroke">TB1 (12)</text>
+<text class="detail" x="342.35" y="565.625" font-size="11.43" stroke="#fff" stroke-width="7.087" stroke-linejoin="round" paint-order="stroke">Field</text>
 <rect class="outline" x="311.7" y="528.475" width="61.3" height="44.2"/>
 <rect class="panel" x="0" y="177.8" width="406.4" height="508"/>
 <text class="head" x="0" y="723.9" font-size="19.05" style="text-anchor: start">Your panel</text>
@@ -163,13 +172,17 @@
 <rect class="duct" x="488.95" y="619.125" width="381" height="38.1"/>
 <line class="center" x1="488.95" y1="638.175" x2="869.95" y2="638.175"/>
 <rect class="rail" x="488.95" y="300" width="381" height="35"/>
+<line class="bend" x1="488.95" y1="304" x2="869.95" y2="304"/>
+<line class="bend" x1="488.95" y1="331" x2="869.95" y2="331"/>
 <line class="center" x1="488.95" y1="317.5" x2="869.95" y2="317.5"/>
 <rect class="rail" x="488.95" y="522.25" width="381" height="35"/>
+<line class="bend" x1="488.95" y1="526.25" x2="869.95" y2="526.25"/>
+<line class="bend" x1="488.95" y1="553.25" x2="869.95" y2="553.25"/>
 <line class="center" x1="488.95" y1="539.75" x2="869.95" y2="539.75"/>
 <rect class="keep" x="514.35" y="457.25" width="53.5" height="38.1"/>
-<text class="detail" x="541.1" y="465.755" font-size="8.787">keep free:</text>
-<text class="detail" x="541.1" y="476.3" font-size="8.787">battery</text>
-<text class="detail" x="541.1" y="486.845" font-size="8.787">door</text>
+<text class="detail" x="541.1" y="464.437" font-size="9.886">keep free:</text>
+<text class="detail" x="541.1" y="476.3" font-size="9.886">battery</text>
+<text class="detail" x="541.1" y="488.163" font-size="9.886">door</text>
 <rect class="device" x="488.95" y="297.9" width="8" height="45.1"/>
 <rect class="device" x="488.95" y="297.9" width="8" height="45.1"/>
 <line class="unit" x1="488.95" y1="297.9" x2="496.95" y2="343"/>
@@ -179,7 +192,7 @@
 <line class="look" x1="533.217" y1="276.3" x2="533.217" y2="357.3"/>
 <line class="look" x1="496.95" y1="288.3" x2="551.35" y2="288.3"/>
 <line class="look" x1="496.95" y1="345.3" x2="551.35" y2="345.3"/>
-<rect class="look-dark" x="504.566" y="290.07" width="39.168" height="6.48" rx="1"/>
+<rect class="look-front" x="504.566" y="290.07" width="39.168" height="6.48" rx="1"/>
 <rect class="device" x="551.35" y="297.9" width="8" height="45.1"/>
 <rect class="device" x="551.35" y="297.9" width="8" height="45.1"/>
 <line class="unit" x1="551.35" y1="297.9" x2="559.35" y2="343"/>
@@ -258,16 +271,17 @@
 <rect class="device" x="861.95" y="520.15" width="8" height="45.1"/>
 <line class="unit" x1="861.95" y1="520.15" x2="869.95" y2="565.25"/>
 <line class="unit" x1="861.95" y1="565.25" x2="869.95" y2="520.15"/>
-<text class="tag" x="524.15" y="316.8" font-size="16.764" stroke="#fff" stroke-width="10.394" stroke-linejoin="round" paint-order="stroke">CB1</text>
-<text class="detail" x="524.15" y="333.564" font-size="9.449" stroke="#fff" stroke-width="5.858" stroke-linejoin="round" paint-order="stroke">Main</text>
+<text class="tag" x="524.15" y="316.8" font-size="15.24" stroke="#fff" stroke-width="9.449" stroke-linejoin="round" paint-order="stroke">CB1</text>
+<text class="detail" x="524.15" y="332.802" font-size="11.43" stroke="#fff" stroke-width="7.087" stroke-linejoin="round" paint-order="stroke">Main</text>
 <rect class="outline" x="496.95" y="276.3" width="54.4" height="81"/>
-<text class="tag" x="578.35" y="316" font-size="16.764" stroke="#fff" stroke-width="10.394" stroke-linejoin="round" paint-order="stroke">PS1</text>
-<text class="detail" x="578.35" y="332.764" font-size="9.449" stroke="#fff" stroke-width="5.858" stroke-linejoin="round" paint-order="stroke">24 VDC</text>
+<text class="tag" x="578.35" y="316" font-size="15.24" stroke="#fff" stroke-width="9.449" stroke-linejoin="round" paint-order="stroke">PS1</text>
+<text class="detail" x="578.35" y="332.002" font-size="11.43" stroke="#fff" stroke-width="7.087" stroke-linejoin="round" paint-order="stroke">24</text>
+<text class="detail" x="578.35" y="344.956" font-size="11.43" stroke="#fff" stroke-width="7.087" stroke-linejoin="round" paint-order="stroke">VDC</text>
 <rect class="outline" x="559.35" y="254" width="38" height="124"/>
-<text class="tag" x="541.1" y="537.85" font-size="16.764" stroke="#fff" stroke-width="10.394" stroke-linejoin="round" paint-order="stroke">PLC1</text>
+<text class="tag" x="541.1" y="537.85" font-size="15.24" stroke="#fff" stroke-width="9.449" stroke-linejoin="round" paint-order="stroke">PLC1</text>
 <rect class="outline" x="514.35" y="495.35" width="53.5" height="85"/>
-<text class="tag" x="831.3" y="541.05" font-size="10.367" stroke="#fff" stroke-width="6.427" stroke-linejoin="round" paint-order="stroke">TB1 (12)</text>
-<text class="detail" x="831.3" y="554.615" font-size="9.449" stroke="#fff" stroke-width="5.858" stroke-linejoin="round" paint-order="stroke">Field</text>
+<text class="tag" x="831.3" y="541.05" font-size="13.335" stroke="#fff" stroke-width="8.268" stroke-linejoin="round" paint-order="stroke">TB1 (12)</text>
+<text class="detail" x="831.3" y="556.1" font-size="11.43" stroke="#fff" stroke-width="7.087" stroke-linejoin="round" paint-order="stroke">Field</text>
 <rect class="outline" x="800.65" y="518.95" width="61.3" height="44.2"/>
 <rect class="panel" x="463.55" y="152.4" width="431.8" height="533.4"/>
 <text class="head" x="463.55" y="723.9" font-size="19.05" style="text-anchor: start">Enclosure 24 high, 20 wide</text>
@@ -281,13 +295,17 @@
 <rect class="duct" x="977.9" y="587.375" width="482.6" height="38.1"/>
 <line class="center" x1="977.9" y1="606.425" x2="1460.5" y2="606.425"/>
 <rect class="rail" x="977.9" y="192.05" width="482.6" height="35"/>
+<line class="bend" x1="977.9" y1="196.05" x2="1460.5" y2="196.05"/>
+<line class="bend" x1="977.9" y1="223.05" x2="1460.5" y2="223.05"/>
 <line class="center" x1="977.9" y1="209.55" x2="1460.5" y2="209.55"/>
 <rect class="rail" x="977.9" y="452.4" width="482.6" height="35"/>
+<line class="bend" x1="977.9" y1="456.4" x2="1460.5" y2="456.4"/>
+<line class="bend" x1="977.9" y1="483.4" x2="1460.5" y2="483.4"/>
 <line class="center" x1="977.9" y1="469.9" x2="1460.5" y2="469.9"/>
 <rect class="keep" x="1003.3" y="387.4" width="53.5" height="38.1"/>
-<text class="detail" x="1030.05" y="395.905" font-size="8.787">keep free:</text>
-<text class="detail" x="1030.05" y="406.45" font-size="8.787">battery</text>
-<text class="detail" x="1030.05" y="416.995" font-size="8.787">door</text>
+<text class="detail" x="1030.05" y="394.587" font-size="9.886">keep free:</text>
+<text class="detail" x="1030.05" y="406.45" font-size="9.886">battery</text>
+<text class="detail" x="1030.05" y="418.313" font-size="9.886">door</text>
 <rect class="device" x="977.9" y="189.95" width="8" height="45.1"/>
 <rect class="device" x="977.9" y="189.95" width="8" height="45.1"/>
 <line class="unit" x1="977.9" y1="189.95" x2="985.9" y2="235.05"/>
@@ -297,7 +315,7 @@
 <line class="look" x1="1022.167" y1="168.35" x2="1022.167" y2="249.35"/>
 <line class="look" x1="985.9" y1="180.35" x2="1040.3" y2="180.35"/>
 <line class="look" x1="985.9" y1="237.35" x2="1040.3" y2="237.35"/>
-<rect class="look-dark" x="993.516" y="182.12" width="39.168" height="6.48" rx="1"/>
+<rect class="look-front" x="993.516" y="182.12" width="39.168" height="6.48" rx="1"/>
 <rect class="device" x="1040.3" y="189.95" width="8" height="45.1"/>
 <rect class="device" x="1040.3" y="189.95" width="8" height="45.1"/>
 <line class="unit" x1="1040.3" y1="189.95" x2="1048.3" y2="235.05"/>
@@ -376,16 +394,17 @@
 <rect class="device" x="1452.5" y="450.3" width="8" height="45.1"/>
 <line class="unit" x1="1452.5" y1="450.3" x2="1460.5" y2="495.4"/>
 <line class="unit" x1="1452.5" y1="495.4" x2="1460.5" y2="450.3"/>
-<text class="tag" x="1013.1" y="208.85" font-size="16.764" stroke="#fff" stroke-width="10.394" stroke-linejoin="round" paint-order="stroke">CB1</text>
-<text class="detail" x="1013.1" y="225.614" font-size="9.449" stroke="#fff" stroke-width="5.858" stroke-linejoin="round" paint-order="stroke">Main</text>
+<text class="tag" x="1013.1" y="208.85" font-size="15.24" stroke="#fff" stroke-width="9.449" stroke-linejoin="round" paint-order="stroke">CB1</text>
+<text class="detail" x="1013.1" y="224.852" font-size="11.43" stroke="#fff" stroke-width="7.087" stroke-linejoin="round" paint-order="stroke">Main</text>
 <rect class="outline" x="985.9" y="168.35" width="54.4" height="81"/>
-<text class="tag" x="1067.3" y="208.05" font-size="16.764" stroke="#fff" stroke-width="10.394" stroke-linejoin="round" paint-order="stroke">PS1</text>
-<text class="detail" x="1067.3" y="224.814" font-size="9.449" stroke="#fff" stroke-width="5.858" stroke-linejoin="round" paint-order="stroke">24 VDC</text>
+<text class="tag" x="1067.3" y="208.05" font-size="15.24" stroke="#fff" stroke-width="9.449" stroke-linejoin="round" paint-order="stroke">PS1</text>
+<text class="detail" x="1067.3" y="224.052" font-size="11.43" stroke="#fff" stroke-width="7.087" stroke-linejoin="round" paint-order="stroke">24</text>
+<text class="detail" x="1067.3" y="237.006" font-size="11.43" stroke="#fff" stroke-width="7.087" stroke-linejoin="round" paint-order="stroke">VDC</text>
 <rect class="outline" x="1048.3" y="146.05" width="38" height="124"/>
-<text class="tag" x="1030.05" y="468" font-size="16.764" stroke="#fff" stroke-width="10.394" stroke-linejoin="round" paint-order="stroke">PLC1</text>
+<text class="tag" x="1030.05" y="468" font-size="15.24" stroke="#fff" stroke-width="9.449" stroke-linejoin="round" paint-order="stroke">PLC1</text>
 <rect class="outline" x="1003.3" y="425.5" width="53.5" height="85"/>
-<text class="tag" x="1421.85" y="471.2" font-size="10.367" stroke="#fff" stroke-width="6.427" stroke-linejoin="round" paint-order="stroke">TB1 (12)</text>
-<text class="detail" x="1421.85" y="484.765" font-size="9.449" stroke="#fff" stroke-width="5.858" stroke-linejoin="round" paint-order="stroke">Field</text>
+<text class="tag" x="1421.85" y="471.2" font-size="13.335" stroke="#fff" stroke-width="8.268" stroke-linejoin="round" paint-order="stroke">TB1 (12)</text>
+<text class="detail" x="1421.85" y="486.25" font-size="11.43" stroke="#fff" stroke-width="7.087" stroke-linejoin="round" paint-order="stroke">Field</text>
 <rect class="outline" x="1391.2" y="449.1" width="61.3" height="44.2"/>
 <rect class="panel" x="952.5" y="0" width="533.4" height="685.8"/>
 <text class="head" x="952.5" y="723.9" font-size="19.05" style="text-anchor: start">Enclosure 30 high, 24 wide</text>

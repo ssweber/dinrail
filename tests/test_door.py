@@ -327,8 +327,8 @@ def test_every_door_part_has_a_cutout_that_its_front_covers():
 def test_a_door_without_tables_is_only_the_drawing():
     layout = door_with(PB1=("GCX1100", (5, 5)))
     said = [s.text for s in scene_of_door(layout, tables=False).shapes if isinstance(s, Text)]
-    assert {"PB1", "20 wide", "10 high"} <= set(said)
-    assert not {"Door", "Parts", "Cutouts, by their centers"} & set(said)
+    assert {"PB1", "20 wide", "10 high", "Door"} <= set(said)
+    assert not {"Seen from", "Parts", "Cutouts, by their centers"} & set(said)
 
 
 def test_a_panel_that_is_larger_than_the_door_has_a_warning():

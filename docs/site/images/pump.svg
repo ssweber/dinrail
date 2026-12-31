@@ -1,42 +1,46 @@
-<svg xmlns="http://www.w3.org/2000/svg" class="dinrail" width="949.59mm" height="777.568mm" viewBox="-106.474 -21.303 949.59 777.568">
-<style>.dinrail .paper { fill: #fff }
-.dinrail .panel { fill: none; stroke: #000; stroke-width: 1.4 }
-.dinrail .margin { fill: none; stroke: #777; stroke-width: 0.35; stroke-dasharray: 4 3 }
-.dinrail .bolt { fill: #fff; stroke: #000; stroke-width: 0.6 }
-.dinrail .duct { fill: #d9dbdf; stroke: #555; stroke-width: 0.5 }
-.dinrail .rail { fill: #e6dcb8; stroke: #776; stroke-width: 0.4 }
-.dinrail .device { fill: #fff; stroke: #000; stroke-width: 0.7 }
-.dinrail .outline { fill: none; stroke: #000; stroke-width: 0.7 }
-.dinrail .unit { fill: none; stroke: #000; stroke-width: 0.2 }
-.dinrail .look { fill: none; stroke: #9298a1; stroke-width: 0.3 }
-.dinrail .look-dark { fill: #e6e8ec; stroke: #9298a1; stroke-width: 0.3 }
-.dinrail .center { fill: none; stroke: #c00; stroke-width: 0.3; stroke-dasharray: 10 2 2 2 }
-.dinrail .hole { fill: none; stroke: #04a; stroke-width: 0.6 }
-.dinrail .dim { fill: none; stroke: #04a; stroke-width: 0.35 }
-.dinrail .bar { fill: #000; stroke: #000; stroke-width: 0.5 }
-.dinrail .rule { fill: none; stroke: #000; stroke-width: 0.35 }
-.dinrail .low { fill: none; stroke: #b45000; stroke-width: 0.8 }
-.dinrail .keep { fill: none; stroke: #777; stroke-width: 0.35; stroke-dasharray: 1.5 1.5 }
-.dinrail .behind { fill: none; stroke: #c4c8ce; stroke-width: 0.35 }
-.dinrail .behind-tag { fill: #a9aeb6 }
-.dinrail .cutout { fill: none; stroke: #04a; stroke-width: 0.6; stroke-dasharray: 3 2 }
-.dinrail .cutout-center { fill: none; stroke: #04a; stroke-width: 0.6 }
-.dinrail .origin { fill: #fff; stroke: #04a; stroke-width: 0.5 }
-.dinrail .outside { fill: #f6b8b8; opacity: 0.5 }
-.dinrail .error-banner { fill: #c00000 }
-.dinrail .warning-banner { fill: #b45000 }
-.dinrail .tag { fill: #000; font-weight: bold }
-.dinrail .size { fill: #04a; font-weight: bold }
-.dinrail .detail { fill: #333 }
-.dinrail .text { fill: #000 }
-.dinrail .head { fill: #000; font-weight: bold }
-.dinrail .low-size { fill: #b45000; font-weight: bold }
-.dinrail .error-text { fill: #c00000; font-weight: bold }
-.dinrail .banner-text { fill: #fff; font-weight: bold }
-.dinrail .error { stroke: #c00000; stroke-width: 1.6 }
-.dinrail .warning { stroke: #b45000; stroke-width: 1.4 }
-.dinrail text { font-family: Arial, Helvetica, sans-serif; text-anchor: middle; dominant-baseline: central }</style>
-<rect class="paper" x="-106.474" y="-21.303" width="949.59" height="777.568"/>
+<svg xmlns="http://www.w3.org/2000/svg" class="dinrail dinrail-10-652" width="946.133mm" height="777.568mm" viewBox="-103.017 -21.303 946.133 777.568">
+<style>.dinrail-10-652 .paper { fill: #fff }
+.dinrail-10-652 .panel { fill: none; stroke: #000; stroke-width: 1.438 }
+.dinrail-10-652 .margin { fill: none; stroke: #8a8a8a; stroke-width: 0.479; stroke-dasharray: 5.326 3.728 }
+.dinrail-10-652 .bolt { fill: #fff; stroke: #000; stroke-width: 0.639 }
+.dinrail-10-652 .duct { fill: #ececec; stroke: #000; stroke-width: 0.639 }
+.dinrail-10-652 .rail { fill: #fff; stroke: #000; stroke-width: 0.639 }
+.dinrail-10-652 .bend { fill: none; stroke: #000; stroke-width: 0.479 }
+.dinrail-10-652 .device { fill: #fff; stroke: #000; stroke-width: 0.959 }
+.dinrail-10-652 .outline { fill: none; stroke: #000; stroke-width: 0.959 }
+.dinrail-10-652 .unit { fill: none; stroke: #000; stroke-width: 0.479 }
+.dinrail-10-652 .look { fill: none; stroke: #8a8a8a; stroke-width: 0.479 }
+.dinrail-10-652 .look-front { fill: #fff; stroke: #8a8a8a; stroke-width: 0.479 }
+.dinrail-10-652 .center { fill: none; stroke: #000; stroke-width: 0.479; stroke-dasharray: 12.782 2.769 2.769 2.769 }
+.dinrail-10-652 .hole { fill: none; stroke: #000; stroke-width: 0.639 }
+.dinrail-10-652 .dim { fill: none; stroke: #000; stroke-width: 0.639 }
+.dinrail-10-652 .arrow { fill: #000 }
+.dinrail-10-652 .bar { fill: #000; stroke: #000; stroke-width: 0.639 }
+.dinrail-10-652 .rule { fill: none; stroke: #000; stroke-width: 0.639 }
+.dinrail-10-652 .low { fill: none; stroke: #b45000; stroke-width: 0.639 }
+.dinrail-10-652 .low-arrow { fill: #b45000 }
+.dinrail-10-652 .keep { fill: none; stroke: #000; stroke-width: 0.479; stroke-dasharray: 3.728 2.769 }
+.dinrail-10-652 .latch { fill: none; stroke: #8a8a8a; stroke-width: 0.479; stroke-dasharray: 3.728 2.769 }
+.dinrail-10-652 .behind { fill: none; stroke: #c8c8c8; stroke-width: 0.479 }
+.dinrail-10-652 .behind-tag { fill: #aaa }
+.dinrail-10-652 .cutout { fill: none; stroke: #000; stroke-width: 0.639; stroke-dasharray: 3.195 2.13 }
+.dinrail-10-652 .cutout-center { fill: none; stroke: #000; stroke-width: 0.639 }
+.dinrail-10-652 .origin { fill: #fff; stroke: #000; stroke-width: 0.639 }
+.dinrail-10-652 .outside { fill: #f6b8b8; opacity: 0.5 }
+.dinrail-10-652 .error-banner { fill: #c00000 }
+.dinrail-10-652 .warning-banner { fill: #b45000 }
+.dinrail-10-652 .tag { fill: #000; font-weight: bold }
+.dinrail-10-652 .size { fill: #000 }
+.dinrail-10-652 .detail { fill: #000 }
+.dinrail-10-652 .text { fill: #000 }
+.dinrail-10-652 .head { fill: #000; font-weight: bold }
+.dinrail-10-652 .low-size { fill: #b45000; font-weight: bold }
+.dinrail-10-652 .error-text { fill: #c00000; font-weight: bold }
+.dinrail-10-652 .banner-text { fill: #fff; font-weight: bold }
+.dinrail-10-652 .error { stroke: #c00000; stroke-width: 1.438 }
+.dinrail-10-652 .warning { stroke: #b45000; stroke-width: 1.438 }
+.dinrail-10-652 text { font-family: Arial, Helvetica, sans-serif; text-anchor: middle; dominant-baseline: central }</style>
+<rect class="paper" x="-103.017" y="-21.303" width="946.133" height="777.568"/>
 <rect class="margin" x="25.4" y="25.4" width="355.6" height="609.6"/>
 <rect class="duct" x="25.4" y="25.4" width="355.6" height="38.1"/>
 <line class="center" x1="25.4" y1="44.45" x2="381" y2="44.45"/>
@@ -45,8 +49,12 @@
 <rect class="duct" x="25.4" y="587.375" width="355.6" height="38.1"/>
 <line class="center" x1="25.4" y1="606.425" x2="381" y2="606.425"/>
 <rect class="rail" x="25.4" y="192.05" width="355.6" height="35"/>
+<line class="bend" x1="25.4" y1="196.05" x2="381" y2="196.05"/>
+<line class="bend" x1="25.4" y1="223.05" x2="381" y2="223.05"/>
 <line class="center" x1="25.4" y1="209.55" x2="381" y2="209.55"/>
 <rect class="rail" x="25.4" y="452.4" width="355.6" height="35"/>
+<line class="bend" x1="25.4" y1="456.4" x2="381" y2="456.4"/>
+<line class="bend" x1="25.4" y1="483.4" x2="381" y2="483.4"/>
 <line class="center" x1="25.4" y1="469.9" x2="381" y2="469.9"/>
 <line class="dim" x1="0" y1="44.45" x2="25.4" y2="44.45"/>
 <line class="dim" x1="0" y1="209.55" x2="25.4" y2="209.55"/>
@@ -54,8 +62,8 @@
 <line class="dim" x1="0" y1="469.9" x2="25.4" y2="469.9"/>
 <line class="dim" x1="0" y1="606.425" x2="25.4" y2="606.425"/>
 <rect class="keep" x="50.8" y="387.4" width="53.5" height="38.1"/>
-<text class="detail" x="77.55" y="402.488" font-size="6.604">keep free:</text>
-<text class="detail" x="77.55" y="410.412" font-size="6.604">battery door</text>
+<text class="detail" x="77.55" y="401.657" font-size="7.989">keep free:</text>
+<text class="detail" x="77.55" y="411.243" font-size="7.989">battery door</text>
 <rect class="device" x="25.4" y="189.95" width="8" height="45.1"/>
 <rect class="device" x="25.4" y="189.95" width="8" height="45.1"/>
 <line class="unit" x1="25.4" y1="189.95" x2="33.4" y2="235.05"/>
@@ -65,7 +73,7 @@
 <line class="look" x1="69.667" y1="168.35" x2="69.667" y2="249.35"/>
 <line class="look" x1="33.4" y1="180.35" x2="87.8" y2="180.35"/>
 <line class="look" x1="33.4" y1="237.35" x2="87.8" y2="237.35"/>
-<rect class="look-dark" x="41.016" y="182.12" width="39.168" height="6.48" rx="1"/>
+<rect class="look-front" x="41.016" y="182.12" width="39.168" height="6.48" rx="1"/>
 <rect class="device" x="87.8" y="189.95" width="8" height="45.1"/>
 <rect class="device" x="87.8" y="189.95" width="8" height="45.1"/>
 <line class="unit" x1="87.8" y1="189.95" x2="95.8" y2="235.05"/>
@@ -144,70 +152,70 @@
 <rect class="device" x="373" y="450.3" width="8" height="45.1"/>
 <line class="unit" x1="373" y1="450.3" x2="381" y2="495.4"/>
 <line class="unit" x1="373" y1="495.4" x2="381" y2="450.3"/>
-<text class="detail" x="203.2" y="44.45" font-size="9.586" stroke="#d9dbdf" stroke-width="5.944" stroke-linejoin="round" paint-order="stroke">1.5x3 duct, cut 14</text>
-<text class="detail" x="203.2" y="330.2" font-size="9.586" stroke="#d9dbdf" stroke-width="5.944" stroke-linejoin="round" paint-order="stroke">1.5x3 duct, cut 14</text>
-<text class="detail" x="203.2" y="606.425" font-size="9.586" stroke="#d9dbdf" stroke-width="5.944" stroke-linejoin="round" paint-order="stroke">1.5x3 duct, cut 14</text>
-<text class="tag" x="60.6" y="208.85" font-size="11.717" stroke="#fff" stroke-width="7.264" stroke-linejoin="round" paint-order="stroke">CB1</text>
-<text class="detail" x="60.6" y="220.567" font-size="6.604" stroke="#fff" stroke-width="4.094" stroke-linejoin="round" paint-order="stroke">Main</text>
+<text class="detail" x="203.2" y="44.45" font-size="9.32" stroke="#ececec" stroke-width="5.778" stroke-linejoin="round" paint-order="stroke">1.5x3 duct, cut 14</text>
+<text class="detail" x="203.2" y="330.2" font-size="9.32" stroke="#ececec" stroke-width="5.778" stroke-linejoin="round" paint-order="stroke">1.5x3 duct, cut 14</text>
+<text class="detail" x="203.2" y="606.425" font-size="9.32" stroke="#ececec" stroke-width="5.778" stroke-linejoin="round" paint-order="stroke">1.5x3 duct, cut 14</text>
+<text class="tag" x="60.6" y="208.85" font-size="10.652" stroke="#fff" stroke-width="6.604" stroke-linejoin="round" paint-order="stroke">CB1</text>
+<text class="detail" x="60.6" y="220.034" font-size="7.989" stroke="#fff" stroke-width="4.953" stroke-linejoin="round" paint-order="stroke">Main</text>
 <rect class="outline" x="33.4" y="168.35" width="54.4" height="81"/>
-<text class="tag" x="114.8" y="208.05" font-size="11.717" stroke="#fff" stroke-width="7.264" stroke-linejoin="round" paint-order="stroke">PS1</text>
-<text class="detail" x="114.8" y="219.767" font-size="6.604" stroke="#fff" stroke-width="4.094" stroke-linejoin="round" paint-order="stroke">24 VDC</text>
+<text class="tag" x="114.8" y="208.05" font-size="10.652" stroke="#fff" stroke-width="6.604" stroke-linejoin="round" paint-order="stroke">PS1</text>
+<text class="detail" x="114.8" y="219.234" font-size="7.989" stroke="#fff" stroke-width="4.953" stroke-linejoin="round" paint-order="stroke">24 VDC</text>
 <rect class="outline" x="95.8" y="146.05" width="38" height="124"/>
-<text class="tag" x="77.55" y="468" font-size="11.717" stroke="#fff" stroke-width="7.264" stroke-linejoin="round" paint-order="stroke">PLC1</text>
+<text class="tag" x="77.55" y="468" font-size="10.652" stroke="#fff" stroke-width="6.604" stroke-linejoin="round" paint-order="stroke">PLC1</text>
 <rect class="outline" x="50.8" y="425.5" width="53.5" height="85"/>
-<text class="tag" x="342.35" y="471.2" font-size="10.367" stroke="#fff" stroke-width="6.427" stroke-linejoin="round" paint-order="stroke">TB1 (12)</text>
-<text class="detail" x="342.35" y="482.242" font-size="6.604" stroke="#fff" stroke-width="4.094" stroke-linejoin="round" paint-order="stroke">Field</text>
+<text class="tag" x="342.35" y="471.2" font-size="10.652" stroke="#fff" stroke-width="6.604" stroke-linejoin="round" paint-order="stroke">TB1 (12)</text>
+<text class="detail" x="342.35" y="482.384" font-size="7.989" stroke="#fff" stroke-width="4.953" stroke-linejoin="round" paint-order="stroke">Field</text>
 <rect class="outline" x="311.7" y="449.1" width="61.3" height="44.2"/>
 <rect class="panel" x="0" y="0" width="406.4" height="660.4"/>
 <polyline class="dim" points="0,44.45 -8.521,44.45 -17.043,44.45"/>
-<text class="size" x="-20.238" y="39.657" font-size="10.652" style="text-anchor: end">1 3/4</text>
-<text class="detail" x="-20.238" y="49.776" font-size="6.924" style="text-anchor: end">center of duct</text>
+<text class="size" x="-20.238" y="39.657" font-size="9.32" style="text-anchor: end">1 3/4</text>
+<text class="detail" x="-20.238" y="49.776" font-size="7.989" style="text-anchor: end">center of duct</text>
 <polyline class="dim" points="0,209.55 -8.521,209.55 -17.043,209.55"/>
-<text class="size" x="-20.238" y="204.757" font-size="10.652" style="text-anchor: end">8 1/4</text>
-<text class="detail" x="-20.238" y="214.876" font-size="6.924" style="text-anchor: end">center of rail</text>
+<text class="size" x="-20.238" y="204.757" font-size="9.32" style="text-anchor: end">8 1/4</text>
+<text class="detail" x="-20.238" y="214.876" font-size="7.989" style="text-anchor: end">center of rail</text>
 <polyline class="dim" points="0,330.2 -8.521,330.2 -17.043,330.2"/>
-<text class="size" x="-20.238" y="325.407" font-size="10.652" style="text-anchor: end">13</text>
-<text class="detail" x="-20.238" y="335.526" font-size="6.924" style="text-anchor: end">center of duct</text>
+<text class="size" x="-20.238" y="325.407" font-size="9.32" style="text-anchor: end">13</text>
+<text class="detail" x="-20.238" y="335.526" font-size="7.989" style="text-anchor: end">center of duct</text>
 <polyline class="dim" points="0,469.9 -8.521,469.9 -17.043,469.9"/>
-<text class="size" x="-20.238" y="465.107" font-size="10.652" style="text-anchor: end">18 1/2</text>
-<text class="detail" x="-20.238" y="475.226" font-size="6.924" style="text-anchor: end">center of rail</text>
+<text class="size" x="-20.238" y="465.107" font-size="9.32" style="text-anchor: end">18 1/2</text>
+<text class="detail" x="-20.238" y="475.226" font-size="7.989" style="text-anchor: end">center of rail</text>
 <polyline class="dim" points="0,606.425 -8.521,606.425 -17.043,606.425"/>
-<text class="size" x="-20.238" y="601.632" font-size="10.652" style="text-anchor: end">23 7/8</text>
-<text class="detail" x="-20.238" y="611.751" font-size="6.924" style="text-anchor: end">center of duct</text>
+<text class="size" x="-20.238" y="601.632" font-size="9.32" style="text-anchor: end">23 7/8</text>
+<text class="detail" x="-20.238" y="611.751" font-size="7.989" style="text-anchor: end">center of duct</text>
 <line class="dim" x1="311.7" y1="449.1" x2="311.7" y2="438.583"/>
 <line class="dim" x1="104.3" y1="442.844" x2="311.7" y2="442.844"/>
-<polyline class="dim" points="109.093,440.447 104.3,442.844 109.093,445.24"/>
-<polyline class="dim" points="306.907,445.24 311.7,442.844 306.907,440.447"/>
-<text class="size" x="208" y="442.844" font-size="9.586" stroke="#fff" stroke-width="5.944" stroke-linejoin="round" paint-order="stroke">8 3/16</text>
+<polyline class="arrow" points="110.691,441.566 104.3,442.844 110.691,444.122"/>
+<polyline class="arrow" points="305.309,444.122 311.7,442.844 305.309,441.566"/>
+<text class="size" x="208" y="442.844" font-size="9.32" stroke="#fff" stroke-width="5.778" stroke-linejoin="round" paint-order="stroke">8 3/16</text>
 <line class="dim" x1="25.4" y1="227.05" x2="25.4" y2="282.832"/>
 <line class="dim" x1="381" y1="227.05" x2="381" y2="282.832"/>
 <line class="dim" x1="25.4" y1="278.571" x2="381" y2="278.571"/>
-<polyline class="dim" points="30.193,276.175 25.4,278.571 30.193,280.968"/>
-<polyline class="dim" points="376.207,280.968 381,278.571 376.207,276.175"/>
-<text class="size" x="203.2" y="278.571" font-size="8.521" stroke="#fff" stroke-width="5.283" stroke-linejoin="round" paint-order="stroke">rail, cut 14</text>
+<polyline class="arrow" points="31.791,277.293 25.4,278.571 31.791,279.849"/>
+<polyline class="arrow" points="374.609,279.849 381,278.571 374.609,277.293"/>
+<text class="size" x="203.2" y="278.571" font-size="9.32" stroke="#fff" stroke-width="5.778" stroke-linejoin="round" paint-order="stroke">rail, cut 14</text>
 <line class="dim" x1="25.4" y1="487.4" x2="25.4" y2="523.282"/>
 <line class="dim" x1="381" y1="487.4" x2="381" y2="523.282"/>
 <line class="dim" x1="25.4" y1="519.021" x2="381" y2="519.021"/>
-<polyline class="dim" points="30.193,516.625 25.4,519.021 30.193,521.418"/>
-<polyline class="dim" points="376.207,521.418 381,519.021 376.207,516.625"/>
-<text class="size" x="203.2" y="519.021" font-size="8.521" stroke="#fff" stroke-width="5.283" stroke-linejoin="round" paint-order="stroke">rail, cut 14</text>
+<polyline class="arrow" points="31.791,517.743 25.4,519.021 31.791,520.299"/>
+<polyline class="arrow" points="374.609,520.299 381,519.021 374.609,517.743"/>
+<text class="size" x="203.2" y="519.021" font-size="9.32" stroke="#fff" stroke-width="5.778" stroke-linejoin="round" paint-order="stroke">rail, cut 14</text>
 <line class="dim" x1="0" y1="685.964" x2="406.4" y2="685.964"/>
-<polyline class="dim" points="4.793,683.567 0,685.964 4.793,688.36"/>
-<polyline class="dim" points="401.607,688.36 406.4,685.964 401.607,683.567"/>
+<polyline class="arrow" points="6.391,684.686 0,685.964 6.391,687.242"/>
+<polyline class="arrow" points="400.009,687.242 406.4,685.964 400.009,684.686"/>
 <line class="dim" x1="431.964" y1="0" x2="431.964" y2="660.4"/>
-<polyline class="dim" points="429.567,4.793 431.964,0 434.36,4.793"/>
-<polyline class="dim" points="434.36,655.607 431.964,660.4 429.567,655.607"/>
+<polyline class="arrow" points="430.686,6.391 431.964,0 433.242,6.391"/>
+<polyline class="arrow" points="433.242,654.009 431.964,660.4 430.686,654.009"/>
 <line class="dim" x1="0" y1="665.726" x2="0" y2="691.29"/>
 <line class="dim" x1="406.4" y1="665.726" x2="406.4" y2="691.29"/>
 <line class="dim" x1="411.726" y1="0" x2="437.29" y2="0"/>
 <line class="dim" x1="411.726" y1="660.4" x2="437.29" y2="660.4"/>
-<text class="size" x="203.2" y="685.964" font-size="10.652" stroke="#fff" stroke-width="6.604" stroke-linejoin="round" paint-order="stroke">16 wide</text>
-<text class="size" x="431.964" y="330.2" font-size="10.652" stroke="#fff" stroke-width="6.604" stroke-linejoin="round" paint-order="stroke" transform="rotate(-90 431.964 330.2)">26 high</text>
+<text class="size" x="203.2" y="685.964" font-size="9.32" stroke="#fff" stroke-width="5.778" stroke-linejoin="round" paint-order="stroke">16 wide</text>
+<text class="size" x="431.964" y="330.2" font-size="9.32" stroke="#fff" stroke-width="5.778" stroke-linejoin="round" paint-order="stroke" transform="rotate(-90 431.964 330.2)">26 high</text>
 <circle class="origin" cx="0" cy="0" r="3.728"/>
-<text class="size" x="-5.326" y="-8.521" font-size="8.521" style="text-anchor: end">0,0</text>
+<text class="size" x="-5.326" y="-8.521" font-size="7.989" style="text-anchor: end">0,0</text>
 <line class="dim" x1="203.2" y1="635" x2="203.2" y2="660.4"/>
-<polyline class="dim" points="200.803,639.793 203.2,635 205.597,639.793"/>
-<polyline class="dim" points="205.597,655.607 203.2,660.4 200.803,655.607"/>
+<polyline class="arrow" points="201.922,641.391 203.2,635 204.478,641.391"/>
+<polyline class="arrow" points="204.478,654.009 203.2,660.4 201.922,654.009"/>
 <text class="size" x="209.591" y="647.7" font-size="7.989" style="text-anchor: start">1 margin all round</text>
 <rect class="bar" x="0" y="713.658" width="50.8" height="5.326"/>
 <rect class="bolt" x="50.8" y="713.658" width="50.8" height="5.326"/>
@@ -216,54 +224,54 @@
 <rect class="bar" x="203.2" y="713.658" width="50.8" height="5.326"/>
 <text class="detail" x="262.521" y="716.321" font-size="7.989" style="text-anchor: start">10 in long. On a print, measure it to get the scale.</text>
 <text class="head" x="470.31" y="8.521" font-size="18.108" style="text-anchor: start">Pump panel</text>
-<text class="head" x="470.31" y="27.694" font-size="8.308" style="text-anchor: start">Panel</text>
-<text class="text" x="534.219" y="27.694" font-size="8.308" style="text-anchor: start">16 x 26 in</text>
-<text class="head" x="470.31" y="39.326" font-size="8.308" style="text-anchor: start">Sizes</text>
-<text class="text" x="534.219" y="39.326" font-size="8.308" style="text-anchor: start">inches</text>
-<text class="head" x="470.31" y="50.957" font-size="8.308" style="text-anchor: start">Spacing</text>
-<text class="text" x="534.219" y="50.957" font-size="8.308" style="text-anchor: start">normal</text>
-<text class="head" x="470.31" y="68.98" font-size="9.554" style="text-anchor: start">Parts</text>
-<text class="detail" x="470.31" y="83.104" font-size="8.308" style="text-anchor: start">Tag</text>
-<text class="detail" x="502.546" y="83.104" font-size="8.308" style="text-anchor: start">Qty</text>
-<text class="detail" x="529.631" y="83.104" font-size="8.308" style="text-anchor: start">Part</text>
-<line class="rule" x1="470.31" y1="89.335" x2="832.465" y2="89.335"/>
-<text class="text" x="470.31" y="95.566" font-size="8.308" style="text-anchor: start">PLC1</text>
-<text class="text" x="502.546" y="95.566" font-size="8.308" style="text-anchor: start">1</text>
-<text class="text" x="529.631" y="95.566" font-size="8.308" style="text-anchor: start">C0-10DD2E-D</text>
-<text class="text" x="603.076" y="95.566" font-size="8.308" style="text-anchor: start">CLICK PLC</text>
-<text class="text" x="470.31" y="108.029" font-size="8.308" style="text-anchor: start">CB1</text>
-<text class="text" x="502.546" y="108.029" font-size="8.308" style="text-anchor: start">1</text>
-<text class="text" x="529.631" y="108.029" font-size="8.308" style="text-anchor: start">GMCB-3D-1</text>
-<text class="text" x="603.076" y="108.029" font-size="8.308" style="text-anchor: start">Circuit breaker, 3-pole</text>
-<rect class="device" x="470.31" y="116.752" width="16.617" height="7.477"/>
-<line class="unit" x1="470.31" y1="116.752" x2="486.926" y2="124.23"/>
-<line class="unit" x1="470.31" y1="124.23" x2="486.926" y2="116.752"/>
-<text class="text" x="502.546" y="120.491" font-size="8.308" style="text-anchor: start">7</text>
-<text class="text" x="529.631" y="120.491" font-size="8.308" style="text-anchor: start">KN-EB3</text>
-<text class="text" x="603.076" y="120.491" font-size="8.308" style="text-anchor: start">End bracket</text>
-<text class="text" x="502.546" y="132.953" font-size="8.308" style="text-anchor: start">1</text>
-<text class="text" x="529.631" y="132.953" font-size="8.308" style="text-anchor: start">KN-ECT6GRY</text>
-<text class="text" x="603.076" y="132.953" font-size="8.308" style="text-anchor: start">End cover</text>
-<text class="text" x="470.31" y="145.416" font-size="8.308" style="text-anchor: start">TB1</text>
-<text class="text" x="502.546" y="145.416" font-size="8.308" style="text-anchor: start">12</text>
-<text class="text" x="529.631" y="145.416" font-size="8.308" style="text-anchor: start">KN-T12GRY</text>
-<text class="text" x="603.076" y="145.416" font-size="8.308" style="text-anchor: start">Terminal block</text>
-<text class="text" x="470.31" y="157.878" font-size="8.308" style="text-anchor: start">PS1</text>
-<text class="text" x="502.546" y="157.878" font-size="8.308" style="text-anchor: start">1</text>
-<text class="text" x="529.631" y="157.878" font-size="8.308" style="text-anchor: start">PSR-24-120-3</text>
-<text class="text" x="603.076" y="157.878" font-size="8.308" style="text-anchor: start">Power supply, 24 VDC</text>
-<text class="head" x="470.31" y="180.311" font-size="9.554" style="text-anchor: start">Cut list</text>
-<text class="detail" x="470.31" y="194.435" font-size="8.308" style="text-anchor: start">Qty</text>
-<text class="detail" x="497.395" y="194.435" font-size="8.308" style="text-anchor: start">Cut to</text>
-<text class="detail" x="539.933" y="194.435" font-size="8.308" style="text-anchor: start">Fits in</text>
-<line class="rule" x1="470.31" y1="200.666" x2="832.465" y2="200.666"/>
-<text class="text" x="470.31" y="206.897" font-size="8.308" style="text-anchor: start">3</text>
-<text class="text" x="497.395" y="206.897" font-size="8.308" style="text-anchor: start">14</text>
-<text class="text" x="587.622" y="206.897" font-size="8.308" style="text-anchor: start">1.5x3 in duct</text>
-<text class="text" x="470.31" y="219.359" font-size="8.308" style="text-anchor: start">2</text>
-<text class="text" x="497.395" y="219.359" font-size="8.308" style="text-anchor: start">14</text>
-<text class="text" x="587.622" y="219.359" font-size="8.308" style="text-anchor: start">35x7.5 mm rail</text>
-<text class="head" x="470.31" y="241.792" font-size="9.554" style="text-anchor: start">Notes</text>
-<text class="text" x="470.31" y="255.085" font-size="8.308" style="text-anchor: start">-</text>
-<text class="text" x="478.618" y="255.085" font-size="8.308" style="text-anchor: start">Mark the panel&#x27;s bolts first. This layout doesn&#x27;t know where they are.</text>
+<text class="head" x="470.31" y="27.694" font-size="7.989" style="text-anchor: start">Panel</text>
+<text class="text" x="534.219" y="27.694" font-size="7.989" style="text-anchor: start">16 x 26 in</text>
+<text class="head" x="470.31" y="38.878" font-size="7.989" style="text-anchor: start">Sizes</text>
+<text class="text" x="534.219" y="38.878" font-size="7.989" style="text-anchor: start">inches</text>
+<text class="head" x="470.31" y="50.063" font-size="7.989" style="text-anchor: start">Spacing</text>
+<text class="text" x="534.219" y="50.063" font-size="7.989" style="text-anchor: start">normal</text>
+<text class="head" x="470.31" y="67.638" font-size="9.187" style="text-anchor: start">Parts</text>
+<text class="detail" x="470.31" y="81.219" font-size="7.989" style="text-anchor: start">Tag</text>
+<text class="detail" x="501.306" y="81.219" font-size="7.989" style="text-anchor: start">Qty</text>
+<text class="detail" x="527.349" y="81.219" font-size="7.989" style="text-anchor: start">Part</text>
+<line class="rule" x1="470.31" y1="87.21" x2="832.465" y2="87.21"/>
+<text class="text" x="470.31" y="93.202" font-size="7.989" style="text-anchor: start">PLC1</text>
+<text class="text" x="501.306" y="93.202" font-size="7.989" style="text-anchor: start">1</text>
+<text class="text" x="527.349" y="93.202" font-size="7.989" style="text-anchor: start">C0-10DD2E-D</text>
+<text class="text" x="597.969" y="93.202" font-size="7.989" style="text-anchor: start">CLICK PLC</text>
+<text class="text" x="470.31" y="105.185" font-size="7.989" style="text-anchor: start">CB1</text>
+<text class="text" x="501.306" y="105.185" font-size="7.989" style="text-anchor: start">1</text>
+<text class="text" x="527.349" y="105.185" font-size="7.989" style="text-anchor: start">GMCB-3D-1</text>
+<text class="text" x="597.969" y="105.185" font-size="7.989" style="text-anchor: start">Circuit breaker, 3-pole</text>
+<rect class="device" x="470.31" y="113.573" width="15.977" height="7.19"/>
+<line class="unit" x1="470.31" y1="113.573" x2="486.287" y2="120.763"/>
+<line class="unit" x1="470.31" y1="120.763" x2="486.287" y2="113.573"/>
+<text class="text" x="501.306" y="117.168" font-size="7.989" style="text-anchor: start">7</text>
+<text class="text" x="527.349" y="117.168" font-size="7.989" style="text-anchor: start">KN-EB3</text>
+<text class="text" x="597.969" y="117.168" font-size="7.989" style="text-anchor: start">End bracket</text>
+<text class="text" x="501.306" y="129.151" font-size="7.989" style="text-anchor: start">1</text>
+<text class="text" x="527.349" y="129.151" font-size="7.989" style="text-anchor: start">KN-ECT6GRY</text>
+<text class="text" x="597.969" y="129.151" font-size="7.989" style="text-anchor: start">End cover</text>
+<text class="text" x="470.31" y="141.134" font-size="7.989" style="text-anchor: start">TB1</text>
+<text class="text" x="501.306" y="141.134" font-size="7.989" style="text-anchor: start">12</text>
+<text class="text" x="527.349" y="141.134" font-size="7.989" style="text-anchor: start">KN-T12GRY</text>
+<text class="text" x="597.969" y="141.134" font-size="7.989" style="text-anchor: start">Terminal block</text>
+<text class="text" x="470.31" y="153.117" font-size="7.989" style="text-anchor: start">PS1</text>
+<text class="text" x="501.306" y="153.117" font-size="7.989" style="text-anchor: start">1</text>
+<text class="text" x="527.349" y="153.117" font-size="7.989" style="text-anchor: start">PSR-24-120-3</text>
+<text class="text" x="597.969" y="153.117" font-size="7.989" style="text-anchor: start">Power supply, 24 VDC</text>
+<text class="head" x="470.31" y="174.686" font-size="9.187" style="text-anchor: start">Cut list</text>
+<text class="detail" x="470.31" y="188.267" font-size="7.989" style="text-anchor: start">Qty</text>
+<text class="detail" x="496.353" y="188.267" font-size="7.989" style="text-anchor: start">Cut to</text>
+<text class="detail" x="537.255" y="188.267" font-size="7.989" style="text-anchor: start">Fits in</text>
+<line class="rule" x1="470.31" y1="194.259" x2="832.465" y2="194.259"/>
+<text class="text" x="470.31" y="200.25" font-size="7.989" style="text-anchor: start">3</text>
+<text class="text" x="496.353" y="200.25" font-size="7.989" style="text-anchor: start">14</text>
+<text class="text" x="583.11" y="200.25" font-size="7.989" style="text-anchor: start">1.5x3 in duct</text>
+<text class="text" x="470.31" y="212.233" font-size="7.989" style="text-anchor: start">2</text>
+<text class="text" x="496.353" y="212.233" font-size="7.989" style="text-anchor: start">14</text>
+<text class="text" x="583.11" y="212.233" font-size="7.989" style="text-anchor: start">35x7.5 mm rail</text>
+<text class="head" x="470.31" y="233.803" font-size="9.187" style="text-anchor: start">Notes</text>
+<text class="text" x="470.31" y="246.585" font-size="7.989" style="text-anchor: start">-</text>
+<text class="text" x="478.298" y="246.585" font-size="7.989" style="text-anchor: start">Mark the panel&#x27;s bolts first. This layout doesn&#x27;t know where they are.</text>
 </svg>

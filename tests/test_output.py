@@ -12,7 +12,7 @@ from dinrail._draw import scene_of, sizes_of
 from dinrail._helvetica import width
 from dinrail._lists import cuts, holes, number, parts
 from dinrail._paper import text_box, wrap_bold
-from dinrail._scene import Line, Rect, Text
+from dinrail._scene import MARKS, STYLES, Line, Rect, Text
 from dinrail._svg import as_svg
 from dinrail._tree import Device
 from dinrail.hardware.generic import Relay
@@ -575,9 +575,20 @@ def test_without_tables_only_the_panel_and_its_dimensions_are_left(panel):
     whole, alone = (scene_of(panel.layout(), tables) for tables in (True, False))
     texts = [s.text for s in alone.shapes if isinstance(s, Text)]
     assert "0,0" in texts
-    assert not {"Parts", "Cut list", "Notes", "Back panel"} & set(texts)
-    # The rest is the same, shape for shape, on a sheet that is smaller.
-    assert set(alone.shapes[1:]) < set(whole.shapes)
+    assert not {"Parts", "Cut list", "Notes"} & set(texts)
+    # The title goes below the panel, with the bar beside it. The rest is the same, shape for shape,
+    # on a sheet that is smaller.
+    below = 1.05 * panel.height
+    title = next(s for s in alone.shapes if isinstance(s, Text) and s.style == "head")
+    assert title.text == "Tumbler, example only"
+    assert title.y > below
+    rest = [
+        s
+        for s in alone.shapes[1:]
+        if isinstance(s, Line) or isinstance(s, Rect | Text) and s.y < below
+    ]
+    assert len(rest) > 100
+    assert set(rest) < set(whole.shapes)
     assert alone.width < whole.width
 
 
@@ -603,8 +614,40 @@ def test_the_styles_of_an_svg_stay_inside_it(panel, tmp_path):
     panel.save(tmp_path / "p.svg")
     svg = (tmp_path / "p.svg").read_text(encoding="utf-8")
     rules = svg.split("<style>")[1].split("</style>")[0].splitlines()
-    assert 'class="dinrail"' in svg
-    assert all(rule.startswith(".dinrail ") for rule in rules)
+    # Two drawings on one page can have other pens, so each has its own class: 711.2 / 62 = 11.471.
+    assert 'class="dinrail dinrail-11-471"' in svg
+    assert all(rule.startswith(".dinrail-11-471 ") for rule in rules)
+
+
+@pytest.mark.parametrize("inches", [15, 28, 72])
+def test_the_pens_and_the_texts_have_one_size_on_paper(inches):
+    """What a print shows is the size in mm over the size of the panel."""
+    with BackPanel(width=inches, height=inches) as panel:
+        duct("1.5x3")
+        with dinrail():
+            device("CB1", part="GMCB-3D-1")
+            spacer()
+            device("CB2", part="GMCB-3D-1")
+        duct("1.5x3")
+    scene = scene_of(panel.layout(), tables=False)
+    em = inches * 25.4 / 62
+    assert STYLES["dim"].at(scene.em).width == pytest.approx(0.06 * em)
+    sizes = {round(t.size / em, 3) for t in scene.shapes if isinstance(t, Text)}
+    assert sizes == {1, 0.875, 0.75}
+
+
+def test_only_what_is_wrong_has_a_color(panel):
+    def colors(scene):
+        styles = {STYLES[s.style] for s in scene.shapes}
+        styles |= {MARKS[s.mark] for s in scene.shapes if isinstance(s, Rect) and s.mark}
+        used = {c.lstrip("#") for style in styles for c in (style.stroke, style.fill) if c}
+        thirds = {c: {c[i : i + len(c) // 3] for i in range(0, len(c), len(c) // 3)} for c in used}
+        return {c for c in used if len(thirds[c]) > 1}  # a gray has as much red, green and blue
+
+    assert colors(scene_of(panel.layout())) == set()
+    with BackPanel(width=16, height=20) as wrong, dinrail():
+        device("X1", part="NOPE")
+    assert colors(scene_of(wrong.layout())) == {"c00000"}
 
 
 def test_an_svg_holds_no_character_that_xml_forbids():

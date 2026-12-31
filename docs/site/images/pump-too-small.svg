@@ -1,41 +1,45 @@
-<svg xmlns="http://www.w3.org/2000/svg" class="dinrail" width="730.865mm" height="574.388mm" viewBox="-22.123 -41.295 730.865 574.388">
-<style>.dinrail .paper { fill: #fff }
-.dinrail .panel { fill: none; stroke: #000; stroke-width: 1.4 }
-.dinrail .margin { fill: none; stroke: #777; stroke-width: 0.35; stroke-dasharray: 4 3 }
-.dinrail .bolt { fill: #fff; stroke: #000; stroke-width: 0.6 }
-.dinrail .duct { fill: #d9dbdf; stroke: #555; stroke-width: 0.5 }
-.dinrail .rail { fill: #e6dcb8; stroke: #776; stroke-width: 0.4 }
-.dinrail .device { fill: #fff; stroke: #000; stroke-width: 0.7 }
-.dinrail .outline { fill: none; stroke: #000; stroke-width: 0.7 }
-.dinrail .unit { fill: none; stroke: #000; stroke-width: 0.2 }
-.dinrail .look { fill: none; stroke: #9298a1; stroke-width: 0.3 }
-.dinrail .look-dark { fill: #e6e8ec; stroke: #9298a1; stroke-width: 0.3 }
-.dinrail .center { fill: none; stroke: #c00; stroke-width: 0.3; stroke-dasharray: 10 2 2 2 }
-.dinrail .hole { fill: none; stroke: #04a; stroke-width: 0.6 }
-.dinrail .dim { fill: none; stroke: #04a; stroke-width: 0.35 }
-.dinrail .bar { fill: #000; stroke: #000; stroke-width: 0.5 }
-.dinrail .rule { fill: none; stroke: #000; stroke-width: 0.35 }
-.dinrail .low { fill: none; stroke: #b45000; stroke-width: 0.8 }
-.dinrail .keep { fill: none; stroke: #777; stroke-width: 0.35; stroke-dasharray: 1.5 1.5 }
-.dinrail .behind { fill: none; stroke: #c4c8ce; stroke-width: 0.35 }
-.dinrail .behind-tag { fill: #a9aeb6 }
-.dinrail .cutout { fill: none; stroke: #04a; stroke-width: 0.6; stroke-dasharray: 3 2 }
-.dinrail .cutout-center { fill: none; stroke: #04a; stroke-width: 0.6 }
-.dinrail .origin { fill: #fff; stroke: #04a; stroke-width: 0.5 }
-.dinrail .outside { fill: #f6b8b8; opacity: 0.5 }
-.dinrail .error-banner { fill: #c00000 }
-.dinrail .warning-banner { fill: #b45000 }
-.dinrail .tag { fill: #000; font-weight: bold }
-.dinrail .size { fill: #04a; font-weight: bold }
-.dinrail .detail { fill: #333 }
-.dinrail .text { fill: #000 }
-.dinrail .head { fill: #000; font-weight: bold }
-.dinrail .low-size { fill: #b45000; font-weight: bold }
-.dinrail .error-text { fill: #c00000; font-weight: bold }
-.dinrail .banner-text { fill: #fff; font-weight: bold }
-.dinrail .error { stroke: #c00000; stroke-width: 1.6 }
-.dinrail .warning { stroke: #b45000; stroke-width: 1.4 }
-.dinrail text { font-family: Arial, Helvetica, sans-serif; text-anchor: middle; dominant-baseline: central }</style>
+<svg xmlns="http://www.w3.org/2000/svg" class="dinrail dinrail-7-374" width="730.865mm" height="574.388mm" viewBox="-22.123 -41.295 730.865 574.388">
+<style>.dinrail-7-374 .paper { fill: #fff }
+.dinrail-7-374 .panel { fill: none; stroke: #000; stroke-width: 0.996 }
+.dinrail-7-374 .margin { fill: none; stroke: #8a8a8a; stroke-width: 0.332; stroke-dasharray: 3.687 2.581 }
+.dinrail-7-374 .bolt { fill: #fff; stroke: #000; stroke-width: 0.442 }
+.dinrail-7-374 .duct { fill: #ececec; stroke: #000; stroke-width: 0.442 }
+.dinrail-7-374 .rail { fill: #fff; stroke: #000; stroke-width: 0.442 }
+.dinrail-7-374 .bend { fill: none; stroke: #000; stroke-width: 0.332 }
+.dinrail-7-374 .device { fill: #fff; stroke: #000; stroke-width: 0.664 }
+.dinrail-7-374 .outline { fill: none; stroke: #000; stroke-width: 0.664 }
+.dinrail-7-374 .unit { fill: none; stroke: #000; stroke-width: 0.332 }
+.dinrail-7-374 .look { fill: none; stroke: #8a8a8a; stroke-width: 0.332 }
+.dinrail-7-374 .look-front { fill: #fff; stroke: #8a8a8a; stroke-width: 0.332 }
+.dinrail-7-374 .center { fill: none; stroke: #000; stroke-width: 0.332; stroke-dasharray: 8.849 1.917 1.917 1.917 }
+.dinrail-7-374 .hole { fill: none; stroke: #000; stroke-width: 0.442 }
+.dinrail-7-374 .dim { fill: none; stroke: #000; stroke-width: 0.442 }
+.dinrail-7-374 .arrow { fill: #000 }
+.dinrail-7-374 .bar { fill: #000; stroke: #000; stroke-width: 0.442 }
+.dinrail-7-374 .rule { fill: none; stroke: #000; stroke-width: 0.442 }
+.dinrail-7-374 .low { fill: none; stroke: #b45000; stroke-width: 0.442 }
+.dinrail-7-374 .low-arrow { fill: #b45000 }
+.dinrail-7-374 .keep { fill: none; stroke: #000; stroke-width: 0.332; stroke-dasharray: 2.581 1.917 }
+.dinrail-7-374 .latch { fill: none; stroke: #8a8a8a; stroke-width: 0.332; stroke-dasharray: 2.581 1.917 }
+.dinrail-7-374 .behind { fill: none; stroke: #c8c8c8; stroke-width: 0.332 }
+.dinrail-7-374 .behind-tag { fill: #aaa }
+.dinrail-7-374 .cutout { fill: none; stroke: #000; stroke-width: 0.442; stroke-dasharray: 2.212 1.475 }
+.dinrail-7-374 .cutout-center { fill: none; stroke: #000; stroke-width: 0.442 }
+.dinrail-7-374 .origin { fill: #fff; stroke: #000; stroke-width: 0.442 }
+.dinrail-7-374 .outside { fill: #f6b8b8; opacity: 0.5 }
+.dinrail-7-374 .error-banner { fill: #c00000 }
+.dinrail-7-374 .warning-banner { fill: #b45000 }
+.dinrail-7-374 .tag { fill: #000; font-weight: bold }
+.dinrail-7-374 .size { fill: #000 }
+.dinrail-7-374 .detail { fill: #000 }
+.dinrail-7-374 .text { fill: #000 }
+.dinrail-7-374 .head { fill: #000; font-weight: bold }
+.dinrail-7-374 .low-size { fill: #b45000; font-weight: bold }
+.dinrail-7-374 .error-text { fill: #c00000; font-weight: bold }
+.dinrail-7-374 .banner-text { fill: #fff; font-weight: bold }
+.dinrail-7-374 .error { stroke: #c00000; stroke-width: 0.996 }
+.dinrail-7-374 .warning { stroke: #b45000; stroke-width: 0.996 }
+.dinrail-7-374 text { font-family: Arial, Helvetica, sans-serif; text-anchor: middle; dominant-baseline: central }</style>
 <rect class="paper" x="-22.123" y="-41.295" width="730.865" height="574.388"/>
 <rect class="margin" x="25.4" y="25.4" width="355.6" height="406.4"/>
 <rect class="duct" x="25.4" y="25.4" width="355.6" height="38.1"/>
@@ -45,12 +49,16 @@
 <rect class="duct" x="25.4" y="428.625" width="355.6" height="38.1"/>
 <line class="center" x1="25.4" y1="447.675" x2="381" y2="447.675"/>
 <rect class="rail" x="25.4" y="134.9" width="355.6" height="35"/>
+<line class="bend" x1="25.4" y1="138.9" x2="381" y2="138.9"/>
+<line class="bend" x1="25.4" y1="165.9" x2="381" y2="165.9"/>
 <line class="center" x1="25.4" y1="152.4" x2="381" y2="152.4"/>
 <rect class="rail" x="25.4" y="344.45" width="355.6" height="35"/>
+<line class="bend" x1="25.4" y1="348.45" x2="381" y2="348.45"/>
+<line class="bend" x1="25.4" y1="375.45" x2="381" y2="375.45"/>
 <line class="center" x1="25.4" y1="361.95" x2="381" y2="361.95"/>
 <rect class="keep" x="50.8" y="279.45" width="53.5" height="38.1"/>
-<text class="detail" x="77.55" y="295.757" font-size="4.572">keep free: battery</text>
-<text class="detail" x="77.55" y="301.243" font-size="4.572">door</text>
+<text class="detail" x="77.55" y="295.182" font-size="5.531">keep free:</text>
+<text class="detail" x="77.55" y="301.818" font-size="5.531">battery door</text>
 <rect class="device" x="25.4" y="132.8" width="8" height="45.1"/>
 <rect class="device" x="25.4" y="132.8" width="8" height="45.1"/>
 <line class="unit" x1="25.4" y1="132.8" x2="33.4" y2="177.9"/>
@@ -60,7 +68,7 @@
 <line class="look" x1="69.667" y1="111.2" x2="69.667" y2="192.2"/>
 <line class="look" x1="33.4" y1="123.2" x2="87.8" y2="123.2"/>
 <line class="look" x1="33.4" y1="180.2" x2="87.8" y2="180.2"/>
-<rect class="look-dark" x="41.016" y="124.97" width="39.168" height="6.48" rx="1"/>
+<rect class="look-front" x="41.016" y="124.97" width="39.168" height="6.48" rx="1"/>
 <rect class="device" x="87.8" y="132.8" width="8" height="45.1"/>
 <rect class="device" x="87.8" y="132.8" width="8" height="45.1"/>
 <line class="unit" x1="87.8" y1="132.8" x2="95.8" y2="177.9"/>
@@ -140,39 +148,35 @@
 <line class="unit" x1="373" y1="342.35" x2="381" y2="387.45"/>
 <line class="unit" x1="373" y1="387.45" x2="381" y2="342.35"/>
 <rect class="outside" x="25.4" y="457.2" width="355.6" height="9.525"/>
-<text class="detail" x="203.2" y="44.45" font-size="6.637" stroke="#d9dbdf" stroke-width="4.115" stroke-linejoin="round" paint-order="stroke">1.5x3 duct</text>
-<text class="detail" x="203.2" y="260.35" font-size="6.637" stroke="#d9dbdf" stroke-width="4.115" stroke-linejoin="round" paint-order="stroke">1.5x3 duct</text>
-<text class="detail" x="203.2" y="447.675" font-size="6.637" stroke="#d9dbdf" stroke-width="4.115" stroke-linejoin="round" paint-order="stroke">1.5x3 duct</text>
-<text class="tag" x="60.6" y="151.7" font-size="8.112" stroke="#fff" stroke-width="5.029" stroke-linejoin="round" paint-order="stroke">CB1</text>
-<text class="detail" x="60.6" y="159.812" font-size="4.572" stroke="#fff" stroke-width="2.835" stroke-linejoin="round" paint-order="stroke">Main</text>
+<text class="detail" x="203.2" y="44.45" font-size="6.452" stroke="#ececec" stroke-width="4" stroke-linejoin="round" paint-order="stroke">1.5x3 duct</text>
+<text class="detail" x="203.2" y="260.35" font-size="6.452" stroke="#ececec" stroke-width="4" stroke-linejoin="round" paint-order="stroke">1.5x3 duct</text>
+<text class="detail" x="203.2" y="447.675" font-size="6.452" stroke="#ececec" stroke-width="4" stroke-linejoin="round" paint-order="stroke">1.5x3 duct</text>
+<text class="tag" x="60.6" y="151.7" font-size="7.374" stroke="#fff" stroke-width="4.572" stroke-linejoin="round" paint-order="stroke">CB1</text>
+<text class="detail" x="60.6" y="159.443" font-size="5.531" stroke="#fff" stroke-width="3.429" stroke-linejoin="round" paint-order="stroke">Main</text>
 <rect class="outline" x="33.4" y="111.2" width="54.4" height="81"/>
-<text class="tag" x="114.8" y="150.9" font-size="8.112" stroke="#fff" stroke-width="5.029" stroke-linejoin="round" paint-order="stroke">PS1</text>
-<text class="detail" x="114.8" y="159.012" font-size="4.572" stroke="#fff" stroke-width="2.835" stroke-linejoin="round" paint-order="stroke">24 VDC</text>
+<text class="tag" x="114.8" y="150.9" font-size="7.374" stroke="#fff" stroke-width="4.572" stroke-linejoin="round" paint-order="stroke">PS1</text>
+<text class="detail" x="114.8" y="158.643" font-size="5.531" stroke="#fff" stroke-width="3.429" stroke-linejoin="round" paint-order="stroke">24 VDC</text>
 <rect class="outline" x="95.8" y="88.9" width="38" height="124"/>
-<text class="tag" x="77.55" y="360.05" font-size="8.112" stroke="#fff" stroke-width="5.029" stroke-linejoin="round" paint-order="stroke">PLC1</text>
+<text class="tag" x="77.55" y="360.05" font-size="7.374" stroke="#fff" stroke-width="4.572" stroke-linejoin="round" paint-order="stroke">PLC1</text>
 <rect class="outline" x="50.8" y="317.55" width="53.5" height="85"/>
-<text class="tag" x="342.35" y="363.25" font-size="8.112" stroke="#fff" stroke-width="5.029" stroke-linejoin="round" paint-order="stroke">TB1 (12)</text>
-<text class="detail" x="342.35" y="371.362" font-size="4.572" stroke="#fff" stroke-width="2.835" stroke-linejoin="round" paint-order="stroke">Field</text>
+<text class="tag" x="342.35" y="363.25" font-size="7.374" stroke="#fff" stroke-width="4.572" stroke-linejoin="round" paint-order="stroke">TB1 (12)</text>
+<text class="detail" x="342.35" y="370.993" font-size="5.531" stroke="#fff" stroke-width="3.429" stroke-linejoin="round" paint-order="stroke">Field</text>
 <rect class="outline" x="311.7" y="341.15" width="61.3" height="44.2"/>
 <rect class="panel" x="0" y="0" width="406.4" height="457.2"/>
 <line class="dim" x1="0" y1="484.423" x2="406.4" y2="484.423"/>
-<polyline class="dim" points="3.318,482.764 0,484.423 3.318,486.082"/>
-<polyline class="dim" points="403.082,486.082 406.4,484.423 403.082,482.764"/>
+<polyline class="arrow" points="4.425,483.538 0,484.423 4.425,485.308"/>
+<polyline class="arrow" points="401.975,485.308 406.4,484.423 401.975,483.538"/>
 <line class="dim" x1="424.098" y1="0" x2="424.098" y2="457.2"/>
-<polyline class="dim" points="422.439,3.318 424.098,0 425.757,3.318"/>
-<polyline class="dim" points="425.757,453.882 424.098,457.2 422.439,453.882"/>
+<polyline class="arrow" points="423.213,4.425 424.098,0 424.983,4.425"/>
+<polyline class="arrow" points="424.983,452.775 424.098,457.2 423.213,452.775"/>
 <line class="dim" x1="0" y1="470.412" x2="0" y2="488.11"/>
 <line class="dim" x1="406.4" y1="470.412" x2="406.4" y2="488.11"/>
 <line class="dim" x1="410.087" y1="0" x2="427.785" y2="0"/>
 <line class="dim" x1="410.087" y1="457.2" x2="427.785" y2="457.2"/>
-<text class="size" x="203.2" y="484.423" font-size="7.374" stroke="#fff" stroke-width="4.572" stroke-linejoin="round" paint-order="stroke">16 wide</text>
-<text class="size" x="424.098" y="228.6" font-size="7.374" stroke="#fff" stroke-width="4.572" stroke-linejoin="round" paint-order="stroke" transform="rotate(-90 424.098 228.6)">18 high</text>
+<text class="size" x="203.2" y="484.423" font-size="6.452" stroke="#fff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">16 wide</text>
+<text class="size" x="424.098" y="228.6" font-size="6.452" stroke="#fff" stroke-width="4" stroke-linejoin="round" paint-order="stroke" transform="rotate(-90 424.098 228.6)">18 high</text>
 <circle class="origin" cx="0" cy="0" r="2.581"/>
-<text class="size" x="-3.687" y="-5.899" font-size="5.899" style="text-anchor: end">0,0</text>
-<line class="dim" x1="203.2" y1="431.8" x2="203.2" y2="457.2"/>
-<polyline class="dim" points="201.541,435.118 203.2,431.8 204.859,435.118"/>
-<polyline class="dim" points="204.859,453.882 203.2,457.2 201.541,453.882"/>
-<text class="size" x="207.625" y="444.5" font-size="5.531" style="text-anchor: start">1 margin all round</text>
+<text class="size" x="-3.687" y="-5.899" font-size="5.531" style="text-anchor: end">0,0</text>
 <rect class="bar" x="0" y="503.596" width="50.8" height="3.687"/>
 <rect class="bolt" x="50.8" y="503.596" width="50.8" height="3.687"/>
 <rect class="bar" x="101.6" y="503.596" width="50.8" height="3.687"/>
@@ -180,74 +184,74 @@
 <rect class="bar" x="203.2" y="503.596" width="50.8" height="3.687"/>
 <text class="detail" x="259.899" y="505.44" font-size="5.531" style="text-anchor: start">10 in long. On a print, measure it to get the scale.</text>
 <text class="head" x="450.645" y="5.899" font-size="12.536" style="text-anchor: start">Pump panel</text>
-<text class="head" x="450.645" y="19.173" font-size="5.752" style="text-anchor: start">Panel</text>
-<text class="text" x="494.89" y="19.173" font-size="5.752" style="text-anchor: start">16 x 18 in</text>
-<text class="head" x="450.645" y="27.226" font-size="5.752" style="text-anchor: start">Sizes</text>
-<text class="text" x="494.89" y="27.226" font-size="5.752" style="text-anchor: start">inches</text>
-<text class="head" x="450.645" y="35.278" font-size="5.752" style="text-anchor: start">Spacing</text>
-<text class="text" x="494.89" y="35.278" font-size="5.752" style="text-anchor: start">normal, smaller to fit</text>
-<text class="error-text" x="450.645" y="47.755" font-size="6.615" style="text-anchor: start">Errors</text>
-<text class="text" x="450.645" y="56.958" font-size="5.752" style="text-anchor: start">-</text>
-<text class="text" x="456.397" y="56.958" font-size="5.752" style="text-anchor: start">The layout doesn&#x27;t fit. It needs a back panel of at least 16.00 x 19.38 in, and</text>
-<text class="text" x="456.397" y="64.436" font-size="5.752" style="text-anchor: start">this one is 16.00 x 18.00 in. The tallest row takes 7.00 in, mostly for PS1. The</text>
-<text class="text" x="456.397" y="71.913" font-size="5.752" style="text-anchor: start">next common size that it fits is 17 x 21 in, in an enclosure 24 high and 20 wide.</text>
-<text class="head" x="450.645" y="87.156" font-size="6.615" style="text-anchor: start">Less space than recommended</text>
-<text class="detail" x="450.645" y="96.934" font-size="5.752" style="text-anchor: start">Tag</text>
-<text class="detail" x="472.962" y="96.934" font-size="5.752" style="text-anchor: start">Side</text>
-<text class="detail" x="498.846" y="96.934" font-size="5.752" style="text-anchor: start">Has</text>
-<text class="detail" x="531.862" y="96.934" font-size="5.752" style="text-anchor: start">Recommended</text>
-<text class="detail" x="579.142" y="96.934" font-size="5.752" style="text-anchor: start">By</text>
-<line class="rule" x1="450.645" y1="101.248" x2="701.368" y2="101.248"/>
-<text class="text" x="450.645" y="105.562" font-size="5.752" style="text-anchor: start">PS1</text>
-<text class="text" x="472.962" y="105.562" font-size="5.752" style="text-anchor: start">above</text>
-<text class="text" x="498.846" y="105.562" font-size="5.752" style="text-anchor: start">1.00 in</text>
-<text class="text" x="531.862" y="105.562" font-size="5.752" style="text-anchor: start">3.15 in</text>
-<text class="text" x="579.142" y="105.562" font-size="5.752" style="text-anchor: start">its maker</text>
-<text class="text" x="450.645" y="114.189" font-size="5.752" style="text-anchor: start">PS1</text>
-<text class="text" x="472.962" y="114.189" font-size="5.752" style="text-anchor: start">below</text>
-<text class="text" x="498.846" y="114.189" font-size="5.752" style="text-anchor: start">1.12 in</text>
-<text class="text" x="531.862" y="114.189" font-size="5.752" style="text-anchor: start">1.57 in</text>
-<text class="text" x="579.142" y="114.189" font-size="5.752" style="text-anchor: start">its maker</text>
-<text class="text" x="450.645" y="122.817" font-size="5.752" style="text-anchor: start">PLC1</text>
-<text class="text" x="472.962" y="122.817" font-size="5.752" style="text-anchor: start">above</text>
-<text class="text" x="498.846" y="122.817" font-size="5.752" style="text-anchor: start">1.50 in</text>
-<text class="text" x="531.862" y="122.817" font-size="5.752" style="text-anchor: start">3.00 in</text>
-<text class="text" x="579.142" y="122.817" font-size="5.752" style="text-anchor: start">its maker</text>
-<text class="text" x="450.645" y="131.445" font-size="5.752" style="text-anchor: start">PLC1</text>
-<text class="text" x="472.962" y="131.445" font-size="5.752" style="text-anchor: start">below</text>
-<text class="text" x="498.846" y="131.445" font-size="5.752" style="text-anchor: start">1.03 in</text>
-<text class="text" x="531.862" y="131.445" font-size="5.752" style="text-anchor: start">3.00 in</text>
-<text class="text" x="579.142" y="131.445" font-size="5.752" style="text-anchor: start">its maker</text>
-<text class="head" x="450.645" y="146.975" font-size="6.615" style="text-anchor: start">Parts</text>
-<text class="detail" x="450.645" y="156.753" font-size="5.752" style="text-anchor: start">Tag</text>
-<text class="detail" x="472.962" y="156.753" font-size="5.752" style="text-anchor: start">Qty</text>
-<text class="detail" x="491.714" y="156.753" font-size="5.752" style="text-anchor: start">Part</text>
-<line class="rule" x1="450.645" y1="161.067" x2="701.368" y2="161.067"/>
-<text class="text" x="450.645" y="165.381" font-size="5.752" style="text-anchor: start">PLC1</text>
-<text class="text" x="472.962" y="165.381" font-size="5.752" style="text-anchor: start">1</text>
-<text class="text" x="491.714" y="165.381" font-size="5.752" style="text-anchor: start">C0-10DD2E-D</text>
-<text class="text" x="542.56" y="165.381" font-size="5.752" style="text-anchor: start">CLICK PLC</text>
-<text class="text" x="450.645" y="174.009" font-size="5.752" style="text-anchor: start">CB1</text>
-<text class="text" x="472.962" y="174.009" font-size="5.752" style="text-anchor: start">1</text>
-<text class="text" x="491.714" y="174.009" font-size="5.752" style="text-anchor: start">GMCB-3D-1</text>
-<text class="text" x="542.56" y="174.009" font-size="5.752" style="text-anchor: start">Circuit breaker, 3-pole</text>
-<rect class="device" x="450.645" y="180.048" width="11.504" height="5.177"/>
-<line class="unit" x1="450.645" y1="180.048" x2="462.149" y2="185.225"/>
-<line class="unit" x1="450.645" y1="185.225" x2="462.149" y2="180.048"/>
-<text class="text" x="472.962" y="182.637" font-size="5.752" style="text-anchor: start">7</text>
-<text class="text" x="491.714" y="182.637" font-size="5.752" style="text-anchor: start">KN-EB3</text>
-<text class="text" x="542.56" y="182.637" font-size="5.752" style="text-anchor: start">End bracket</text>
-<text class="text" x="472.962" y="191.264" font-size="5.752" style="text-anchor: start">1</text>
-<text class="text" x="491.714" y="191.264" font-size="5.752" style="text-anchor: start">KN-ECT6GRY</text>
-<text class="text" x="542.56" y="191.264" font-size="5.752" style="text-anchor: start">End cover</text>
-<text class="text" x="450.645" y="199.892" font-size="5.752" style="text-anchor: start">TB1</text>
-<text class="text" x="472.962" y="199.892" font-size="5.752" style="text-anchor: start">12</text>
-<text class="text" x="491.714" y="199.892" font-size="5.752" style="text-anchor: start">KN-T12GRY</text>
-<text class="text" x="542.56" y="199.892" font-size="5.752" style="text-anchor: start">Terminal block</text>
-<text class="text" x="450.645" y="208.52" font-size="5.752" style="text-anchor: start">PS1</text>
-<text class="text" x="472.962" y="208.52" font-size="5.752" style="text-anchor: start">1</text>
-<text class="text" x="491.714" y="208.52" font-size="5.752" style="text-anchor: start">PSR-24-120-3</text>
-<text class="text" x="542.56" y="208.52" font-size="5.752" style="text-anchor: start">Power supply, 24 VDC</text>
+<text class="head" x="450.645" y="19.173" font-size="5.531" style="text-anchor: start">Panel</text>
+<text class="text" x="494.89" y="19.173" font-size="5.531" style="text-anchor: start">16 x 18 in</text>
+<text class="head" x="450.645" y="26.916" font-size="5.531" style="text-anchor: start">Sizes</text>
+<text class="text" x="494.89" y="26.916" font-size="5.531" style="text-anchor: start">inches</text>
+<text class="head" x="450.645" y="34.659" font-size="5.531" style="text-anchor: start">Spacing</text>
+<text class="text" x="494.89" y="34.659" font-size="5.531" style="text-anchor: start">normal, smaller to fit</text>
+<text class="error-text" x="450.645" y="46.826" font-size="6.36" style="text-anchor: start">Errors</text>
+<text class="text" x="450.645" y="55.675" font-size="5.531" style="text-anchor: start">-</text>
+<text class="text" x="456.176" y="55.675" font-size="5.531" style="text-anchor: start">The layout doesn&#x27;t fit. It needs a back panel of at least 16.00 x 19.38 in, and this one is 16.00 x</text>
+<text class="text" x="456.176" y="62.865" font-size="5.531" style="text-anchor: start">18.00 in. The tallest row takes 7.00 in, mostly for PS1. The next common size that it fits is 17 x</text>
+<text class="text" x="456.176" y="70.055" font-size="5.531" style="text-anchor: start">21 in, in an enclosure 24 high and 20 wide.</text>
+<text class="head" x="450.645" y="84.711" font-size="6.36" style="text-anchor: start">Less space than recommended</text>
+<text class="detail" x="450.645" y="94.113" font-size="5.531" style="text-anchor: start">Tag</text>
+<text class="detail" x="472.104" y="94.113" font-size="5.531" style="text-anchor: start">Side</text>
+<text class="detail" x="496.992" y="94.113" font-size="5.531" style="text-anchor: start">Has</text>
+<text class="detail" x="528.738" y="94.113" font-size="5.531" style="text-anchor: start">Recommended</text>
+<text class="detail" x="574.2" y="94.113" font-size="5.531" style="text-anchor: start">By</text>
+<line class="rule" x1="450.645" y1="98.261" x2="701.368" y2="98.261"/>
+<text class="text" x="450.645" y="102.409" font-size="5.531" style="text-anchor: start">PS1</text>
+<text class="text" x="472.104" y="102.409" font-size="5.531" style="text-anchor: start">above</text>
+<text class="text" x="496.992" y="102.409" font-size="5.531" style="text-anchor: start">1.00 in</text>
+<text class="text" x="528.738" y="102.409" font-size="5.531" style="text-anchor: start">3.15 in</text>
+<text class="text" x="574.2" y="102.409" font-size="5.531" style="text-anchor: start">its maker</text>
+<text class="text" x="450.645" y="110.705" font-size="5.531" style="text-anchor: start">PS1</text>
+<text class="text" x="472.104" y="110.705" font-size="5.531" style="text-anchor: start">below</text>
+<text class="text" x="496.992" y="110.705" font-size="5.531" style="text-anchor: start">1.12 in</text>
+<text class="text" x="528.738" y="110.705" font-size="5.531" style="text-anchor: start">1.57 in</text>
+<text class="text" x="574.2" y="110.705" font-size="5.531" style="text-anchor: start">its maker</text>
+<text class="text" x="450.645" y="119.001" font-size="5.531" style="text-anchor: start">PLC1</text>
+<text class="text" x="472.104" y="119.001" font-size="5.531" style="text-anchor: start">above</text>
+<text class="text" x="496.992" y="119.001" font-size="5.531" style="text-anchor: start">1.50 in</text>
+<text class="text" x="528.738" y="119.001" font-size="5.531" style="text-anchor: start">3.00 in</text>
+<text class="text" x="574.2" y="119.001" font-size="5.531" style="text-anchor: start">its maker</text>
+<text class="text" x="450.645" y="127.297" font-size="5.531" style="text-anchor: start">PLC1</text>
+<text class="text" x="472.104" y="127.297" font-size="5.531" style="text-anchor: start">below</text>
+<text class="text" x="496.992" y="127.297" font-size="5.531" style="text-anchor: start">1.03 in</text>
+<text class="text" x="528.738" y="127.297" font-size="5.531" style="text-anchor: start">3.00 in</text>
+<text class="text" x="574.2" y="127.297" font-size="5.531" style="text-anchor: start">its maker</text>
+<text class="head" x="450.645" y="142.23" font-size="6.36" style="text-anchor: start">Parts</text>
+<text class="detail" x="450.645" y="151.632" font-size="5.531" style="text-anchor: start">Tag</text>
+<text class="detail" x="472.104" y="151.632" font-size="5.531" style="text-anchor: start">Qty</text>
+<text class="detail" x="490.134" y="151.632" font-size="5.531" style="text-anchor: start">Part</text>
+<line class="rule" x1="450.645" y1="155.78" x2="701.368" y2="155.78"/>
+<text class="text" x="450.645" y="159.928" font-size="5.531" style="text-anchor: start">PLC1</text>
+<text class="text" x="472.104" y="159.928" font-size="5.531" style="text-anchor: start">1</text>
+<text class="text" x="490.134" y="159.928" font-size="5.531" style="text-anchor: start">C0-10DD2E-D</text>
+<text class="text" x="539.025" y="159.928" font-size="5.531" style="text-anchor: start">CLICK PLC</text>
+<text class="text" x="450.645" y="168.224" font-size="5.531" style="text-anchor: start">CB1</text>
+<text class="text" x="472.104" y="168.224" font-size="5.531" style="text-anchor: start">1</text>
+<text class="text" x="490.134" y="168.224" font-size="5.531" style="text-anchor: start">GMCB-3D-1</text>
+<text class="text" x="539.025" y="168.224" font-size="5.531" style="text-anchor: start">Circuit breaker, 3-pole</text>
+<rect class="device" x="450.645" y="174.031" width="11.061" height="4.978"/>
+<line class="unit" x1="450.645" y1="174.031" x2="461.706" y2="179.009"/>
+<line class="unit" x1="450.645" y1="179.009" x2="461.706" y2="174.031"/>
+<text class="text" x="472.104" y="176.52" font-size="5.531" style="text-anchor: start">7</text>
+<text class="text" x="490.134" y="176.52" font-size="5.531" style="text-anchor: start">KN-EB3</text>
+<text class="text" x="539.025" y="176.52" font-size="5.531" style="text-anchor: start">End bracket</text>
+<text class="text" x="472.104" y="184.816" font-size="5.531" style="text-anchor: start">1</text>
+<text class="text" x="490.134" y="184.816" font-size="5.531" style="text-anchor: start">KN-ECT6GRY</text>
+<text class="text" x="539.025" y="184.816" font-size="5.531" style="text-anchor: start">End cover</text>
+<text class="text" x="450.645" y="193.112" font-size="5.531" style="text-anchor: start">TB1</text>
+<text class="text" x="472.104" y="193.112" font-size="5.531" style="text-anchor: start">12</text>
+<text class="text" x="490.134" y="193.112" font-size="5.531" style="text-anchor: start">KN-T12GRY</text>
+<text class="text" x="539.025" y="193.112" font-size="5.531" style="text-anchor: start">Terminal block</text>
+<text class="text" x="450.645" y="201.408" font-size="5.531" style="text-anchor: start">PS1</text>
+<text class="text" x="472.104" y="201.408" font-size="5.531" style="text-anchor: start">1</text>
+<text class="text" x="490.134" y="201.408" font-size="5.531" style="text-anchor: start">PSR-24-120-3</text>
+<text class="text" x="539.025" y="201.408" font-size="5.531" style="text-anchor: start">Power supply, 24 VDC</text>
 <rect class="error-banner" x="-14.748" y="-33.921" width="716.116" height="19.173"/>
 <text class="banner-text" x="343.31" y="-24.335" font-size="11.799">DOES NOT FIT. DO NOT BUILD. It needs at least 16 x 19 3/8 in, and has 16 x 18.</text>
 </svg>

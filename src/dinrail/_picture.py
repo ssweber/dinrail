@@ -42,7 +42,7 @@ def picture_of(
 
     findings = (*findings, *left_out(notes, site))
     shapes = tuple(shifted(shape, -scene.x, -scene.y) for shape in scene.shapes)
-    scene = Scene(0.0, 0.0, scene.width, scene.height, shapes)
+    scene = Scene(0.0, 0.0, scene.width, scene.height, shapes, scene.em)
     if lost := _pdf.missing(scene):
         text = f'A PDF lacks {" ".join(lost)}, and has "?" there.'
         findings = (*findings, Finding("info", text, site))

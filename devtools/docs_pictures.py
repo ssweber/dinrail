@@ -52,6 +52,7 @@ SIZES = {
     "transformer": (75, 90, 1),
 }
 
+EM = 7.0  # for their pens, about as on the sheet of a small panel
 ROUND = ("lock", "pilot light", "pushbutton", "selector")
 
 # A picture of a panel after the change that its page tells the reader to make.
@@ -87,13 +88,13 @@ def look(name: str) -> str:
         Circle("outline", w / 2, h / 2, w / 2) if name in ROUND else Rect("outline", 0, 0, w, h)
     )
     shapes = (*LOOKS[name](w, h, ways), outline)
-    return as_svg(Scene(-1, -1, w + 2, h + 2, shapes))
+    return as_svg(Scene(-1, -1, w + 2, h + 2, shapes, EM))
 
 
 def end_bracket() -> str:
     w, h = 9, 45
     cross = (Line("unit", ((0, 0), (w, h))), Line("unit", ((0, h), (w, 0))))
-    return as_svg(Scene(-1, -1, w + 2, h + 2, (*cross, Rect("outline", 0, 0, w, h))))
+    return as_svg(Scene(-1, -1, w + 2, h + 2, (*cross, Rect("outline", 0, 0, w, h)), EM))
 
 
 def pictures() -> dict[str, str]:

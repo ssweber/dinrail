@@ -13,7 +13,7 @@ from ._door import DoorLayout, body, door_parts, front, name_of
 from ._layout import NEAR
 from ._lists import Row, on_tape
 from ._looks import LOOKS, moved
-from ._paper import LETTER, Paper, column_widths, spread, wrap
+from ._paper import BIG, MID, SMALL, Paper, column_widths, long, spread, stepped, wrap
 from ._scene import Circle, Line, Rect, Scene, Shape, Text
 from ._tree import Device, DoorDevice
 
@@ -54,6 +54,7 @@ class _DoorSheet(Paper):
             wide, low = self.column(column)
             right, low = column + wide, max(low, door.height + 5 * em)
         else:
+            self.view_title(door.title or "Door", door.height + 5 * em, door.width)
             right, low = self.extent()
         for level, found, words in (
             ("error", self.errors, "DO NOT CUT."),
@@ -66,7 +67,7 @@ class _DoorSheet(Paper):
                 break
         width, height = right + em - left + em, low - top + em
         paper = Rect("paper", left - em, top, width, height)
-        return Scene(left - em, top, width, height, (paper, *self.out))
+        return Scene(left - em, top, width, height, (paper, *self.out), em)
 
     def behind(self) -> None:
         """What is on the panel, under everything else."""
@@ -76,8 +77,9 @@ class _DoorSheet(Paper):
             self.out.append(Rect("behind", p.x, p.y, p.width, p.height))
             if isinstance(p.item, Device):
                 flat = p.width > 0.6 * p.height
-                room = (p.width if flat else p.height) / (0.68 * len(p.item.tag))
-                size = min(0.8 * self.em, 0.9 * room, 0.8 * (p.height if flat else p.width))
+                room = (p.width if flat else p.height) / long(p.item.tag, bold=True)
+                most = min(SMALL * self.em, 0.9 * room, 0.8 * (p.height if flat else p.width))
+                size = stepped(most, self.em)
                 x, y = p.x + p.width / 2, p.y + p.height / 2
                 self.out.append(Text("behind-tag", x, y, p.item.tag, size, turned=not flat))
 
@@ -87,7 +89,7 @@ class _DoorSheet(Paper):
                 x, y = max(left, 0.0), max(top, 0.0)
                 wide, high = min(right, self.door.width) - x, min(bottom, self.door.height) - y
                 if wide > 0 and high > 0:
-                    self.out.append(Rect("keep", x, y, wide, high))
+                    self.out.append(Rect("latch", x, y, wide, high))
 
     def device(self, device: DoorDevice) -> None:
         part, (x, y) = device.part, device.at
@@ -117,12 +119,12 @@ class _DoorSheet(Paper):
         """The tag and the label below the device, where they hide none of it."""
         em, x = self.em, device.at[0]
         y = front(device)[3] + em
-        self.out.append(Text("tag", x, y, device.tag, 1.1 * em, halo=True))
+        self.out.append(Text("tag", x, y, device.tag, BIG * em, halo=True))
         if device.label:
             room = max(device.part.width, 6 * em)
-            for i, line in enumerate(wrap(device.label, room / (LETTER * 0.75 * em))):
+            for i, line in enumerate(wrap(device.label, room / (SMALL * em))):
                 at = y + (1.05 + 0.85 * i) * em
-                self.out.append(Text("detail", x, at, line, 0.75 * em, halo=True))
+                self.out.append(Text("detail", x, at, line, SMALL * em, halo=True))
 
     def numbers(self, axis: int) -> float:
         """The numbers of the centers, at the top (0) or at the left (1). Return how far they reach."""
@@ -144,9 +146,9 @@ class _DoorSheet(Paper):
             points = (spot(at, found[at]), spot(at, -jog / 2), spot(place, -jog))
             self.out.append(Line("dim", points))
             where, anchor = spot(place, -jog - 0.3 * em), "start" if axis == 0 else "end"
-            self.out.append(Text("size", *where, self.size(at), em, anchor, turned=axis == 0))
-        longest = max(len(self.size(at)) for at in found)
-        return jog + 0.3 * em + LETTER * longest * em
+            self.out.append(Text("size", *where, self.size(at), MID * em, anchor, turned=axis == 0))
+        longest = max(long(self.size(at)) for at in found)
+        return jog + 0.3 * em + longest * MID * em
 
     def overall(self) -> None:
         door, em = self.door, self.em
@@ -158,16 +160,16 @@ class _DoorSheet(Paper):
         for at in (0, door.height):
             self.out.append(Line("dim", ((door.width + 0.5 * em, at), (x + 0.5 * em, at))))
         wide, high = f"{self.size(door.width)} wide", f"{self.size(door.height)} high"
-        self.out.append(Text("size", door.width / 2, y, wide, em, halo=True))
-        self.out.append(Text("size", x, door.height / 2, high, em, turned=True, halo=True))
+        self.out.append(Text("size", door.width / 2, y, wide, MID * em, halo=True))
+        self.out.append(Text("size", x, door.height / 2, high, MID * em, turned=True, halo=True))
         self.out.append(Circle("origin", 0, 0, 0.35 * em))
-        self.out.append(Text("size", -0.5 * em, -0.8 * em, "0,0", 0.8 * em, "end"))
+        self.out.append(Text("size", -0.5 * em, -0.8 * em, "0,0", SMALL * em, "end"))
 
     # ---- The column ----
 
     def column(self, x: float) -> tuple[float, float]:
         door, em = self.door, self.em
-        small = 0.78 * em
+        small = SMALL * em
         parts: list[Row] = [
             (tags, n, name or "not chosen yet", what)
             for name, n, what, tags in door_parts(door)[1:]
