@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 
+from ._helvetica import width as width_of
 from ._lists import Row
 from ._scene import Circle, Line, Rect, Shape, Text
 
@@ -50,7 +51,7 @@ class Paper:
     def banner(self, style: str, text: str, left: float, right: float, bottom: float) -> float:
         """A colored bar with a text across the top of the sheet. Return where the sheet starts."""
         em, size = self.em, 1.6 * self.em
-        lines = wrap(text, (right - left - em) / (LETTER * size))
+        lines = wrap_bold(text, (right - left - em) / size)
         high = 2.6 * em + 1.3 * size * (len(lines) - 1)
         top, middle = bottom - high, (left + right) / 2
         self.out.append(Rect(style, left, top, right - left, high))
@@ -58,6 +59,13 @@ class Paper:
             y = top + 1.3 * em + 1.3 * size * i
             self.out.append(Text("banner-text", middle, y, line, size))
         return top - em
+
+    def title(self, text: str, x: float, y: float, wide: float) -> float:
+        em, size = self.em, 1.7 * self.em
+        for line in wrap_bold(text, wide / size):
+            self.out.append(Text("head", x, y + 0.8 * em, line, size, "start"))
+            y += 1.2 * size
+        return y + 2.6 * em - 1.2 * size
 
     def lines(
         self, name: str, style: str, texts: list[str], x: float, y: float, wide: float, size: float
@@ -122,6 +130,29 @@ def spread(ordinates: Iterable[tuple[float, str]], step: float) -> list[tuple[fl
 def column_widths(rows: list[Row], size: float) -> list[float]:
     longest = [max(len(str(v)) for v in column) for column in zip(*rows, strict=True)]
     return [(n * 0.62 + 1.4) * size for n in longest]
+
+
+def wrap_bold(text: str, wide: float) -> list[str]:
+    """Lines of bold letters that are no wider than `wide` letters of their size, by the widths of
+    Helvetica or by the usual width, whichever is more. A word that is too long is cut.
+    """
+
+    def long(line: str) -> float:
+        return max(width_of(line.encode("cp1252", "replace"), bold=True), LETTER * len(line))
+
+    out = [""]
+    for word in text.split():
+        if out[-1] and long(f"{out[-1]} {word}") > wide:
+            out.append("")
+        line = f"{out[-1]} {word}".strip()
+        while long(line) > wide and len(line) > 1:
+            fits = max(
+                1, next(n for n in range(len(line), 0, -1) if n == 1 or long(line[:n]) <= wide)
+            )
+            out[-1], line = line[:fits], line[fits:]
+            out.append("")
+        out[-1] = line
+    return out
 
 
 def wrap(text: str, letters: float) -> list[str]:

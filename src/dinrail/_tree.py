@@ -13,13 +13,12 @@ import re
 import sys
 from collections.abc import Sequence
 from dataclasses import dataclass, field, replace
-from math import isfinite
-from numbers import Real
+from numbers import Integral
 from pathlib import Path
 from types import TracebackType
 from typing import TYPE_CHECKING, Self, TypeVar
 
-from ._parts import INCH, PLATES, UNITS, InDoor, LayoutError, OnRail, ScrewedDown
+from ._parts import INCH, PLATES, UNITS, InDoor, LayoutError, OnRail, ScrewedDown, number_of
 from .hardware import END_BRACKET, PARTS
 
 if TYPE_CHECKING:
@@ -278,12 +277,14 @@ class BackPanel(_Block):
         format: .svg, .pdf or .dxf. `tables=False` writes only the panel and its dimensions, to put
         in another document.
         """
-        from ._draw import scene_of
+        from ._draw import notes_of, scene_of
         from ._files import write
+        from ._picture import left_out
 
         layout = self.layout()
         write(scene_of(layout, tables), path, self.units)
-        for finding in layout.findings:
+        lost = () if tables else left_out(notes_of(layout), self.site)
+        for finding in (*layout.findings, *lost):
             print(finding, file=sys.stderr)
         return layout
 
@@ -291,11 +292,12 @@ class BackPanel(_Block):
         """Return the panel and its dimensions as finished SVG and PDF, for another tool to place on
         a page of its own, such as ferrule. It writes and prints nothing.
         """
-        from ._draw import scene_of
+        from ._draw import notes_of, scene_of
         from ._picture import picture_of
 
         layout = self.layout()
-        return picture_of(scene_of(layout, tables=False), layout.findings, self.site)
+        scene = scene_of(layout, tables=False)
+        return picture_of(scene, layout.findings, notes_of(layout), self.site)
 
     def save_sizes(self, path: str | Path) -> None:
         """Draw the layout on this panel, and beside it on the next two common sizes."""
@@ -377,10 +379,12 @@ class Door(_Block):
         """
         from ._draw_door import scene_of_door
         from ._files import write
+        from ._picture import left_out
 
         layout = self.layout()
         write(scene_of_door(layout, tables), path, self.units)
-        for finding in layout.findings:
+        lost = () if tables else left_out(self.notes, self.site)
+        for finding in (*layout.findings, *lost):
             print(finding, file=sys.stderr)
         return layout
 
@@ -392,7 +396,8 @@ class Door(_Block):
         from ._picture import picture_of
 
         layout = self.layout()
-        return picture_of(scene_of_door(layout, tables=False), layout.findings, self.site)
+        scene = scene_of_door(layout, tables=False)
+        return picture_of(scene, layout.findings, self.notes, self.site)
 
     def save_lists(self, path: str | Path) -> None:
         """Write the cutouts and the parts as CSV: `save_lists("door")` writes door-cutouts.csv and
@@ -486,7 +491,7 @@ def device(
 
     In a `Door`, `at` is the center of its cutout, from the left and from the top of the door.
     """
-    if not isinstance(count, int) or count < 1:
+    if not isinstance(count, Integral) or count < 1:
         raise LayoutError(f"count must be a whole number, 1 or more, not {count!r}.")
     if part is not None and not isinstance(part, str | OnRail | ScrewedDown | InDoor):
         raise LayoutError(
@@ -501,7 +506,7 @@ def device(
             raise LayoutError(f"{tag} {why}. A door takes parts such as Hmi and PushButton.")
         if count != 1:
             raise LayoutError(f"{tag}: in a door, each device has a tag and a place of its own.")
-        if not isinstance(at, Sequence) or isinstance(at, str) or len(at) != 2:
+        if isinstance(at, str | dict | set) or not hasattr(at, "__len__") or len(at) != 2:
             raise LayoutError(f"{tag} needs a place in the door, such as at=(12, 6).")
         unit = UNITS[door.units]
         spot = (_not_negative("at", at[0]) * unit, _not_negative("at", at[1]) * unit)
@@ -511,7 +516,7 @@ def device(
         raise LayoutError(f"{tag} goes in a door. Put it inside `with Door(...):`.")
     if at is not None:
         raise LayoutError(f"{tag}: at= is for a device in a door. On a panel, the order decides.")
-    _add(Device(tag, known, name, count, _site(), label))
+    _add(Device(tag, known, name, int(count), _site(), label))
 
 
 def bracket() -> None:
@@ -643,19 +648,13 @@ def _size(what: str, text: str, example: str) -> tuple[float, float]:
     return float(match[1]), float(match[2])
 
 
-def _number(name: str, value: float) -> float:
-    if not isinstance(value, Real) or isinstance(value, bool) or not isfinite(value):
-        raise LayoutError(f"{name} must be a number, not {value!r}.")
-    return value
-
-
 def _positive(name: str, value: float) -> float:
-    if _number(name, value) <= 0:
+    if (number := number_of(name, value)) <= 0:
         raise LayoutError(f"{name} must be more than 0, not {value!r}.")
-    return value
+    return number
 
 
 def _not_negative(name: str, value: float) -> float:
-    if _number(name, value) < 0:
+    if (number := number_of(name, value)) < 0:
         raise LayoutError(f"{name} can't be negative, not {value!r}.")
-    return value
+    return number

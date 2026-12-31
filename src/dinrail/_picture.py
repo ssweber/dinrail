@@ -24,11 +24,23 @@ class Picture:
     pdf: str  # the operators of a content stream, in ASCII
     pdf_resources: str  # the dictionary that `pdf` needs, with no reference to another object
     findings: tuple[Finding, ...]  # each with `level`, `text` and `where`
+    notes: tuple[str, ...] = ()  # what someone has to know, and can't see on the drawing
 
 
-def picture_of(scene: Scene, findings: tuple[Finding, ...], site: Site) -> Picture:
+def left_out(notes: tuple[str, ...], site: Site) -> tuple[Finding, ...]:
+    """The notes that a drawing without the tables doesn't have."""
+    if not notes:
+        return ()
+    each = "; ".join(note.rstrip(".") for note in notes)
+    return (Finding("info", f"Without the tables, the drawing leaves out: {each}.", site),)
+
+
+def picture_of(
+    scene: Scene, findings: tuple[Finding, ...], notes: tuple[str, ...], site: Site
+) -> Picture:
     from . import _pdf, _svg
 
+    findings = (*findings, *left_out(notes, site))
     shapes = tuple(shifted(shape, -scene.x, -scene.y) for shape in scene.shapes)
     scene = Scene(0.0, 0.0, scene.width, scene.height, shapes)
     if lost := _pdf.missing(scene):
@@ -41,4 +53,5 @@ def picture_of(scene: Scene, findings: tuple[Finding, ...], site: Site) -> Pictu
         _pdf.as_part(scene),
         _pdf.RESOURCES,
         findings,
+        notes,
     )

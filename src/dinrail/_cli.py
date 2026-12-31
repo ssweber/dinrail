@@ -115,15 +115,19 @@ def _drawings(file: Path) -> dict[str, Drawing]:
 
 
 def _drawn(block: Drawing, tables: bool) -> tuple[Scene, tuple]:
+    from ._picture import left_out
+
     if isinstance(block, Door):
         from ._draw_door import scene_of_door
 
         door = block.layout()
-        return scene_of_door(door, tables), door.findings
-    from ._draw import scene_of
+        lost = () if tables else left_out(block.notes, block.site)
+        return scene_of_door(door, tables), (*door.findings, *lost)
+    from ._draw import notes_of, scene_of
 
     layout = block.layout()
-    return scene_of(layout, tables), layout.findings
+    lost = () if tables else left_out(notes_of(layout), block.site)
+    return scene_of(layout, tables), (*layout.findings, *lost)
 
 
 def _write(block: Drawing, scene: Scene, base: Path, formats: Sequence[str]) -> bool:

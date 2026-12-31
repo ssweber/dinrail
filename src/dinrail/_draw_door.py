@@ -32,6 +32,7 @@ class _DoorSheet(Paper):
         self.door = self.layout.door
         self.em = max(6.0, max(self.door.width, self.door.height) / 62)
         self.errors = [f for f in self.layout.findings if f.level == "error"]
+        self.warnings = [f for f in self.layout.findings if f.level == "warning"]
         self.wrong = {item for f in self.errors for item in f.items}
 
     def size(self, mm: float) -> str:
@@ -54,10 +55,15 @@ class _DoorSheet(Paper):
             right, low = column + wide, max(low, door.height + 5 * em)
         else:
             right, low = self.extent()
-        if count := len(self.errors):
-            listed = ", listed at the right" if tables else ""
-            text = f"DO NOT CUT. {count} error{'s' * (count > 1)}{listed}."
-            top = self.banner("error-banner", text, left, right, top)
+        for level, found, words in (
+            ("error", self.errors, "DO NOT CUT."),
+            ("warning", self.warnings, "CHECK WITH THE DESIGNER FIRST."),
+        ):
+            if count := len(found):
+                listed = ", listed at the right" if tables else ""
+                text = f"{words} {count} {level}{'s' * (count > 1)}{listed}."
+                top = self.banner(f"{level}-banner", text, left, right, top)
+                break
         width, height = right + em - left + em, low - top + em
         paper = Rect("paper", left - em, top, width, height)
         return Scene(left - em, top, width, height, (paper, *self.out))
@@ -174,8 +180,7 @@ class _DoorSheet(Paper):
         tables = [(name, rows, column_widths(rows, small)) for name, rows in lists if len(rows) > 1]
         wide = max(34 * em, *(sum(widths) for _, _, widths in tables), 0)
         y = 0.0
-        self.out.append(Text("head", x, y + 0.8 * em, door.title or "Door", 1.7 * em, "start"))
-        y += 2.6 * em
+        y = self.title(door.title or "Door", x, y, wide)
         about = [
             ("Door", f"{self.size(door.width)} x {self.size(door.height)} {door.units}"),
             ("Sizes", "inches, unless a cutout says mm" if door.units == "in" else "mm"),
@@ -192,6 +197,9 @@ class _DoorSheet(Paper):
         y += 0.6 * em
         if self.errors:
             y = self.lines("Errors", "error-text", [f.text for f in self.errors], x, y, wide, small)
+        if self.warnings:
+            said = [f.text for f in self.warnings]
+            y = self.lines("Warnings", "low-size", said, x, y, wide, small)
         for name, rows, widths in tables:
             y = self.table(name, rows, widths, x, y, wide, small)
         if door.notes:

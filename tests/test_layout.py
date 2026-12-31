@@ -19,7 +19,7 @@ from dinrail import (
     row,
     spacer,
 )
-from dinrail.hardware.generic import Breaker, Needs, Relay
+from dinrail.hardware.generic import Breaker, Drive, Gaps, Needs, Relay
 
 EXAMPLE = Path(__file__).parent.parent / "examples" / "tumbler.py"
 STARTER = "SC-E04P-24VAC+SZ-A11T+TK26E"
@@ -951,3 +951,189 @@ def test_a_count_is_a_whole_number():
         dinrail(),
     ):
         device("TB1", part="KN-T12GRY", count=2.5)  # ty: ignore[invalid-argument-type]
+
+
+# ---- The distance between two rails, when one is pinned ----
+
+TWO: Any = {"width": 2, "height": 3, "center": 1.5, "gaps": Gaps(above=2, below=2)}
+
+
+def warnings_of(panel):
+    return [f.text for f in panel.layout().findings if f.level == "warning"]
+
+
+def test_a_pin_that_takes_the_gap_of_the_rail_before_it_is_said():
+    # A is 2 from the edge, with the margin of 1 in it, so it ends at 2 + 3 = 5. B starts at
+    # 7.5 - 1.5 = 6. That leaves 1 of the 2.
+    with BackPanel(width=12, height=30, spacing="normal") as panel:
+        with dinrail():
+            device("A", part=Relay(**TWO))
+        with dinrail(at=7.5):
+            device("B", part=Relay(**TWO))
+    a, b = (p for p in panel.layout().placed if getattr(p.item, "tag", None))
+    assert (b.y - a.y - a.height) / 25.4 == pytest.approx(1.0, abs=0.01)
+    assert warnings_of(panel) == [
+        "A has 1.00 in free below it. By the maker's gap, it should have 2.00 in.",
+    ]
+
+
+def test_two_pins_give_the_real_distance_and_what_each_part_needs():
+    # A ends at 3.5 + 1.5 = 5, and B starts at 6.6 - 1.5 = 5.1.
+    with BackPanel(width=12, height=20) as panel:
+        with dinrail(at=3.5):
+            device("A", part=Relay(**TWO))
+        with dinrail(at=6.6):
+            device("B", part=Relay(**TWO, needs=Needs(above=1, why="its plug")))
+    assert any(text.startswith("A has 0.10 in free below it") for text in warnings_of(panel))
+    assert errors_of(panel) == [
+        "B has 0.10 in free above it, and its plug can't do with less than 1.00 in."
+    ]
+
+
+def test_two_pinned_rails_that_overlap_name_both():
+    # A ends at 6.5, and B starts at 4.5.
+    with BackPanel(width=12, height=20) as panel:
+        with dinrail(at=5):
+            device("A", part=Relay(**TWO))
+        with dinrail(at=6):
+            device("B", part=Relay(**TWO))
+    (error,) = errors_of(panel)
+    assert error.startswith("A and B are on top of each other.")
+
+
+def test_the_distance_between_vertical_rails_counts_too():
+    # Turned, A is 2 from the left edge and ends at 2 + 3 = 5. B starts at 8 - 1.5 = 6.5.
+    with BackPanel(width=30, height=12) as panel, row():
+        with dinrail(vertical=True):
+            device("A", part=Relay(**TWO))
+        with dinrail(vertical=True, at=8):
+            device("B", part=Relay(**TWO))
+    (warning,) = warnings_of(panel)
+    assert "A has 1.50 in free to the right of it" in warning
+
+
+def test_parts_that_do_not_face_each_other_have_no_such_gap():
+    # B is far to the right of A, so nothing is above it.
+    with BackPanel(width=30, height=30) as panel:
+        with dinrail():
+            device("A", part=Relay(**TWO))
+        with dinrail(at=7.5):
+            spacer(15)
+            device("B", part=Relay(**TWO))
+    assert not warnings_of(panel)
+
+
+def test_a_duct_with_no_length_is_an_error():
+    with BackPanel(width=20, height=20) as panel:
+        with row():
+            duct("1x3")
+            spacer()
+        with dinrail():
+            device("A", part=Relay(width=1, height=3, center=1.5))
+    (error,) = errors_of(panel)
+    assert error.startswith("The duct has no length")
+
+
+def test_the_advice_for_it_works():
+    with BackPanel(width=20, height=20) as panel:
+        with row(grow=1):
+            duct("1x3")
+            spacer()
+        with dinrail():
+            device("A", part=Relay(width=1, height=3, center=1.5))
+    assert not errors_of(panel)
+
+
+def test_a_pin_above_an_earlier_rail_has_a_real_distance_too():
+    # B ends at 8 + 1.5 = 9.5, and A starts at 12 - 1.5 = 10.5, though A comes first in the file.
+    with BackPanel(width=20, height=30) as panel:
+        with dinrail(at=12):
+            device("A", part=Relay(**TWO))
+        with column(), dinrail(at=8):
+            device("B", part=Relay(**TWO))
+    said = [f.text for f in panel.layout().findings if f.level != "info"]
+    assert any("has 1.00 in free" in text for text in said)
+
+
+def test_end_brackets_have_no_gap_of_their_own_between_two_rails():
+    # A ends at 4 + 1.5 = 5.5, and B starts at 7.6 - 1.5 = 6.1: 0.6, and both ask for 0.5. C asks for
+    # 2 and starts at 7.1, but nothing is above it.
+    def part(height, gap):
+        gaps = Gaps(above=gap, below=gap)
+        return Relay(width=1, height=height, center=height / 2, gaps=gaps)
+
+    with BackPanel(width=20, height=30) as panel:
+        with dinrail(at=4):
+            device("A", part=part(3, 0.5))
+        with dinrail(at=7.6):
+            device("B", part=part(3, 0.5))
+            spacer(8)
+            device("C", part=part(1, 2))
+    assert not [f.text for f in panel.layout().findings if f.level != "info"]
+
+
+def test_the_gap_of_the_other_maker_is_not_the_shops():
+    # A ends at 4 + 1.5 = 5.5, and B starts at 8 - 1.5 = 6.5. Only B asks for something: 4 above it.
+    quiet = Relay(width=1, height=3, center=1.5, gaps=Gaps(above=0, below=0))
+    loud = Relay(width=1, height=3, center=1.5, gaps=Gaps(above=4))
+    with BackPanel(width=20, height=30) as panel:
+        with dinrail(at=4):
+            device("A", part=quiet)
+        with dinrail(at=8):
+            device("B", part=loud)
+    assert warnings_of(panel) == [
+        "A has 1.00 in free below it. By the maker's gap, it should have 4.00 in."
+    ]
+
+
+def test_what_a_part_needs_next_to_one_that_is_screwed_down_is_an_error():
+    # DRV is 2 from the edge of the panel, so it ends at 2 + 6 = 8. B starts at 9.7 - 1.5 = 8.2.
+    drive = Drive(width=4, height=6, holes=((1, 1),), hole=0.2, gaps=Gaps(above=2, below=2))
+    needs = Needs(above=1, why="its plug")
+    with BackPanel(width=20, height=30) as panel:
+        device("DRV", part=drive)
+        with dinrail(at=9.7):
+            spacer()
+            device("B", part=Relay(width=1, height=3, center=1.5, needs=needs))
+            spacer()
+    assert errors_of(panel) == [
+        "B has 0.20 in free above it, and its plug can't do with less than 1.00 in."
+    ]
+
+
+def test_a_device_with_nothing_across_from_it_has_no_gap_to_the_next_rail():
+    # A ends at 4.5 + 1.5 = 6. B starts at 9 - 3 = 6, but far to the right of A.
+    needs = Needs(below=1, why="its clip")
+    with BackPanel(width=24, height=30) as panel:
+        with dinrail(at=4.5):
+            device("A", part=Relay(**TWO, needs=needs))
+        with dinrail(at=9):
+            spacer(12)
+            device("B", part=Relay(width=1, height=6, center=3))
+    assert not [f.text for f in panel.layout().findings if f.level != "info"]
+
+
+def test_an_empty_row_does_not_hide_the_duct_after_it():
+    # A ends where the duct starts, and asks for 2.
+    with BackPanel(width=24, height=30) as panel:
+        with dinrail():
+            device("A", part=Relay(**TWO))
+        with row():
+            spacer()
+        duct("1x3")
+    assert warnings_of(panel) == [
+        "A has 0.00 in free below it. By the maker's gap, it should have 2.00 in."
+    ]
+
+
+def test_a_duct_after_a_pin_that_is_out_of_order_is_as_far_as_it_is():
+    # A ends at 9.9 + 1.5 = 11.4. The duct is pinned at 12, by its start or by its middle.
+    with BackPanel(width=20, height=30) as panel:
+        duct("1x3", at=12)
+        with column(), dinrail(at=9.9):
+            device("A", part=Relay(**TWO, needs=Needs(below=1, why="its clip")))
+    layout = panel.layout()
+    (a,) = (q for q in layout.placed if getattr(q.item, "tag", "") == "A")
+    (d,) = (q for q in layout.placed if type(q.item).__name__ == "Duct")
+    real = (d.y - a.y - a.height) / 25.4
+    assert any(f"A has {real:.2f} in free below it" in text for text in errors_of(panel))

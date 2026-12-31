@@ -1,6 +1,8 @@
 """The PDF and the DXF: the same scene as the SVG, at the right size."""
 
+import os
 import re
+import subprocess
 import sys
 
 import ezdxf
@@ -227,3 +229,23 @@ def test_every_shape_is_in_the_pdf():
     assert "/Half gs" in made[2] and made[2].endswith("f Q")
     assert "[3 2] 0 d" in made[3] and made[3].endswith("S Q")
     assert "0 0 m 1 1 l 2 0 l S" in made[4]
+
+
+def test_a_dxf_is_the_same_in_another_run():
+    code = (
+        "import hashlib; from dinrail import *; from dinrail._draw import scene_of;"
+        "from dinrail._dxf import as_dxf\n"
+        "with BackPanel(width=9, height=9) as p, dinrail(): device('A', part='GMCB-3D-1')\n"
+        "print(hashlib.sha256(as_dxf(scene_of(p.layout()), 'in')).hexdigest())"
+    )
+    runs = [
+        subprocess.run(
+            [sys.executable, "-c", code],
+            env={**os.environ, "PYTHONHASHSEED": seed},
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout
+        for seed in ("1", "2", "3")
+    ]
+    assert len(set(runs)) == 1

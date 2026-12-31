@@ -7,6 +7,8 @@ are kept in mm. `dinrail.hardware.generic` has the types that a layout file or a
 from __future__ import annotations
 
 from dataclasses import dataclass, replace
+from math import isfinite
+from numbers import Real
 from typing import Literal, Required, TypedDict
 
 from ._looks import LOOKS
@@ -61,8 +63,27 @@ class Cover:
     what: str = "End cover"
 
 
-def _in_mm(sizes: Gaps | Needs, unit: float) -> dict[str, float]:
-    return {k: v * unit for k, v in vars(sizes).items() if isinstance(v, int | float)}
+TEXTS = ("why", "source", "unmeasured")  # the fields of `Gaps` and `Needs` that aren't sizes
+
+
+def number_of(name: str, value: float) -> float:
+    if not isinstance(value, Real) or isinstance(value, bool) or not isfinite(value):
+        raise LayoutError(f"{name} must be a number, not {value!r}.")
+    return float(value)
+
+
+def _size(name: str, value: float) -> float:
+    if (number := number_of(name, value)) < 0:
+        raise LayoutError(f"{name} can't be negative, not {value!r}.")
+    return number
+
+
+def _in_mm(part: _Part, sizes: Gaps | Needs) -> dict[str, float]:
+    out: dict[str, float] = {}
+    for name, value in vars(sizes).items():
+        if name not in TEXTS and value is not None:
+            out[name] = _size(f"{part}: {name}", value) * part.unit
+    return out
 
 
 class _Part:
@@ -93,7 +114,7 @@ class _Part:
         self.part, self.units, self.source, self.note = part, units, source, note
         self.unit = UNITS[units]
         for name, size in (("width", width), ("height", height), ("depth", depth)):
-            if size is not None and not size > 0:
+            if size is not None and not number_of(f"{self}: {name}", size) > 0:
                 raise LayoutError(f"{self}: {name} must be more than 0, not {size!r}.")
         self.width, self.height = width * self.unit, height * self.unit
         self.depth = None if depth is None else depth * self.unit
@@ -107,7 +128,7 @@ class _Part:
             names = ", ".join(repr(name) for name in LOOKS)
             raise LayoutError(f'{self}: look must be "" or one of {names}, not {self.look!r}.')
         gaps = gaps or Gaps()
-        self.gaps = replace(gaps, **_in_mm(gaps, self.unit))
+        self.gaps = replace(gaps, **_in_mm(self, gaps))
 
     def __repr__(self) -> str:
         return f"{type(self).__name__}({self.part!r})"
@@ -200,7 +221,7 @@ class OnRail(_Part):
             source=source,
             note=note,
         )
-        if center is not None and not 0 <= center <= height:
+        if center is not None and not 0 <= number_of(f"{self}: center", center) <= height:
             raise LayoutError(
                 f"{self}: center is from the top of the part down to the middle of the rail, so it "
                 f"must be from 0 to {height:g}, not {center!r}."
@@ -211,10 +232,14 @@ class OnRail(_Part):
         if locks is not None:
             self.locks = locks
         needs = needs or Needs()
-        self.needs = replace(needs, **_in_mm(needs, self.unit))
-        self.cover = replace(cover, width=cover.width * self.unit) if cover else None
+        self.needs = replace(needs, **_in_mm(self, needs))
+        self.cover = (
+            replace(cover, width=_size(f"{self}: the width of its cover", cover.width) * self.unit)
+            if cover
+            else None
+        )
         self.socket = socket
-        self.clip, self.center_from = clip * self.unit, center_from
+        self.clip, self.center_from = _size(f"{self}: clip", clip) * self.unit, center_from
 
 
 class ScrewedDown(_Part):

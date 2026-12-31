@@ -7,6 +7,7 @@ import pytest
 
 from dinrail import BackPanel, Door, device, dinrail, duct
 from dinrail._pdf import as_pdf
+from dinrail.hardware.generic import Relay
 
 
 def panel(part="PSR-24-120-3", title=""):
@@ -102,3 +103,23 @@ def test_the_whole_pdf_has_the_same_fonts():
     assert set(re.findall(r"/BaseFont /[\w-]+", whole)) == set(
         re.findall(r"/BaseFont /[\w-]+", panel().picture().pdf_resources)
     )
+
+
+def test_what_the_tables_would_have_said_is_handed_over():
+    # The label has no room at six narrow parts, so the sheet has it in its notes.
+    narrow = Relay("N", width=0.25, height=2, center=1)
+    with BackPanel(width=16, height=20, notes="Ground the door.") as made, dinrail():
+        for i in range(6):
+            device(f"R{i}", part=narrow, label=f"Conveyor {i} run")
+    picture = made.picture()
+    assert picture.notes[0] == "Ground the door."
+    assert "R5: Conveyor 5 run" in picture.notes
+    (left,) = [f.text for f in picture.findings if "leaves out" in f.text]
+    assert "Ground the door; " in left
+    assert "R5: Conveyor 5 run" in left
+
+
+def test_a_drawing_that_leaves_nothing_out_says_nothing():
+    picture = panel().picture()
+    assert picture.notes == ()
+    assert not [f for f in picture.findings if "leaves out" in f.text]
