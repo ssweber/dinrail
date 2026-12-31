@@ -22,7 +22,7 @@ from typing import Literal
 from ._check import bare, show
 from ._gaps import needs_of
 from ._layout import NEAR, Clearance, Finding, Item, Layout, Placed, Side
-from ._lists import Row, cut_of, cut_span, holes_of, number, parts
+from ._lists import Row, between_ends, cut_of, cut_span, holes_of, number, parts
 from ._looks import LOOKS, moved, turned
 from ._paper import (
     BRACKET,
@@ -999,7 +999,8 @@ class _Sheet(Paper):
             cut, room = cut_of(self.layout, p), _span(p)[1] - _span(p)[0]
             rail = isinstance(p.item, Rail)
             kind = p.item.type if isinstance(p.item, Rail) else p.item.size  # ty: ignore
-            opening = room if room - cut > NEAR else 0.0
+            short = room - cut > NEAR and between_ends(self.layout, p)
+            opening = room if short else 0.0
             count[rail, kind, -round(cut, 3), round(opening, 3)] += 1
         rows: list[Row] = []
         for rail, kind, cut, opening in sorted(count):
