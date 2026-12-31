@@ -5,7 +5,7 @@ from xml.etree import ElementTree
 
 import pytest
 
-from dinrail import Door, Subpanel, bracket, column, device, dinrail, duct, row
+from dinrail import Door, Subpanel, bracket, column, device, dinrail, duct, row, spacer
 from dinrail._pdf import as_pdf
 from dinrail.hardware.generic import Lock, Relay
 
@@ -200,3 +200,96 @@ def test_a_device_says_where_it_is_in_the_file(make):
     assert found.site.file.endswith("test_picture.py")
     with open(found.site.file, encoding="utf-8") as file:
         assert f'device("{found.tag}"' in file.readlines()[line - 1]
+
+
+# ---- Without the warnings ----
+
+
+def crowded(part="PSR-24-120-3"):
+    """A panel with a warning, for a rail that is pinned too near to a duct."""
+    with Subpanel(width=16, height=20) as made:
+        duct("1x3")
+        with dinrail(at=5):
+            device("PS1", part=part)
+    return made
+
+
+def shallow(depth: float = 8):
+    """A door with a warning, because it is smaller than the panel behind it. With less depth, it has
+    an error too.
+    """
+    with Subpanel(width=20, height=12) as behind, dinrail(at=5):
+        device("PLC1", part="C0-10DD2E-D")
+    with Door(width=20, height=10, panel=behind, depth=depth) as made:
+        device("PB1", part="GCX1100", at=(4, 5))
+    return made
+
+
+def orange(picture):
+    return "#b45000" in picture.svg
+
+
+@pytest.mark.parametrize("table", [False, True])
+def test_a_panel_without_its_warnings_looks_as_if_it_had_none(table):
+    made = crowded()
+    shown = made.table if table else made
+    loud, quiet = shown().picture(), shown(warnings=False).picture()
+    assert orange(loud) or "Less space than recommended" in said(loud)
+    assert [f for f in loud.findings if f.level == "warning"]
+    assert not orange(quiet)
+    assert not [f for f in quiet.findings if f.level == "warning"]
+    text = " ".join(filter(None, said(quiet)))
+    assert not re.search("DESIGNER CHECK|Less space|Warnings", text)
+    # Nothing else is gone, and the layout still knows.
+    assert {t for t in said(loud) if t in ("PS1", "20", "Parts")} <= set(said(quiet))
+    assert [f for f in made.layout().findings if f.level == "warning"]
+
+
+def test_a_gap_that_is_small_by_choice_is_left_out_with_the_warnings():
+    with Subpanel(width=16, height=20, spacing="tight") as made:
+        duct("1x3")
+        with dinrail():
+            device("PS1", part="PSR-24-120-3")
+        duct("1x3")
+        spacer()
+    assert "Less space than recommended" in said(made.table.picture())
+    assert "Less space than recommended" not in said(made.table(warnings=False).picture())
+
+
+@pytest.mark.parametrize("make", [lambda: crowded("NOPE"), lambda: shallow(1)])
+def test_an_error_is_never_left_out(make):
+    made = make()
+    errors = [f for f in made.layout().findings if f.level == "error"]
+    for shown in (made, made.table):
+        assert [f for f in shown(warnings=False).picture().findings if f.level == "error"] == errors
+    assert errors and "#c00000" in made(warnings=False).picture().svg
+
+
+def test_a_door_without_its_warnings_has_no_banner():
+    made = shallow()
+    assert "DESIGNER CHECK: 1 warning." in said(made.picture())
+    quiet = made(warnings=False).picture()
+    assert not orange(quiet) and "PB1" in said(quiet)
+    assert "Warnings" in said(made.table.picture())
+    assert "Warnings" not in said(made.table(warnings=False).picture())
+
+
+@pytest.mark.parametrize("make", [crowded, shallow])
+def test_another_tool_gets_the_same_object_each_time(make):
+    made = make()
+    for shown in (made, made.table):
+        assert shown() is shown(warnings=True) is shown
+        assert shown(warnings=False) is shown(warnings=False)
+
+
+@pytest.mark.parametrize("make", [crowded, shallow])
+@pytest.mark.parametrize("tables", [False, True])
+def test_a_file_without_the_warnings(make, tables, tmp_path, capsys):
+    made, path = make(), tmp_path / "a.svg"
+    made.save(path, tables=tables)
+    assert "warning:" in capsys.readouterr().err
+    assert "DESIGNER CHECK" in path.read_text(encoding="utf-8")
+    layout = made.save(path, tables=tables, warnings=False)
+    assert "warning:" not in capsys.readouterr().err
+    assert "DESIGNER CHECK" not in path.read_text(encoding="utf-8")
+    assert [f for f in layout.findings if f.level == "warning"]  # for a script that asks

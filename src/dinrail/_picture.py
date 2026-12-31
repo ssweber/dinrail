@@ -28,17 +28,31 @@ class Picture:
     notes: tuple[str, ...] = ()  # what someone has to know, and can't see on the drawing
 
 
+class View:
+    """A panel, a door or a table without its warnings, for the same place in the other tool."""
+
+    def __init__(self, picture: Callable[[], Picture]) -> None:
+        self.picture = picture
+
+
 class Table:
     """The findings, the lists and the notes of a panel or a door, as a drawing without the panel or
     the door. At the scale of the other one, its texts have the same size.
     """
 
-    def __init__(self, scene: Callable[[], tuple[Scene, tuple[Finding, ...]]], site: Site) -> None:
+    def __init__(
+        self, scene: Callable[[bool], tuple[Scene, tuple[Finding, ...]]], site: Site
+    ) -> None:
         self._scene, self._site = scene, site
+        self._quiet = View(lambda: self.picture(warnings=False))
 
-    def picture(self) -> Picture:
+    def __call__(self, *, warnings: bool = True) -> Table | View:
+        """The table to show in another tool. `warnings=False` leaves its warnings out."""
+        return self if warnings else self._quiet
+
+    def picture(self, *, warnings: bool = True) -> Picture:
         """Return the tables for another tool to place on a page of its own, such as ferrule."""
-        scene, findings = self._scene()
+        scene, findings = self._scene(warnings)
         return picture_of(scene, findings, (), self._site)
 
 
