@@ -402,8 +402,8 @@ def test_ducts_in_a_lower_row_have_their_numbers_at_the_bottom():
 
 def test_the_cut_list_of_the_sheet_says_what_a_piece_fits_in(panel):
     texts, _ = drawn(panel)
-    at = texts.index("Fits in")
-    rows = ["3", "25", "1.5x3 in duct", "3", "16 1/2", "16 5/8", "1.5x3 in duct", "1", "25"]
+    at = texts.index("FITS IN")
+    rows = ["25", "3", "1.5x3 in duct", "16 1/2", "3", "1.5x3 in duct", "16 5/8", "25", "1"]
     assert texts[at + 1 :][: len(rows)] == rows
 
 
@@ -502,7 +502,7 @@ def test_equal_parts_have_equal_holes_on_the_sheet():
     # The maker's own numbers: 44.5 - 8.2 across and 177.9 - 5.5 down.
     assert texts.count("36.3 mm left, 172.4 mm down") == 4
     assert "66.8 mm right and 63.5 mm down" in texts
-    assert "Hole in the part" in texts
+    assert "HOLE IN THE PART" in texts
 
 
 def test_the_arrows_of_a_gap_end_at_the_devices_and_miss_the_brackets():
@@ -540,7 +540,7 @@ def test_less_space_than_recommended_is_a_table():
         duct("1x3")
         spacer()
     texts = words(panel.layout())
-    at = texts.index("Recommended")
+    at = texts.index("RECOMMENDED")
     assert texts[at + 2 : at + 4] == ["PWS1", "above"]
     assert texts[at + 5 : at + 7] == ["3.15 in", "its maker"]
 

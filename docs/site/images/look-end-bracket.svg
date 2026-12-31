@@ -16,7 +16,7 @@
 .dinrail-7 .dim { fill: none; stroke: #000; stroke-width: 0.42 }
 .dinrail-7 .arrow { fill: #000 }
 .dinrail-7 .bar { fill: #000; stroke: #000; stroke-width: 0.42 }
-.dinrail-7 .rule { fill: none; stroke: #000; stroke-width: 0.42 }
+.dinrail-7 .grid { fill: none; stroke: #000; stroke-width: 0.42 }
 .dinrail-7 .low { fill: none; stroke: #b45000; stroke-width: 0.42 }
 .dinrail-7 .low-arrow { fill: #b45000 }
 .dinrail-7 .keep { fill: none; stroke: #000; stroke-width: 0.315; stroke-dasharray: 2.45 1.82 }

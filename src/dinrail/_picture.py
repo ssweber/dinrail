@@ -1,12 +1,13 @@
 """A drawing for another tool to place on a page of its own, such as ferrule on a sheet.
 
 The other tool needs to know nothing about the shapes: it gets finished SVG and finished PDF. It calls
-`picture()` on a panel or a door, and imports nothing from here. So the names of the fields are a
+`picture()` on a panel, a door or the `table` of one, and imports nothing from here. So the names of the fields are a
 promise. Add one, but don't change what one means.
 """
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 
 from ._layout import Finding
@@ -27,12 +28,26 @@ class Picture:
     notes: tuple[str, ...] = ()  # what someone has to know, and can't see on the drawing
 
 
+class Table:
+    """The findings, the lists and the notes of a panel or a door, as a drawing without the panel or
+    the door. At the scale of the other one, its texts have the same size.
+    """
+
+    def __init__(self, scene: Callable[[], tuple[Scene, tuple[Finding, ...]]], site: Site) -> None:
+        self._scene, self._site = scene, site
+
+    def picture(self) -> Picture:
+        """Return the tables for another tool to place on a page of its own, such as ferrule."""
+        scene, findings = self._scene()
+        return picture_of(scene, findings, (), self._site)
+
+
 def left_out(notes: tuple[str, ...], site: Site) -> tuple[Finding, ...]:
-    """The notes that a drawing without the tables doesn't have."""
+    """The notes that the drawing alone doesn't have."""
     if not notes:
         return ()
     each = "; ".join(note.rstrip(".") for note in notes)
-    return (Finding("info", f"Without the tables, the drawing leaves out: {each}.", site),)
+    return (Finding("info", f"Only the tables say this, not the drawing: {each}.", site),)
 
 
 def picture_of(

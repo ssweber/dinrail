@@ -13,7 +13,7 @@ from ._door import DoorLayout, body, door_parts, front, name_of
 from ._layout import NEAR
 from ._lists import Row, on_tape
 from ._looks import LOOKS, moved
-from ._paper import BIG, MID, SMALL, Paper, column_widths, long, spread, stepped, wrap
+from ._paper import BIG, MID, SMALL, Paper, long, spread, stepped, wrap
 from ._scene import Circle, Line, Rect, Scene, Shape, Text
 from ._tree import Device, DoorDevice
 
@@ -21,6 +21,13 @@ from ._tree import Device, DoorDevice
 def scene_of_door(layout: DoorLayout, tables: bool = True) -> Scene:
     """The whole sheet, or without `tables` only the door and its dimensions."""
     return _DoorSheet(layout).draw(tables)
+
+
+def table_of_door(layout: DoorLayout) -> Scene:
+    """What the sheet has beside the door, with texts of the same size as on the door."""
+    sheet = _DoorSheet(layout)
+    sheet.tables(0.0, 0.0)
+    return sheet.alone()
 
 
 @dataclass
@@ -167,22 +174,24 @@ class _DoorSheet(Paper):
 
     # ---- The column ----
 
-    def column(self, x: float) -> tuple[float, float]:
-        door, em = self.door, self.em
-        small = SMALL * em
+    def lists(self) -> list[tuple[str, list[Row]]]:
+        """The tables, each with its name."""
         parts: list[Row] = [
             (tags, n, name or "not chosen yet", what)
-            for name, n, what, tags in door_parts(door)[1:]
+            for name, n, what, tags in door_parts(self.door)[1:]
         ]
         lists: list[tuple[str, list[Row]]] = [
             ("Cutouts, by their centers", self.cutout_rows()),
             ("Behind the door", self.behind_rows()),
-            ("Parts", [("Tag", "Qty", "Part", ""), *parts]),
+            ("Parts", [("Tag", "Qty", "Part", "Description"), *parts]),
         ]
-        tables = [(name, rows, column_widths(rows, small)) for name, rows in lists if len(rows) > 1]
-        wide = max(34 * em, *(sum(widths) for _, _, widths in tables), 0)
-        y = 0.0
-        y = self.title(door.title or "Door", x, y, wide)
+        return [(name, rows) for name, rows in lists if len(rows) > 1]
+
+    def column(self, x: float) -> tuple[float, float]:
+        door, em = self.door, self.em
+        small = SMALL * em
+        wide = self.wide_of(self.lists())
+        y = self.title(door.title or "Door", x, 0.0, wide)
         about = [
             ("Door", f"{self.size(door.width)} x {self.size(door.height)} {door.units}"),
             ("Sizes", "inches, unless a cutout says mm" if door.units == "in" else "mm"),
@@ -196,17 +205,22 @@ class _DoorSheet(Paper):
             self.out.append(Text("head", x, y, name, small, "start"))
             self.out.append(Text("text", x + 7 * em, y, value, small, "start"))
             y += 1.4 * small
-        y += 0.6 * em
+        return wide, self.tables(x, y + 1.4 * em)
+
+    def tables(self, x: float, y: float) -> float:
+        """The findings, the tables and the notes. Return where they end."""
+        lists = self.lists()
+        wide = self.wide_of(lists)
         if self.errors:
-            y = self.lines("Errors", "error-text", [f.text for f in self.errors], x, y, wide, small)
+            y = self.lines("Errors", "error-text", [f.text for f in self.errors], x, y, wide)
         if self.warnings:
             said = [f.text for f in self.warnings]
-            y = self.lines("Warnings", "low-size", said, x, y, wide, small)
-        for name, rows, widths in tables:
-            y = self.table(name, rows, widths, x, y, wide, small)
-        if door.notes:
-            y = self.lines("Notes", "head", list(door.notes), x, y, wide, small)
-        return wide, y
+            y = self.lines("Warnings", "low-size", said, x, y, wide)
+        for name, rows in lists:
+            y = self.table(name, rows, x, y)
+        if self.door.notes:
+            y = self.lines("Notes", "head", list(self.door.notes), x, y, wide)
+        return y
 
     def cutout_rows(self) -> list[Row]:
         rows: list[Row] = [("Tag", "From left", "From top", "Cutout")]

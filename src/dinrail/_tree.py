@@ -13,6 +13,7 @@ import re
 import sys
 from collections.abc import Sequence
 from dataclasses import dataclass, field, replace
+from functools import cached_property
 from numbers import Integral
 from pathlib import Path
 from types import TracebackType
@@ -23,8 +24,9 @@ from .hardware import END_BRACKET, PARTS
 
 if TYPE_CHECKING:
     from ._door import DoorLayout
-    from ._layout import Layout
-    from ._picture import Picture
+    from ._layout import Finding, Layout
+    from ._picture import Picture, Table
+    from ._scene import Scene
 
 X, Y = 0, 1
 MARGIN = {"in": 1.0, "mm": 25.0}
@@ -300,6 +302,20 @@ class Subpanel(_Block):
         scene = scene_of(layout, tables=False)
         return picture_of(scene, layout.findings, notes_of(layout), self.site)
 
+    @cached_property
+    def table(self) -> Table:
+        """The parts, the cut list and the notes as a drawing of its own, for another tool. In a sheet
+        of ferrule, `show=[panel, panel.table]` puts it beside the panel.
+        """
+        from ._draw import table_of
+        from ._picture import Table
+
+        def drawn() -> tuple[Scene, tuple[Finding, ...]]:
+            layout = self.layout()
+            return table_of(layout), layout.findings
+
+        return Table(drawn, self.site)
+
     def save_sizes(self, path: str | Path) -> None:
         """Draw the layout on this panel, and beside it on the next two common sizes."""
         from ._draw import sizes_of
@@ -399,6 +415,20 @@ class Door(_Block):
         layout = self.layout()
         scene = scene_of_door(layout, tables=False)
         return picture_of(scene, layout.findings, self.notes, self.site)
+
+    @cached_property
+    def table(self) -> Table:
+        """The cutouts, the parts and the notes as a drawing of its own, for another tool. In a sheet
+        of ferrule, `show=[door, door.table]` puts it beside the door.
+        """
+        from ._draw_door import table_of_door
+        from ._picture import Table
+
+        def drawn() -> tuple[Scene, tuple[Finding, ...]]:
+            layout = self.layout()
+            return table_of_door(layout), layout.findings
+
+        return Table(drawn, self.site)
 
     def save_lists(self, path: str | Path) -> None:
         """Write the cutouts and the parts as CSV: `save_lists("door")` writes door-cutouts.csv and

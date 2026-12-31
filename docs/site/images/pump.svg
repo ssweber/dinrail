@@ -16,7 +16,7 @@
 .dinrail-10-652 .dim { fill: none; stroke: #000; stroke-width: 0.639 }
 .dinrail-10-652 .arrow { fill: #000 }
 .dinrail-10-652 .bar { fill: #000; stroke: #000; stroke-width: 0.639 }
-.dinrail-10-652 .rule { fill: none; stroke: #000; stroke-width: 0.639 }
+.dinrail-10-652 .grid { fill: none; stroke: #000; stroke-width: 0.639 }
 .dinrail-10-652 .low { fill: none; stroke: #b45000; stroke-width: 0.639 }
 .dinrail-10-652 .low-arrow { fill: #b45000 }
 .dinrail-10-652 .keep { fill: none; stroke: #000; stroke-width: 0.479; stroke-dasharray: 3.728 2.769 }
@@ -230,48 +230,62 @@
 <text class="text" x="534.219" y="38.878" font-size="7.989" style="text-anchor: start">inches</text>
 <text class="head" x="470.31" y="50.063" font-size="7.989" style="text-anchor: start">Spacing</text>
 <text class="text" x="534.219" y="50.063" font-size="7.989" style="text-anchor: start">normal</text>
-<text class="head" x="470.31" y="67.638" font-size="9.187" style="text-anchor: start">Parts</text>
-<text class="detail" x="470.31" y="81.219" font-size="7.989" style="text-anchor: start">Tag</text>
-<text class="detail" x="501.306" y="81.219" font-size="7.989" style="text-anchor: start">Qty</text>
-<text class="detail" x="527.349" y="81.219" font-size="7.989" style="text-anchor: start">Part</text>
-<line class="rule" x1="470.31" y1="87.21" x2="832.465" y2="87.21"/>
-<text class="text" x="470.31" y="93.202" font-size="7.989" style="text-anchor: start">PLC1</text>
-<text class="text" x="501.306" y="93.202" font-size="7.989" style="text-anchor: start">1</text>
-<text class="text" x="527.349" y="93.202" font-size="7.989" style="text-anchor: start">C0-10DD2E-D</text>
-<text class="text" x="597.969" y="93.202" font-size="7.989" style="text-anchor: start">CLICK PLC</text>
-<text class="text" x="470.31" y="105.185" font-size="7.989" style="text-anchor: start">CB1</text>
-<text class="text" x="501.306" y="105.185" font-size="7.989" style="text-anchor: start">1</text>
-<text class="text" x="527.349" y="105.185" font-size="7.989" style="text-anchor: start">GMCB-3D-1</text>
-<text class="text" x="597.969" y="105.185" font-size="7.989" style="text-anchor: start">Circuit breaker, 3-pole</text>
-<rect class="device" x="470.31" y="113.573" width="15.977" height="7.19"/>
-<line class="unit" x1="470.31" y1="113.573" x2="486.287" y2="120.763"/>
-<line class="unit" x1="470.31" y1="120.763" x2="486.287" y2="113.573"/>
-<text class="text" x="501.306" y="117.168" font-size="7.989" style="text-anchor: start">7</text>
-<text class="text" x="527.349" y="117.168" font-size="7.989" style="text-anchor: start">KN-EB3</text>
-<text class="text" x="597.969" y="117.168" font-size="7.989" style="text-anchor: start">End bracket</text>
-<text class="text" x="501.306" y="129.151" font-size="7.989" style="text-anchor: start">1</text>
-<text class="text" x="527.349" y="129.151" font-size="7.989" style="text-anchor: start">KN-ECT6GRY</text>
-<text class="text" x="597.969" y="129.151" font-size="7.989" style="text-anchor: start">End cover</text>
-<text class="text" x="470.31" y="141.134" font-size="7.989" style="text-anchor: start">TB1</text>
-<text class="text" x="501.306" y="141.134" font-size="7.989" style="text-anchor: start">12</text>
-<text class="text" x="527.349" y="141.134" font-size="7.989" style="text-anchor: start">KN-T12GRY</text>
-<text class="text" x="597.969" y="141.134" font-size="7.989" style="text-anchor: start">Terminal block</text>
-<text class="text" x="470.31" y="153.117" font-size="7.989" style="text-anchor: start">PS1</text>
-<text class="text" x="501.306" y="153.117" font-size="7.989" style="text-anchor: start">1</text>
-<text class="text" x="527.349" y="153.117" font-size="7.989" style="text-anchor: start">PSR-24-120-3</text>
-<text class="text" x="597.969" y="153.117" font-size="7.989" style="text-anchor: start">Power supply, 24 VDC</text>
-<text class="head" x="470.31" y="174.686" font-size="9.187" style="text-anchor: start">Cut list</text>
-<text class="detail" x="470.31" y="188.267" font-size="7.989" style="text-anchor: start">Qty</text>
-<text class="detail" x="496.353" y="188.267" font-size="7.989" style="text-anchor: start">Cut to</text>
-<text class="detail" x="537.255" y="188.267" font-size="7.989" style="text-anchor: start">Fits in</text>
-<line class="rule" x1="470.31" y1="194.259" x2="832.465" y2="194.259"/>
-<text class="text" x="470.31" y="200.25" font-size="7.989" style="text-anchor: start">3</text>
-<text class="text" x="496.353" y="200.25" font-size="7.989" style="text-anchor: start">14</text>
-<text class="text" x="583.11" y="200.25" font-size="7.989" style="text-anchor: start">1.5x3 in duct</text>
-<text class="text" x="470.31" y="212.233" font-size="7.989" style="text-anchor: start">2</text>
-<text class="text" x="496.353" y="212.233" font-size="7.989" style="text-anchor: start">14</text>
-<text class="text" x="583.11" y="212.233" font-size="7.989" style="text-anchor: start">35x7.5 mm rail</text>
-<text class="head" x="470.31" y="233.803" font-size="9.187" style="text-anchor: start">Notes</text>
-<text class="text" x="470.31" y="246.585" font-size="7.989" style="text-anchor: start">-</text>
-<text class="text" x="478.298" y="246.585" font-size="7.989" style="text-anchor: start">Mark the panel&#x27;s bolts first. This layout doesn&#x27;t know where they are.</text>
+<text class="head" x="470.31" y="76.159" font-size="10.652" style="text-anchor: start">Parts</text>
+<rect class="grid" x="470.31" y="86.811" width="245.839" height="18.108"/>
+<text class="text" x="475.635" y="95.865" font-size="7.989" style="text-anchor: start">TAG</text>
+<text class="text" x="510.762" y="95.865" font-size="7.989" style="text-anchor: start">QTY</text>
+<text class="text" x="538.66" y="95.865" font-size="7.989" style="text-anchor: start">PART</text>
+<text class="text" x="612.383" y="95.865" font-size="7.989" style="text-anchor: start">DESCRIPTION</text>
+<rect class="grid" x="470.31" y="104.918" width="245.839" height="18.108"/>
+<text class="text" x="475.635" y="113.972" font-size="9.32" style="text-anchor: start">PLC1</text>
+<text class="text" x="510.762" y="113.972" font-size="9.32" style="text-anchor: start">1</text>
+<text class="text" x="538.66" y="113.972" font-size="9.32" style="text-anchor: start">C0-10DD2E-D</text>
+<text class="text" x="612.383" y="113.972" font-size="9.32" style="text-anchor: start">CLICK PLC</text>
+<rect class="grid" x="470.31" y="123.026" width="245.839" height="18.108"/>
+<text class="text" x="475.635" y="132.08" font-size="9.32" style="text-anchor: start">CB1</text>
+<text class="text" x="510.762" y="132.08" font-size="9.32" style="text-anchor: start">1</text>
+<text class="text" x="538.66" y="132.08" font-size="9.32" style="text-anchor: start">GMCB-3D-1</text>
+<text class="text" x="612.383" y="132.08" font-size="9.32" style="text-anchor: start">Circuit breaker, 3-pole</text>
+<rect class="grid" x="470.31" y="141.134" width="245.839" height="18.108"/>
+<rect class="device" x="475.635" y="145.927" width="19.173" height="8.521"/>
+<line class="unit" x1="475.635" y1="145.927" x2="494.808" y2="154.448"/>
+<line class="unit" x1="475.635" y1="154.448" x2="494.808" y2="145.927"/>
+<text class="text" x="510.762" y="150.188" font-size="9.32" style="text-anchor: start">7</text>
+<text class="text" x="538.66" y="150.188" font-size="9.32" style="text-anchor: start">KN-EB3</text>
+<text class="text" x="612.383" y="150.188" font-size="9.32" style="text-anchor: start">End bracket</text>
+<rect class="grid" x="470.31" y="159.242" width="245.839" height="18.108"/>
+<text class="text" x="510.762" y="168.295" font-size="9.32" style="text-anchor: start">1</text>
+<text class="text" x="538.66" y="168.295" font-size="9.32" style="text-anchor: start">KN-ECT6GRY</text>
+<text class="text" x="612.383" y="168.295" font-size="9.32" style="text-anchor: start">End cover</text>
+<rect class="grid" x="470.31" y="177.349" width="245.839" height="18.108"/>
+<text class="text" x="475.635" y="186.403" font-size="9.32" style="text-anchor: start">TB1</text>
+<text class="text" x="510.762" y="186.403" font-size="9.32" style="text-anchor: start">12</text>
+<text class="text" x="538.66" y="186.403" font-size="9.32" style="text-anchor: start">KN-T12GRY</text>
+<text class="text" x="612.383" y="186.403" font-size="9.32" style="text-anchor: start">Terminal block</text>
+<rect class="grid" x="470.31" y="195.457" width="245.839" height="18.108"/>
+<text class="text" x="475.635" y="204.511" font-size="9.32" style="text-anchor: start">PS1</text>
+<text class="text" x="510.762" y="204.511" font-size="9.32" style="text-anchor: start">1</text>
+<text class="text" x="538.66" y="204.511" font-size="9.32" style="text-anchor: start">PSR-24-120-3</text>
+<text class="text" x="612.383" y="204.511" font-size="9.32" style="text-anchor: start">Power supply, 24 VDC</text>
+<line class="grid" x1="505.436" y1="86.811" x2="505.436" y2="213.565"/>
+<line class="grid" x1="533.334" y1="86.811" x2="533.334" y2="213.565"/>
+<line class="grid" x1="607.058" y1="86.811" x2="607.058" y2="213.565"/>
+<text class="head" x="470.31" y="236.998" font-size="10.652" style="text-anchor: start">Cut list</text>
+<rect class="grid" x="470.31" y="247.65" width="144.589" height="18.108"/>
+<text class="text" x="475.635" y="256.704" font-size="7.989" style="text-anchor: start">CUT TO</text>
+<text class="text" x="517.508" y="256.704" font-size="7.989" style="text-anchor: start">QTY</text>
+<text class="text" x="545.405" y="256.704" font-size="7.989" style="text-anchor: start">FROM</text>
+<rect class="grid" x="470.31" y="265.758" width="144.589" height="18.108"/>
+<text class="text" x="475.635" y="274.812" font-size="9.32" style="text-anchor: start">14</text>
+<text class="text" x="517.508" y="274.812" font-size="9.32" style="text-anchor: start">3</text>
+<text class="text" x="545.405" y="274.812" font-size="9.32" style="text-anchor: start">1.5x3 in duct</text>
+<rect class="grid" x="470.31" y="283.865" width="144.589" height="18.108"/>
+<text class="text" x="475.635" y="292.919" font-size="9.32" style="text-anchor: start">14</text>
+<text class="text" x="517.508" y="292.919" font-size="9.32" style="text-anchor: start">2</text>
+<text class="text" x="545.405" y="292.919" font-size="9.32" style="text-anchor: start">35x7.5 mm rail</text>
+<line class="grid" x1="512.182" y1="247.65" x2="512.182" y2="301.973"/>
+<line class="grid" x1="540.08" y1="247.65" x2="540.08" y2="301.973"/>
+<text class="head" x="470.31" y="325.407" font-size="10.652" style="text-anchor: start">Notes</text>
+<text class="text" x="470.31" y="340.319" font-size="9.32" style="text-anchor: start">-</text>
+<text class="text" x="479.63" y="340.319" font-size="9.32" style="text-anchor: start">Mark the panel&#x27;s bolts first. This layout doesn&#x27;t know where they are.</text>
 </svg>
