@@ -10,7 +10,7 @@ import pytest
 from dinrail import LayoutError, Subpanel, column, device, dinrail, duct, row, spacer
 from dinrail._draw import scene_of, sizes_of
 from dinrail._helvetica import width
-from dinrail._lists import cut_of, cuts, holes, number, parts
+from dinrail._lists import cut_of, cut_span, cuts, holes, number, parts
 from dinrail._paper import text_box, wrap_bold
 from dinrail._scene import MARKS, STYLES, Line, Rect, Text
 from dinrail._svg import as_svg
@@ -124,6 +124,36 @@ def test_what_fits_between_two_ducts_is_cut_short(options, cut):
             duct("1x3")
     lengths = [r[2] for r in cuts(panel.layout())[1:]]
     assert lengths == ["18", cut, cut, "11"]  # a stated length is what you get
+
+
+@pytest.mark.parametrize("vertical", [False, True])
+@pytest.mark.parametrize("open_end", ["start", "end"])
+@pytest.mark.parametrize("grid", [0.125, 0.75])
+def test_a_duct_with_one_open_end_butts_up_against_the_other_end(vertical, open_end, grid):
+    across, along = (column, row) if vertical else (row, column)
+    with Subpanel(width=20, height=20, margin=0, grid=grid) as panel, across(grow=1):
+        if open_end == "start":
+            spacer(3)
+        else:
+            duct("1.5x3")
+        with along(grow=1):
+            duct("1x3")
+            spacer()
+        if open_end == "end":
+            spacer(3)
+        else:
+            duct("1.5x3")
+    layout = panel.layout()
+    wall, piece = sorted(layout.placed, key=lambda p: p.vertical == vertical)
+    start, cut = cut_span(layout, piece)
+    at, size = (wall.y, wall.height) if vertical else (wall.x, wall.width)
+    if open_end == "end":
+        assert start == pytest.approx(at + size)
+    else:
+        assert start + cut == pytest.approx(at)
+    opening = piece.height if vertical else piece.width
+    assert cut == pytest.approx(opening // (grid * 25.4) * grid * 25.4)
+    assert "Fits in" not in words(layout)  # which tells people to center it
 
 
 def test_dimensions_that_are_close_do_not_overlap():

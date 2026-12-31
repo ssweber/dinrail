@@ -79,7 +79,7 @@ The rules:
 The shop marks a panel with a tape, so 8 1/4 in is better than 8.15. The reference sheets do the same: 12.25, 28.88 and 11.88 in are all eighths.
 
 - **Rails and ducts sit on a grid**, of 1/8 in or 1 mm. The room of each item is rounded up to it, so a gap can grow a little, and never shrinks. `Subpanel(grid=...)` changes it, and 0 turns it off. A rail with `at=` stays where you put it.
-- **A rail or a duct that ends against something is cut short**, by 1/8 in or 3 mm, so that it drops in. Then its length is rounded down to the grid. `cut_short=` changes it. What touches nothing isn't cut short, and a rail with a `length` has exactly that length.
+- **A rail or a duct between two things is cut short**, by 1/8 in or 3 mm, so that it drops in. `cut_short=` changes it. With one end open, it isn't cut short, because it can slide up against the other end. Every length is rounded down to the grid, and a rail with a `length` has exactly that length.
 - The drawing prints fractions of an inch, and the lists print decimals for a spreadsheet.
 - We know no shop's habit for mm. The 1 mm and 3 mm are a first guess.
 

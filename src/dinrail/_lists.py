@@ -17,13 +17,13 @@ Row = tuple[str | int, ...]
 
 
 def cut_of(layout: Layout, placed: Placed) -> float:
-    """The length to cut. A rail or a duct that ends against something is cut short, to drop in."""
+    """The length to cut. A rail or a duct between two things is cut short, to drop in."""
     return cut_span(layout, placed)[1]
 
 
 def cut_span(layout: Layout, placed: Placed) -> tuple[float, float]:
-    """Where a rail or a duct starts along itself, and its length. One that ends against something
-    at both ends sits in the middle of its opening.
+    """Where a rail or a duct starts along itself, and its length. Between two things, it is cut short
+    and sits in the middle. With something at one end only, it slides up against that.
     """
     axis = int(placed.vertical)
     start, size = _span(placed, axis)
@@ -33,11 +33,11 @@ def cut_span(layout: Layout, placed: Placed) -> tuple[float, float]:
     at_start, at_end = (
         any(_ends_at(placed, other, axis, end) for other in layout.placed) for end in (0, 1)
     )
-    cut = size - panel.cut_short if at_start or at_end else size
+    cut = size - panel.cut_short if at_start and at_end else size
     if panel.grid:
         cut = floor((cut + NEAR) / panel.grid) * panel.grid
     spare = size - cut
-    return start + (spare / 2 if at_start and at_end else spare if at_start else 0.0), cut
+    return start + (spare / 2 if at_start and at_end else spare if at_end else 0.0), cut
 
 
 def between_ends(layout: Layout, placed: Placed) -> bool:
