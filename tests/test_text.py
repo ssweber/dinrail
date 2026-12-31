@@ -8,9 +8,12 @@ from pathlib import Path
 import pytest
 
 from dinrail import Door, LayoutError, Subpanel, column, device, dinrail, duct, row, spacer
-from dinrail._draw import alone_of
+from dinrail._draw import alone_of, sizes_of
 from dinrail._draw_door import alone_of_door
+from dinrail._dxf import _broken
 from dinrail._helvetica import width
+from dinrail._layout import Layout
+from dinrail._lists import holes_of, on_tape
 from dinrail._names import names_of
 from dinrail._scene import NARROW, STYLES, Line, Rect, Text
 from dinrail._tree import Device
@@ -108,6 +111,38 @@ def tags_of(scene):
     return {t.text.split(" (")[0]: t for t in scene.shapes if getattr(t, "style", "") == "tag"}
 
 
+def every_mark_is_whole(layout, scene):
+    """The shop drills from the marks of the holes, so no rectangle may be in front of one."""
+    marks = [i for i, s in enumerate(scene.shapes) if isinstance(s, Line) and s.style == "hole"]
+    last = max((scene.shapes.index(m) for m in masks_of(scene)), default=-1)
+    assert len(marks) == 2 * sum(len(holes_of(p)) for p in layout.placed)
+    assert not marks or min(marks) > last
+
+
+def every_number_is_at_its_line(layout, scene):
+    """The number at the end of each line outside the panel says where on the panel it starts."""
+    units = (layout.panel if isinstance(layout, Layout) else layout.door).units
+    texts = [t for t in texts_of(scene) if t.style == "size"]
+    for line in scene.shapes:
+        if not (isinstance(line, Line) and line.style == "dim" and len(line.points) == 3):
+            continue
+        (x, y), (bend, _), (u, v) = line.points
+        across = x == bend  # above or below, so it says how far from the left
+        flat = [t for t in texts if t.anchor == "middle" and abs(t.x - u) < 1e-6]
+        near = min(
+            (t for t in texts if t.anchor != "middle" or t in flat),
+            key=lambda t: abs(t.x - u) + abs(t.y - v),
+        )
+        assert near.text == on_tape(units, x if across else y)
+
+
+def no_outline_is_cut(layout, scene):
+    for p in layout.placed:
+        if isinstance(p.item, Device):
+            for mask in masks_of(scene):
+                assert not meets(box(mask), box(p)) or within(box(mask), box(p))
+
+
 def check(layout, scene, notes):
     """What is true of every panel, even one with errors."""
     names = names_of(layout, scene.em)
@@ -125,6 +160,8 @@ def check(layout, scene, notes):
             assert f"{p.item.tag}: {p.item.label}" in notes or set(p.item.label.split()) <= said
     for text in texts_of(scene):
         assert within(printed(text), box(scene))
+    every_mark_is_whole(layout, scene)
+    every_number_is_at_its_line(layout, scene)
     shapes = [s for s in scene.shapes if getattr(s, "style", "") != "behind-tag"]
     first = next(i for i, s in enumerate(shapes) if isinstance(s, Text))
     assert all(isinstance(s, Text) for s in shapes[first:])  # so that no rectangle hides one
@@ -142,10 +179,7 @@ def test_no_random_panel_loses_a_text_or_has_one_on_another(seed, labels):
     if seed in KNOWN or any(f.level == "error" for f in layout.findings):
         return
     assert on_each_other(scene) == []
-    for p in layout.placed:
-        if isinstance(p.item, Device):
-            for mask in masks_of(scene):  # none cuts an outline
-                assert not meets(box(mask), box(p)) or within(box(mask), box(p))
+    no_outline_is_cut(layout, scene)
 
 
 @pytest.mark.parametrize("name", ["tumbler", "amc"])
@@ -154,6 +188,7 @@ def test_the_examples_have_every_text_apart(name):
     scene, notes = alone_of(layout)
     check(layout, scene, notes)
     assert on_each_other(scene) == []
+    no_outline_is_cut(layout, scene)  # such as that of CB5, by the name above GX1
 
 
 def names(*devices, size=36, **options):
@@ -205,23 +240,48 @@ def test_parts_screwed_on_side_by_side_are_a_row_too():
     assert found["T1"].size == found["DRV1"].size and found["T1"].y == found["DRV1"].y
 
 
-def test_a_name_above_a_slim_part_cuts_no_corner_of_the_taller_one_beside_it():
-    with Subpanel(width=33, height=39) as panel, dinrail():
-        device("CB5", part=relay(1.4))
-        device("GX1", part=relay(0.28, high=2))
+@pytest.mark.parametrize("size", [48, 60, 72])
+@pytest.mark.parametrize("label", ["Control power", "Control power transformer"])
+def test_a_name_never_hides_the_mark_of_a_hole(size, label):
+    with Subpanel(width=size, height=size) as panel:
+        device("T1", part="PH50MLI", label=label)
+    layout = panel.layout()
+    check(layout, *alone_of(layout))
+    drawn = [s for s in _broken(alone_of(layout)[0].shapes) if getattr(s, "style", "") == "hole"]
+    assert len(drawn) == 8  # whole in a DXF too: two lines for each of four holes
+
+
+def test_no_rectangle_hides_a_name_beside_other_sizes():
+    with Subpanel(width=60, height=60) as panel, dinrail():
+        device("TB1", part="KN-T12GRY", count=12)
+        device("GND1", part="KN-T12GRY")
+    shapes = sizes_of(panel.layout()).shapes
+    for i, mask in enumerate(shapes):
+        if isinstance(mask, Rect) and mask.style == "mask":
+            under = [t for t in shapes[:i] if isinstance(t, Text)]
+            assert not [t.text for t in under if meets(box(mask), printed(t))]
+
+
+def test_a_label_with_no_room_does_not_turn_the_name():
+    found = names(("A1", BREAKER, ""), ("A2", BREAKER, "Compressor contactor"), size=48)
+    assert not found["A2"].turned
+    assert found["A1"].size == found["A2"].size and found["A1"].y == found["A2"].y
+
+
+@pytest.mark.parametrize("size, count, least", [(60, 16, 0.4), (72, 16, 0.35), (84, 24, 0.45)])
+def test_a_small_name_on_a_vertical_rail_is_the_larger_of_its_two_forms(size, count, least):
+    with Subpanel(width=size, height=size) as panel, dinrail(vertical=True):
+        device("TB-FIELD", part="KN-T12GRY", count=count)
     scene, _ = alone_of(panel.layout())
-    (tall, _) = (p for p in panel.layout().placed if getattr(p.item, "tag", ""))
-    assert tags_of(scene)["GX1"].y < tall.y
-    assert all(within(box(m), box(tall)) or not meets(box(m), box(tall)) for m in masks_of(scene))
+    assert tags_of(scene)["TB-FIELD"].size > least * scene.em
 
 
 def test_an_end_bracket_with_a_tag_does_not_hold_back_the_other_names():
-    with Subpanel(width=36, height=36) as panel, dinrail(brackets=False):
+    with Subpanel(width=20, height=20) as panel, dinrail(brackets=False):
         device("CB1", part=BREAKER)
-        device("STOP1", part="KN-EB3")
+        device("E", part="KN-EB3")
     found = tags_of(alone_of(panel.layout())[0])
-    assert found["CB1"].size == names(("CB1", BREAKER, ""))["CB1"].size
-    assert "STOP1" in found
+    assert found["E"].size < found["CB1"].size == names(("CB1", BREAKER, ""), size=20)["CB1"].size
 
 
 def test_a_name_on_a_vertical_rail_is_never_above_its_part():
@@ -291,6 +351,7 @@ def test_the_names_and_numbers_of_a_door_hide_no_line_of_a_device():
         device("PB2", part="GCX1100", at=(14.5, 18), label="Stop the pump")
     scene = alone_of_door(door.layout())
     assert on_each_other(scene) == []
+    every_number_is_at_its_line(door.layout(), scene)
     above = [t for t in texts_of(scene) if t.style == "size" and t.y < 0 and t.text != "0,0"]
     assert sorted(t.text for t in above) == ["10", "12", "14 1/2"]
     assert not any(t.turned for t in above)

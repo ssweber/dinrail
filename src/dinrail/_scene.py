@@ -132,7 +132,7 @@ class Scene:
     width: float
     height: float
     shapes: tuple[Shape, ...]
-    em: float  # the size of a tag, which every pen is a share of
+    em: float  # the usual size of a text, which every pen is a share of
 
 
 def shifted(shape: Shape, x: float, y: float) -> Shape:

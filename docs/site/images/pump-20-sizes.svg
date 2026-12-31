@@ -60,8 +60,6 @@
 <line class="bend" x1="25.4" y1="562.775" x2="381" y2="562.775"/>
 <line class="center" x1="25.4" y1="549.275" x2="381" y2="549.275"/>
 <rect class="keep" x="50.8" y="466.775" width="53.5" height="38.1"/>
-<text class="detail" x="77.55" y="478.344" font-size="12.469">keep</text>
-<text class="detail" x="77.55" y="493.306" font-size="12.469">free</text>
 <rect class="device" x="25.4" y="316.95" width="8" height="45.1"/>
 <rect class="device" x="25.4" y="316.95" width="8" height="45.1"/>
 <line class="unit" x1="25.4" y1="316.95" x2="33.4" y2="362.05"/>
@@ -151,18 +149,20 @@
 <line class="unit" x1="373" y1="529.675" x2="381" y2="574.775"/>
 <line class="unit" x1="373" y1="574.775" x2="381" y2="529.675"/>
 <rect class="mask" x="41.869" y="312.456" width="37.461" height="32.273"/>
+<rect class="mask" x="97.172" y="312.456" width="35.257" height="45.74"/>
+<rect class="mask" x="58.685" y="536.358" width="37.73" height="14.967"/>
+<rect class="mask" x="313.854" y="536.358" width="56.992" height="28.407"/>
+<rect class="panel" x="0" y="177.8" width="406.4" height="508"/>
+<text class="detail" x="77.55" y="478.344" font-size="12.469">keep</text>
+<text class="detail" x="77.55" y="493.306" font-size="12.469">free</text>
 <text class="tag" x="0" y="0" font-size="20.55" transform="translate(60.6 321.583) scale(0.82 1)">CB1</text>
 <text class="detail" x="60.6" y="338.591" font-size="12.469">Main</text>
-<rect class="mask" x="97.172" y="312.456" width="35.257" height="45.74"/>
 <text class="tag" x="0" y="0" font-size="20.55" transform="translate(114.8 321.583) scale(0.82 1)">PS1</text>
 <text class="detail" x="114.8" y="338.591" font-size="12.469">24</text>
 <text class="detail" x="114.8" y="352.058" font-size="12.469">VDC</text>
-<rect class="mask" x="58.685" y="536.358" width="37.73" height="14.967"/>
 <text class="tag" x="0" y="0" font-size="16.106" transform="translate(77.55 543.842) scale(0.82 1)">PLC1</text>
-<rect class="mask" x="313.854" y="536.358" width="56.992" height="28.407"/>
 <text class="tag" x="0" y="0" font-size="16.106" transform="translate(342.35 543.842) scale(0.82 1)">TB1 (12)</text>
 <text class="detail" x="342.35" y="558.628" font-size="12.469">Field</text>
-<rect class="panel" x="0" y="177.8" width="406.4" height="508"/>
 <text class="head" x="0" y="723.9" font-size="19.05" style="text-anchor: start">Your panel</text>
 <text class="text" x="0" y="752.475" font-size="19.05" style="text-anchor: start">Panel 20 high, 16 wide</text>
 <text class="text" x="0" y="781.05" font-size="19.05" style="text-anchor: start">Gaps down to 1 1/4 in</text>
@@ -182,8 +182,6 @@
 <line class="bend" x1="488.95" y1="553.25" x2="869.95" y2="553.25"/>
 <line class="center" x1="488.95" y1="539.75" x2="869.95" y2="539.75"/>
 <rect class="keep" x="514.35" y="457.25" width="53.5" height="38.1"/>
-<text class="detail" x="541.1" y="468.819" font-size="12.469">keep</text>
-<text class="detail" x="541.1" y="483.781" font-size="12.469">free</text>
 <rect class="device" x="488.95" y="297.9" width="8" height="45.1"/>
 <rect class="device" x="488.95" y="297.9" width="8" height="45.1"/>
 <line class="unit" x1="488.95" y1="297.9" x2="496.95" y2="343"/>
@@ -273,18 +271,20 @@
 <line class="unit" x1="861.95" y1="520.15" x2="869.95" y2="565.25"/>
 <line class="unit" x1="861.95" y1="565.25" x2="869.95" y2="520.15"/>
 <rect class="mask" x="505.419" y="293.406" width="37.461" height="32.273"/>
+<rect class="mask" x="560.722" y="293.406" width="35.257" height="45.74"/>
+<rect class="mask" x="522.235" y="526.833" width="37.73" height="14.967"/>
+<rect class="mask" x="802.804" y="526.833" width="56.992" height="28.407"/>
+<rect class="panel" x="463.55" y="152.4" width="431.8" height="533.4"/>
+<text class="detail" x="541.1" y="468.819" font-size="12.469">keep</text>
+<text class="detail" x="541.1" y="483.781" font-size="12.469">free</text>
 <text class="tag" x="0" y="0" font-size="20.55" transform="translate(524.15 302.533) scale(0.82 1)">CB1</text>
 <text class="detail" x="524.15" y="319.541" font-size="12.469">Main</text>
-<rect class="mask" x="560.722" y="293.406" width="35.257" height="45.74"/>
 <text class="tag" x="0" y="0" font-size="20.55" transform="translate(578.35 302.533) scale(0.82 1)">PS1</text>
 <text class="detail" x="578.35" y="319.541" font-size="12.469">24</text>
 <text class="detail" x="578.35" y="333.008" font-size="12.469">VDC</text>
-<rect class="mask" x="522.235" y="526.833" width="37.73" height="14.967"/>
 <text class="tag" x="0" y="0" font-size="16.106" transform="translate(541.1 534.317) scale(0.82 1)">PLC1</text>
-<rect class="mask" x="802.804" y="526.833" width="56.992" height="28.407"/>
 <text class="tag" x="0" y="0" font-size="16.106" transform="translate(831.3 534.317) scale(0.82 1)">TB1 (12)</text>
 <text class="detail" x="831.3" y="549.103" font-size="12.469">Field</text>
-<rect class="panel" x="463.55" y="152.4" width="431.8" height="533.4"/>
 <text class="head" x="463.55" y="723.9" font-size="19.05" style="text-anchor: start">Enclosure 24 high, 20 wide</text>
 <text class="text" x="463.55" y="752.475" font-size="19.05" style="text-anchor: start">Panel 21 high, 17 wide</text>
 <text class="text" x="463.55" y="781.05" font-size="19.05" style="text-anchor: start">Gaps down to 1 1/2 in</text>
@@ -304,8 +304,6 @@
 <line class="bend" x1="977.9" y1="483.4" x2="1460.5" y2="483.4"/>
 <line class="center" x1="977.9" y1="469.9" x2="1460.5" y2="469.9"/>
 <rect class="keep" x="1003.3" y="387.4" width="53.5" height="38.1"/>
-<text class="detail" x="1030.05" y="398.969" font-size="12.469">keep</text>
-<text class="detail" x="1030.05" y="413.931" font-size="12.469">free</text>
 <rect class="device" x="977.9" y="189.95" width="8" height="45.1"/>
 <rect class="device" x="977.9" y="189.95" width="8" height="45.1"/>
 <line class="unit" x1="977.9" y1="189.95" x2="985.9" y2="235.05"/>
@@ -395,18 +393,20 @@
 <line class="unit" x1="1452.5" y1="450.3" x2="1460.5" y2="495.4"/>
 <line class="unit" x1="1452.5" y1="495.4" x2="1460.5" y2="450.3"/>
 <rect class="mask" x="994.369" y="185.456" width="37.461" height="32.273"/>
+<rect class="mask" x="1049.672" y="185.456" width="35.257" height="45.74"/>
+<rect class="mask" x="1011.185" y="456.983" width="37.73" height="14.967"/>
+<rect class="mask" x="1393.354" y="456.983" width="56.992" height="28.407"/>
+<rect class="panel" x="952.5" y="0" width="533.4" height="685.8"/>
+<text class="detail" x="1030.05" y="398.969" font-size="12.469">keep</text>
+<text class="detail" x="1030.05" y="413.931" font-size="12.469">free</text>
 <text class="tag" x="0" y="0" font-size="20.55" transform="translate(1013.1 194.583) scale(0.82 1)">CB1</text>
 <text class="detail" x="1013.1" y="211.591" font-size="12.469">Main</text>
-<rect class="mask" x="1049.672" y="185.456" width="35.257" height="45.74"/>
 <text class="tag" x="0" y="0" font-size="20.55" transform="translate(1067.3 194.583) scale(0.82 1)">PS1</text>
 <text class="detail" x="1067.3" y="211.591" font-size="12.469">24</text>
 <text class="detail" x="1067.3" y="225.058" font-size="12.469">VDC</text>
-<rect class="mask" x="1011.185" y="456.983" width="37.73" height="14.967"/>
 <text class="tag" x="0" y="0" font-size="16.106" transform="translate(1030.05 464.467) scale(0.82 1)">PLC1</text>
-<rect class="mask" x="1393.354" y="456.983" width="56.992" height="28.407"/>
 <text class="tag" x="0" y="0" font-size="16.106" transform="translate(1421.85 464.467) scale(0.82 1)">TB1 (12)</text>
 <text class="detail" x="1421.85" y="479.253" font-size="12.469">Field</text>
-<rect class="panel" x="952.5" y="0" width="533.4" height="685.8"/>
 <text class="head" x="952.5" y="723.9" font-size="19.05" style="text-anchor: start">Enclosure 30 high, 24 wide</text>
 <text class="text" x="952.5" y="752.475" font-size="19.05" style="text-anchor: start">Panel 27 high, 21 wide</text>
 <text class="text" x="952.5" y="781.05" font-size="19.05" style="text-anchor: start">Recommended gaps</text>

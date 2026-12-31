@@ -89,7 +89,7 @@ def sizes_of(layout: Layout) -> Scene:
         sheet = _Sheet(one)
         sheet.em = 0.8 * em
         sheet.panel(plain=True)
-        shapes += [shifted(shape, x, base - 2 * em - one.panel.height) for shape in sheet.out]
+        shapes += [shifted(shape, x, base - 2 * em - one.panel.height) for shape in sheet.ordered()]
         gaps = [c.free for c in one.clearances if c.asked < c.full - NEAR]
         lines = ["Your panel"]
         if size:
@@ -309,10 +309,8 @@ class _Sheet(Paper):
     def name(self, p: Placed, device: Device, name: Name) -> None:
         if not name.texts:
             self.name_above(p, full_tag(device))
-        elif _lined(p):
-            self.masked(*name.texts, inside=(p.x, p.y, p.x + p.width, p.y + p.height))
         else:
-            self.out += name.texts
+            self.masked(*name.texts, inside=(p.x, p.y, p.x + p.width, p.y + p.height))
         if device.label and not name.label:
             self.unplaced.append(device)
 
@@ -1022,21 +1020,6 @@ def _wide(p: Placed, axis: int) -> tuple[float, float]:
 
 def _meets(a: tuple[float, float], b: tuple[float, float]) -> bool:
     return a[0] < b[1] - NEAR and b[0] < a[1] - NEAR
-
-
-def _lined(p: Placed) -> bool:
-    """Whether a device has lines behind its name: its look, its holes, those between terminals, or
-    the sign of an end bracket.
-    """
-    device = p.item
-    if not isinstance(device, Device):
-        return False
-    return (
-        device.bracket
-        or device.count > 1
-        or bool(holes_of(p))
-        or bool(device.part and device.part.look)
-    )
 
 
 _FLAT = {"above": "top", "below": "bottom", "left": "left", "right": "right"}

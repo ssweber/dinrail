@@ -38,6 +38,11 @@ def test_the_drawing_dimensions_each_centerline_from_the_corner(panel):
     # The length of each rail is along the rail, and the transformer is screwed on by its edges.
     assert {"12 3/4", "16 1/2", "25"} <= set(texts[: texts.index("Parts")])
     assert {"15 3/8", "5"} <= set(texts)
+    # The line of each of the two ends at the corner of the transformer.
+    layout = panel.layout()
+    (t1,) = (p for p in layout.placed if isinstance(p.item, Device) and p.item.tag == "T1")
+    ends = {s.points[1] for s in scene_of(layout).shapes if isinstance(s, Line) if s.style == "dim"}
+    assert {(t1.x, t1.y)} <= ends
 
 
 def test_the_cut_list_groups_equal_lengths(panel):
@@ -597,9 +602,9 @@ def test_the_white_behind_a_name_never_cuts_an_outline():
         p = spots[tag]
         return [m for m in masks if p.y < m.y < p.y + p.height and p.x < m.x < p.x + p.width]
 
-    assert not on("K1")  # nothing is behind it
-    (mask,) = on("TB1")  # the lines between the terminals are
-    assert mask.x + mask.width < spots["TB1"].x + spots["TB1"].width
+    for tag in ("K1", "TB1"):
+        (mask,) = on(tag)
+        assert mask.x + mask.width < spots[tag].x + spots[tag].width
 
 
 def test_a_marked_outline_is_whole_beside_other_parts():

@@ -9,7 +9,7 @@ from ._lists import Row
 from ._scene import NARROW, STYLES, Circle, Line, Rect, Scene, Shape, Text
 
 LETTER = 0.56  # the usual width of a letter, as a share of its size
-# The sizes of the texts, as shares of `em`. With a tag at 11 points, they are 11, 10 and 9.
+# The sizes of the texts, as shares of `em`. With `em` at 11 points, they are 11, 10 and 9.
 BIG, MID, SMALL = 1.0, 10 / 11, 9 / 11
 PAD = 0.5  # beside a text in a table, as a share of `em`
 BRACKET = "[x]"  # stands for the sign of an end bracket in a table
@@ -63,10 +63,16 @@ class Paper:
         self.out += texts
 
     def ordered(self) -> list[Shape]:
-        """The shapes with every text on top, so that no rectangle hides one. The tags of what is
-        behind a door stay behind it.
+        """The shapes with every text on top, and the marks of the holes right below them, so that no
+        rectangle hides one. The tags of what is behind a door stay behind it.
         """
-        return sorted(self.out, key=lambda s: isinstance(s, Text) and s.style != "behind-tag")
+
+        def level(shape: Shape) -> int:
+            if isinstance(shape, Text) and shape.style != "behind-tag":
+                return 2
+            return 1 if shape.style == "hole" else 0
+
+        return sorted(self.out, key=level)
 
     def flat_numbers(self, found: Iterable[tuple[float, str, str]], edge: float, way: int) -> float:
         """Numbers above (-1) or below (1) an edge, each with its place along it and with the words

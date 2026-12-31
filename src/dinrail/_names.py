@@ -32,6 +32,7 @@ class _Flat:
     lines: tuple[str, ...]  # below the tag
     small: float
     style: str  # of those lines
+    label: bool = True  # whether what the device is for is in there, if it says that
 
     @property
     def height(self) -> float:
@@ -70,7 +71,7 @@ def names_of(layout: Layout, em: float) -> dict[Device, Name]:
             top = middles[device] - lying.height / 2
             if not p.vertical:  # up to the line of its row, as far as its box allows
                 top = min(top, max(line, p.y + min(0.25 * em, top - p.y)))
-            out[device] = Name(tuple(lying.texts(p.x + p.width / 2, top)))
+            out[device] = Name(tuple(lying.texts(p.x + p.width / 2, top)), lying.label)
     return out
 
 
@@ -117,25 +118,36 @@ def _one_size(row: list[Placed], em: float) -> dict[Device, _Flat]:
 
 
 def _flat(p: Placed, em: float) -> _Flat | None:
-    """The largest flat name, with the count on a line of its own if that makes it larger."""
+    """The largest flat name. What the device is for is left out only if a turned name has no room
+    for it either.
+    """
     device = p.item
     assert isinstance(device, Device)
-    one = _flat_as(p, em, full_tag(device), "")
+    if (flat := _flat_with(p, device, device.label, em)) or not device.label:
+        return flat
+    if _upright(p, device, em)[1]:
+        return None
+    alone = _flat_with(p, device, "", em)
+    return replace(alone, label=False) if alone else None
+
+
+def _flat_with(p: Placed, device: Device, label: str, em: float) -> _Flat | None:
+    """The largest one, with the count on a line of its own if that makes it larger."""
+    one = _flat_as(p, em, full_tag(device), "", label)
     if device.count == 1:
         return one
-    two = _flat_as(p, em, device.tag, f"({device.count})")
+    two = _flat_as(p, em, device.tag, f"({device.count})", label)
     return two if two and (not one or two.size > 1.1 * one.size) else one
 
 
-def _flat_as(p: Placed, em: float, tag: str, count: str) -> _Flat | None:
-    assert isinstance(p.item, Device)
+def _flat_as(p: Placed, em: float, tag: str, count: str, label: str) -> _Flat | None:
     size = min(MOST * em, 0.88 * p.width / long(tag, narrow=True))
     for small, style in ((SMALL, "detail"), (SMALL, "narrow"), (LEAST, "narrow")):
         narrow, high = style == "narrow", small * em
         room = p.width / high
         lines = [count] if count else []
-        if p.item.label:
-            lines += wrap(p.item.label, 0.94 * room / (NARROW if narrow else 1))
+        if label:
+            lines += wrap(label, 0.94 * room / (NARROW if narrow else 1))
         left = 0.94 * p.height - PITCH * high * len(lines)
         if left < FLAT * em or any(long(line, narrow=narrow) > 0.95 * room for line in lines):
             continue
@@ -163,8 +175,9 @@ def _turned(p: Placed, device: Device, em: float) -> Name:
         if not p.vertical:
             return Name((), label=False)
         # There is no room above a device on a vertical rail, so its name is as small as it has to be.
-        size = min(0.88 * p.width / long(tag, narrow=True), 0.94 * p.height)
-        return Name((Text("tag", x, y, tag, size),), label=False)
+        flat = min(0.88 * p.width / long(tag, narrow=True), 0.94 * p.height)
+        small = Text("tag", x, y, tag, max(size, flat), turned=size > flat)
+        return Name((small,), label=False)
     if not small:
         return Name((Text("tag", x, y, tag, size, turned=True),), label=False)
     left = x - (size + 1.05 * small) / 2
