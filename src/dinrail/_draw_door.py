@@ -7,13 +7,14 @@ the door is in light gray.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from functools import partial
 
 from ._check import show
 from ._door import DoorLayout, body, door_parts, front, name_of
 from ._layout import NEAR
 from ._lists import Row, on_tape
 from ._looks import LOOKS, moved
-from ._paper import BIG, MID, SMALL, Paper, long, spread, stepped, wrap
+from ._paper import BIG, MID, SMALL, Paper, fitted, long, spread, stepped, wrap
 from ._scene import Circle, Line, Rect, Scene, Shape, Text
 from ._tree import Device, DoorDevice
 
@@ -23,9 +24,15 @@ def scene_of_door(layout: DoorLayout, tables: bool = True) -> Scene:
     return _DoorSheet(layout).draw(tables)
 
 
-def table_of_door(layout: DoorLayout) -> Scene:
+def alone_of_door(layout: DoorLayout, text: float | None = None) -> Scene:
+    """The door and its dimensions, with texts of up to `text` mm."""
+    return fitted(partial(_DoorSheet, layout), text)[1]
+
+
+def table_of_door(layout: DoorLayout, text: float | None = None) -> Scene:
     """What the sheet has beside the door, with texts of the same size as on the door."""
-    sheet = _DoorSheet(layout)
+    sheet, _ = fitted(partial(_DoorSheet, layout), text)
+    sheet.out.clear()
     sheet.tables(0.0, 0.0)
     return sheet.alone()
 
@@ -33,17 +40,21 @@ def table_of_door(layout: DoorLayout) -> Scene:
 @dataclass
 class _DoorSheet(Paper):
     layout: DoorLayout
+    text: float | None = None  # the size of the largest text in mm, or None to suit the door
     out: list[Shape] = field(default_factory=list)
 
     def __post_init__(self) -> None:
         self.door = self.layout.door
-        self.em = max(6.0, max(self.door.width, self.door.height) / 62)
+        self.em = self.text or max(6.0, max(self.door.width, self.door.height) / 62)
         self.errors = [f for f in self.layout.findings if f.level == "error"]
         self.warnings = [f for f in self.layout.findings if f.level == "warning"]
         self.wrong = {item for f in self.errors for item in f.items}
 
     def size(self, mm: float) -> str:
         return on_tape(self.door.units, mm)
+
+    def own_notes(self) -> list[str]:
+        return list(self.door.notes)
 
     def draw(self, tables: bool) -> Scene:
         em, door = self.em, self.door
@@ -166,7 +177,7 @@ class _DoorSheet(Paper):
             self.out.append(Line("dim", ((at, door.height + 0.5 * em), (at, y + 0.5 * em))))
         for at in (0, door.height):
             self.out.append(Line("dim", ((door.width + 0.5 * em, at), (x + 0.5 * em, at))))
-        wide, high = f"{self.size(door.width)} wide", f"{self.size(door.height)} high"
+        wide, high = self.size(door.width), self.size(door.height)
         self.out.append(Text("size", door.width / 2, y, wide, MID * em, halo=True))
         self.out.append(Text("size", x, door.height / 2, high, MID * em, turned=True, halo=True))
         self.out.append(Circle("origin", 0, 0, 0.35 * em))
@@ -218,8 +229,8 @@ class _DoorSheet(Paper):
             y = self.lines("Warnings", "low-size", said, x, y, wide)
         for name, rows in lists:
             y = self.table(name, rows, x, y)
-        if self.door.notes:
-            y = self.lines("Notes", "head", list(self.door.notes), x, y, wide)
+        if notes := self.own_notes():
+            y = self.lines("Notes", "head", notes, x, y, wide)
         return y
 
     def cutout_rows(self) -> list[Row]:

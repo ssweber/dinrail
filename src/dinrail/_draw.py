@@ -14,7 +14,9 @@ printed to fit the paper. Color is only for what is wrong.
 from __future__ import annotations
 
 from collections import Counter
+from collections.abc import Callable
 from dataclasses import dataclass, field
+from functools import partial
 from typing import Literal
 
 from ._check import bare, show
@@ -27,7 +29,9 @@ from ._paper import (
     MID,
     SMALL,
     Paper,
+    fitted,
     long,
+    overlap,
     spread,
     stepped,
     text_box,
@@ -60,20 +64,20 @@ def scene_of(layout: Layout, tables: bool = True) -> Scene:
     return _Sheet(layout).draw(tables)
 
 
-def table_of(layout: Layout) -> Scene:
+def alone_of(layout: Layout, text: float | None = None) -> tuple[Scene, tuple[str, ...]]:
+    """The panel and its dimensions with texts of up to `text` mm, and the notes that matter without
+    the tables too.
+    """
+    sheet, scene = fitted(partial(_Sheet, layout), text)
+    return scene, tuple(sheet.own_notes())
+
+
+def table_of(layout: Layout, text: float | None = None) -> Scene:
     """What the sheet has beside the panel, with texts of the same size as on the panel."""
-    sheet = _Sheet(layout)
-    sheet.draw(tables=True)  # finds the labels that have no room on the panel
+    sheet, _ = fitted(partial(_Sheet, layout), text)  # it knows which labels have no room there
     sheet.out.clear()
     sheet.tables(0.0, 0.0)
     return sheet.alone()
-
-
-def notes_of(layout: Layout) -> tuple[str, ...]:
-    """The notes that matter without the tables too."""
-    sheet = _Sheet(layout)
-    sheet.draw(tables=True)
-    return tuple(sheet.own_notes())
 
 
 def sizes_of(layout: Layout) -> Scene:
@@ -86,7 +90,7 @@ def sizes_of(layout: Layout) -> Scene:
     x = 0.0
     for size, one in found:
         sheet = _Sheet(one)
-        sheet.em = 0.8 * em
+        sheet.em = sheet.usual = 0.8 * em
         sheet.panel(plain=True)
         shapes += [shifted(shape, x, base - 2 * em - one.panel.height) for shape in sheet.out]
         gaps = [c.free for c in one.clearances if c.asked < c.full - NEAR]
@@ -120,13 +124,15 @@ def sizes_of(layout: Layout) -> Scene:
 @dataclass
 class _Sheet(Paper):
     layout: Layout
+    text: float | None = None  # the size of the largest text in mm, or None to suit the panel
     out: list[Shape] = field(default_factory=list)
     unplaced: list[Device] = field(default_factory=list)  # with a label that has no room
     kept: list[str] = field(default_factory=list)  # why a space is free, if that has no room
 
     def __post_init__(self) -> None:
         panel, placed = self.layout.panel, self.layout.placed
-        self.em = max(6.0, max(panel.width, panel.height) / 62)
+        self.usual = max(6.0, max(panel.width, panel.height) / 62)
+        self.em = self.text or self.usual
         self.right = max([panel.width, *(p.x + p.width for p in placed)])
         self.bottom = max([panel.height, *(p.y + p.height for p in placed)])
         self.fits = not any(self.layout.over)
@@ -141,6 +147,19 @@ class _Sheet(Paper):
 
     def size(self, mm: float) -> str:
         return number(self.layout, mm)
+
+    def or_usual(self, place: Callable[[], bool]) -> bool:
+        """Put a text in its place. If larger text has no room there, try it at the usual size."""
+        if place():
+            return True
+        em = self.em
+        if em <= self.usual:
+            return False
+        self.em = self.usual
+        try:
+            return place()
+        finally:
+            self.em = em
 
     def draw(self, tables: bool) -> Scene:
         em = self.em
@@ -229,9 +248,9 @@ class _Sheet(Paper):
         self.out.append(Line("center", ends))
 
     def duct_text(self, p: Placed, duct: Duct) -> None:
-        text = f"{duct.size} duct"
+        text = duct.size
         if self.fits:
-            text += f", cut {self.size(cut_of(self.layout, p))}"
+            text += f" x {self.size(cut_of(self.layout, p))}"
             if p.shortened:
                 text += f", starts at {self.size(p.y if p.vertical else p.x)}"
         room = p.height if p.vertical else p.width
@@ -305,7 +324,7 @@ class _Sheet(Paper):
 
     def name(self, p: Placed, device: Device) -> None:
         text = device.tag + (f" ({device.count})" if device.count > 1 else "")
-        if not self.with_label(p, text, device.label):
+        if not self.or_usual(partial(self.with_label, p, text, device.label)):
             self.tag(p, text)
             if device.label:
                 self.unplaced.append(device)
@@ -416,9 +435,9 @@ class _Sheet(Paper):
         found: dict[tuple[float, str], None] = {}
         for p in self.pieces:
             if p.vertical == vertical and self.side_of(p) == end:
-                what = "center of rail" if isinstance(p.item, Rail) else "center of duct"
+                what = ""  # its line runs to its center, so only its number is needed
                 if isinstance(p.item, Rail) and self.beside_rail(p) is None:
-                    what += f", cut {self.size(cut_of(self.layout, p))}"
+                    what = f"rail, cut {self.size(cut_of(self.layout, p))}"
                 found[_middle(p), what] = None
         for at, edge_of, side in self.edges:
             if edge_of.vertical == vertical and side == end:
@@ -434,11 +453,14 @@ class _Sheet(Paper):
         def spot_at(along: float, out: float) -> tuple[float, float]:
             return (along, edge + way * out) if vertical else (edge + way * out, along)
 
-        for at, spot, what in spread(found, 2.1 * em):
+        two = any(what for _, what in found)  # lines, for some of them
+        for at, spot, what in spread(found, (2.1 if two else 1.3) * em):
             self.out.append(Line("dim", (spot_at(at, 0), spot_at(at, jog / 2), spot_at(spot, jog))))
-            number, detail = (spot_at(spot + n * em, jog + 0.3 * em) for n in (-0.45, 0.5))
+            number = spot_at(spot - (0.45 * em if what else 0.0), jog + 0.3 * em)
             self.out.append(Text("size", *number, self.size(at), MID * em, anchor, turned=vertical))
-            self.out.append(Text("detail", *detail, what, SMALL * em, anchor, turned=vertical))
+            if what:
+                detail = spot_at(spot + 0.5 * em, jog + 0.3 * em)
+                self.out.append(Text("detail", *detail, what, SMALL * em, anchor, turned=vertical))
         longest = max(long(what) for _, what in found)
         return jog + 0.3 * em + max(4 * em, longest * SMALL * em)
 
@@ -482,11 +504,12 @@ class _Sheet(Paper):
                 "right": (right, p.y, need, p.height),
             }[place]
             self.out.append(Rect("keep", x, y, wide, high))
-            if side not in low and self.fit_text(f"keep free: {why}", x, y, wide, high):
+            box = (x, y, wide, high)
+            if side not in low and self.or_usual(partial(self.fit_text, f"keep free: {why}", *box)):
                 told = True
                 continue
             if side not in low:
-                self.fit_text("keep free", x, y, wide, high)
+                self.or_usual(partial(self.fit_text, "keep free", *box))
             untold.append(side)
         if untold and not told:
             where = " and ".join(untold)
@@ -495,7 +518,7 @@ class _Sheet(Paper):
     def fit_text(self, text: str, x: float, y: float, wide: float, high: float) -> bool:
         """Put a text in a box, on as many lines as it needs, unless it gets too small to read."""
         size = SMALL * self.em
-        while size > 0.5 * self.em:
+        while size > 0.72 * self.em:
             room = 0.95 * wide / size
             head, colon, rest = text.partition(": ")
             for lines in ([text], [head + colon.strip(), *wrap(rest, room)], wrap(text, room)):
@@ -598,7 +621,7 @@ class _Sheet(Paper):
             for end in (start, start + cut):
                 self.out.append(Line("dim", (spot(end, _middle(p) + side), spot(end, tip))))
             self.span("dim", spot(start, at), spot(start + cut, at))
-            text = f"rail, cut {self.size(cut)}"
+            text = self.size(cut)
             size = stepped(min(MID * em, 0.8 * cut / long(text)), em)
             where = self.free_along(p, start, cut, long(text) * size / 2)
             self.out.append(
@@ -692,7 +715,11 @@ class _Sheet(Paper):
     def labels(self) -> None:
         """The labels that have no room in their device: above it, or else in the notes."""
         places = {p.item: p for p in self.layout.placed}
-        self.unplaced = [d for d in self.unplaced if not self.label_above(places[d], d.label)]
+        self.unplaced = [
+            d
+            for d in self.unplaced
+            if not self.or_usual(partial(self.label_above, places[d], d.label))
+        ]
 
     def label_above(self, p: Placed, text: str) -> bool:
         em, x = self.em, p.x + p.width / 2
@@ -730,9 +757,7 @@ class _Sheet(Paper):
         ]
         panel = self.layout.panel
         inside = box[0] >= 0 and box[1] >= 0 and box[2] <= panel.width and box[3] <= panel.height
-        return inside and not any(
-            box[0] < b[2] and b[0] < box[2] and box[1] < b[3] and b[1] < box[3] for b in boxes
-        )
+        return inside and not any(overlap(box, b) for b in boxes)
 
     def gap(
         self,
@@ -827,7 +852,7 @@ class _Sheet(Paper):
             self.out.append(Line("dim", ((at, self.bottom + 0.5 * em), (at, y + 0.5 * em))))
         for at in (0, panel.height):
             self.out.append(Line("dim", ((self.right + 0.5 * em, at), (x + 0.5 * em, at))))
-        wide, high = f"{self.size(panel.width)} wide", f"{self.size(panel.height)} high"
+        wide, high = self.size(panel.width), self.size(panel.height)
         self.out.append(Text("size", panel.width / 2, y, wide, MID * em, halo=True))
         self.out.append(Text("size", x, panel.height / 2, high, MID * em, turned=True, halo=True))
         # Where every number starts, and what stays free along the edges.
@@ -836,11 +861,11 @@ class _Sheet(Paper):
         if self.fits and (m := panel.margin):
             x, low = panel.width / 2, panel.height
             self.span("dim", (x, low - m), (x, low))
-            text = f"{self.size(m)} margin all round"
-            self.out.append(Text("size", x + 0.6 * em, low - m / 2, text, SMALL * em, "start"))
+            at = (x + 0.6 * em, low - m / 2)
+            self.out.append(Text("size", *at, self.size(m), SMALL * em, "start"))
         inches = panel.units == "in"
         bar = 10 * UNITS["in"] if inches else 200.0
-        text = f"{'10 in' if inches else '200 mm'} long. On a print, measure it to get the scale."
+        text = "10 in" if inches else "200 mm"
         left, middle = 0.0, self.bottom + 5.25 * em
         if not tables:
             end, middle = self.view_title(panel.title or "Subpanel", middle, panel.width)

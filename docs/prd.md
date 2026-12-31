@@ -160,6 +160,8 @@ The shop builds from a print, and nobody sees the terminal there. So the sheet i
 - `device("MC1", label="Motion controller")` draws what a device is for with its tag.
 - The column at the right has the title block, the parts, the cut list, the holes and the notes. `title=`, `drawing=`, `revision=` and `date=` print what you write, and dinrail never adds today's date, so the same file always gives the same drawing.
 - The text grows with the panel, because the sheet is printed to fit the paper. A bar of 10 in or 200 mm gives the scale of a print.
+- **The drawing has few words**, so that the text can be larger. A number whose line runs to a duct or a rail doesn't say so, and a duct says only "1.5x3 x 16 1/2". What has no room at a size that people can read goes to the notes.
+- **A tool that knows the paper can ask for larger text**, as ferrule does: `picture(text=6)`. dinrail draws the panel with it and looks at the shapes. If a text is on another one, or on a duct or a device that isn't its own, or if the notes have to say what the drawing says at its usual size, it tries 5% less, down to the usual size. A label with no room at the larger size is tried at the usual one, so that one tight spot doesn't hold back the rest. It can't see a text that crosses a thin line.
 
 ## End brackets, end covers and room for a screwdriver
 

@@ -280,27 +280,28 @@ class Subpanel(_Block):
         format: .svg, .pdf or .dxf. `tables=False` writes only the panel and its dimensions, to put
         in another document.
         """
-        from ._draw import notes_of, scene_of
+        from ._draw import alone_of, scene_of
         from ._files import write
         from ._picture import left_out
 
         layout = self.layout()
-        write(scene_of(layout, tables), path, self.units)
-        lost = () if tables else left_out(notes_of(layout), self.site)
-        for finding in (*layout.findings, *lost):
+        scene, notes = (scene_of(layout), ()) if tables else alone_of(layout)
+        write(scene, path, self.units)
+        for finding in (*layout.findings, *left_out(notes, self.site)):
             print(finding, file=sys.stderr)
         return layout
 
-    def picture(self) -> Picture:
+    def picture(self, text: float | None = None) -> Picture:
         """Return the panel and its dimensions as finished SVG and PDF, for another tool to place on
-        a page of its own, such as ferrule. It writes and prints nothing.
+        a page of its own, such as ferrule. It writes and prints nothing. With `text`, the texts grow
+        until a tag is that many mm high at full size, or until something would break.
         """
-        from ._draw import notes_of, scene_of
+        from ._draw import alone_of
         from ._picture import picture_of
 
         layout = self.layout()
-        scene = scene_of(layout, tables=False)
-        return picture_of(scene, layout.findings, notes_of(layout), self.site)
+        scene, notes = alone_of(layout, text)
+        return picture_of(scene, layout.findings, notes, self.site)
 
     @cached_property
     def table(self) -> Table:
@@ -310,9 +311,9 @@ class Subpanel(_Block):
         from ._draw import table_of
         from ._picture import Table
 
-        def drawn() -> tuple[Scene, tuple[Finding, ...]]:
+        def drawn(text: float | None) -> tuple[Scene, tuple[Finding, ...]]:
             layout = self.layout()
-            return table_of(layout), layout.findings
+            return table_of(layout, text), layout.findings
 
         return Table(drawn, self.site)
 
@@ -405,15 +406,15 @@ class Door(_Block):
             print(finding, file=sys.stderr)
         return layout
 
-    def picture(self) -> Picture:
+    def picture(self, text: float | None = None) -> Picture:
         """Return the door and its dimensions as finished SVG and PDF, for another tool to place on
-        a page of its own, such as ferrule. It writes and prints nothing.
+        a page of its own, such as ferrule. It writes and prints nothing. `text` is as for a panel.
         """
-        from ._draw_door import scene_of_door
+        from ._draw_door import alone_of_door
         from ._picture import picture_of
 
         layout = self.layout()
-        scene = scene_of_door(layout, tables=False)
+        scene = alone_of_door(layout, text)
         return picture_of(scene, layout.findings, self.notes, self.site)
 
     @cached_property
@@ -424,9 +425,9 @@ class Door(_Block):
         from ._draw_door import table_of_door
         from ._picture import Table
 
-        def drawn() -> tuple[Scene, tuple[Finding, ...]]:
+        def drawn(text: float | None) -> tuple[Scene, tuple[Finding, ...]]:
             layout = self.layout()
-            return table_of_door(layout), layout.findings
+            return table_of_door(layout, text), layout.findings
 
         return Table(drawn, self.site)
 

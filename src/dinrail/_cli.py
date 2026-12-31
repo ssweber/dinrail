@@ -120,11 +120,11 @@ def _drawn(block: Drawing, tables: bool) -> tuple[Scene, tuple]:
         door = block.layout()
         lost = () if tables else left_out(block.notes, block.site)
         return scene_of_door(door, tables), (*door.findings, *lost)
-    from ._draw import notes_of, scene_of
+    from ._draw import alone_of, scene_of
 
     layout = block.layout()
-    lost = () if tables else left_out(notes_of(layout), block.site)
-    return scene_of(layout, tables), (*layout.findings, *lost)
+    scene, notes = (scene_of(layout), ()) if tables else alone_of(layout)
+    return scene, (*layout.findings, *left_out(notes, block.site))
 
 
 def _write(block: Drawing, scene: Scene, base: Path, formats: Sequence[str]) -> bool:

@@ -278,7 +278,7 @@ def test_the_sheet_gives_the_center_and_the_size_of_each_cutout():
 def test_equal_centers_share_a_number():
     layout = door_with(PB1=("GCX1100", (3, 4)), PB2=("GCX1100", (6, 4)), PB3=("GCX1100", (6, 7)))
     sizes = [s.text for s in shapes_of(layout) if isinstance(s, Text) and s.style == "size"]
-    assert sorted(sizes) == ["0,0", "10 high", "20 wide", "3", "4", "6", "7"]
+    assert sorted(sizes) == ["0,0", "10", "20", "3", "4", "6", "7"]
 
 
 def test_the_sheet_says_what_a_device_hits():
@@ -327,7 +327,7 @@ def test_every_door_part_has_a_cutout_that_its_front_covers():
 def test_a_door_without_tables_is_only_the_drawing():
     layout = door_with(PB1=("GCX1100", (5, 5)))
     said = [s.text for s in scene_of_door(layout, tables=False).shapes if isinstance(s, Text)]
-    assert {"PB1", "20 wide", "10 high", "Door"} <= set(said)
+    assert {"PB1", "20", "10", "Door"} <= set(said)
     assert not {"Seen from", "Parts", "Cutouts, by their centers"} & set(said)
 
 

@@ -2,17 +2,25 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
+from itertools import combinations
+from typing import TypeVar
 
 from ._helvetica import width as width_of
 from ._lists import Row
 from ._scene import STYLES, Circle, Line, Rect, Scene, Shape, Text
 
 LETTER = 0.56  # the usual width of a letter, as a share of its size
-# The sizes of the texts, as shares of `em`. With a tag at ferrule's 8 points, they are its 8, 7 and 6.
-BIG, MID, SMALL = 1.0, 0.875, 0.75
+# The sizes of the texts, as shares of `em`. With a tag at 11 points, they are 11, 10 and 9.
+BIG, MID, SMALL = 1.0, 10 / 11, 9 / 11
 PAD = 0.5  # beside a text in a table, as a share of `em`
 BRACKET = "[x]"  # stands for the sign of an end bracket in a table
+MOST = 3.0  # how much larger than usual the texts get at the most
+TOUCH = 0.3  # mm that a text may be on the edge of a device or a duct
+SPACE = 0.6  # between two texts on one line, as a share of their size
+
+Box = tuple[float, float, float, float]  # left, top, right, bottom
+P = TypeVar("P", bound="Paper")
 
 
 class Paper:
@@ -43,6 +51,13 @@ class Paper:
         sides = [(tip[0] + x + s * y / 5, tip[1] + y + s * x / 5) for s in (-1, 1)]
         name = "low-arrow" if style == "low" else "arrow"
         self.out.append(Line(name, (sides[0], tip, sides[1])))
+
+    def draw(self, tables: bool) -> Scene:
+        raise NotImplementedError
+
+    def own_notes(self) -> list[str]:
+        """What someone has to know, and can't see on the drawing."""
+        raise NotImplementedError
 
     def alone(self) -> Scene:
         """The shapes on a sheet of their own, with 0,0 near its top left corner."""
@@ -141,6 +156,76 @@ class Paper:
         return [(max(column) + 2 * PAD) * self.em for column in zip(*cells, strict=True)]
 
 
+def fitted(make: Callable[[float | None], P], asked: float | None) -> tuple[P, Scene]:
+    """The sheet with the largest text up to `asked` mm that breaks nothing, and its drawing without
+    the tables. Its text is never smaller than usual, unless `asked` is.
+
+    A drawing is broken if texts clash on it, or if the notes have to say what the drawing says at the
+    usual size.
+    """
+    usual = make(None)
+    drawing = usual.draw(tables=False)
+    if asked is None:
+        return usual, drawing
+    if asked <= usual.em:
+        sheet = make(asked)
+        return sheet, sheet.draw(tables=False)
+    if clashes(drawing.shapes):
+        return usual, drawing
+    noted, em = set(usual.own_notes()), min(asked, MOST * usual.em)
+    while em > usual.em:
+        sheet = make(em)
+        larger = sheet.draw(tables=False)
+        if set(sheet.own_notes()) <= noted and not clashes(larger.shapes):
+            return sheet, larger
+        em *= 0.95
+    return usual, drawing
+
+
+def clashes(shapes: Iterable[Shape]) -> list[tuple[str, str]]:
+    """Each text that is on another text, or on a duct or a device that isn't its own, with what it is
+    on. It reads what the files get, so it knows nothing of how a text found its place.
+
+    A device is the text's own if the middle of the text is on it. Texts that are on no device or duct
+    of their own need a space between them, or they read as one. The gray tags of what is behind a
+    door are left out, because the door is drawn over them.
+    """
+    texts: list[Text] = []
+    bodies: list[tuple[str, Box]] = []
+    for s in shapes:
+        if isinstance(s, Text) and s.style != "behind-tag":
+            texts.append(s)
+        elif isinstance(s, Rect) and s.style in ("duct", "device"):
+            bodies.append((s.style, (s.x, s.y, s.x + s.width, s.y + s.height)))
+        elif isinstance(s, Circle) and s.style == "device":
+            r = s.radius
+            bodies.append((s.style, (s.x - r, s.y - r, s.x + r, s.y + r)))
+    found: list[tuple[str, str]] = []
+    boxes: list[tuple[str, Box]] = []
+    for text in texts:
+        box = left, top, right, bottom = text_box(text)
+        x, y = (left + right) / 2, (top + bottom) / 2
+        free = True
+        for style, body in bodies:
+            on = body[0] <= x <= body[2] and body[1] <= y <= body[3]
+            if text.over == "duct" if style == "duct" else on:
+                free = False
+            elif overlap(box, body, TOUCH):
+                found.append((text.text, style))
+        space = SPACE * text.size / 2 if free else 0.0
+        if text.turned:
+            box = left, top - space, right, bottom + space
+        else:
+            box = left - space, top, right + space, bottom
+        boxes.append((text.text, box))
+    return found + [(s, t) for (s, a), (t, b) in combinations(boxes, 2) if overlap(a, b)]
+
+
+def overlap(a: Box, b: Box, by: float = 0.0) -> bool:
+    """Whether two boxes share more than `by` mm in both directions."""
+    return min(a[2], b[2]) - max(a[0], b[0]) > by and min(a[3], b[3]) - max(a[1], b[1]) > by
+
+
 def long(text: str, bold: bool = False) -> float:
     """The width of a line, as a share of its size, with a little more for a font that isn't Arial."""
     return 1.05 * width_of(text, bold)
@@ -151,7 +236,7 @@ def stepped(most: float, em: float) -> float:
     return next((size * em for size in (BIG, MID, SMALL) if size * em <= most), most)
 
 
-def text_box(t: Text) -> tuple[float, float, float, float]:
+def text_box(t: Text) -> Box:
     """The space that a text takes, about."""
     wide, high = long(t.text, STYLES[t.style].bold) * t.size, t.size
     before = {"start": 0.0, "middle": wide / 2, "end": wide}[t.anchor]

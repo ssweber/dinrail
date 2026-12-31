@@ -10,11 +10,11 @@ import pytest
 from dinrail import LayoutError, Subpanel, column, device, dinrail, duct, row, spacer
 from dinrail._draw import scene_of, sizes_of
 from dinrail._helvetica import width
-from dinrail._lists import cuts, holes, number, parts
+from dinrail._lists import cut_of, cuts, holes, number, parts
 from dinrail._paper import text_box, wrap_bold
 from dinrail._scene import MARKS, STYLES, Line, Rect, Text
 from dinrail._svg import as_svg
-from dinrail._tree import Device
+from dinrail._tree import Device, Rail
 from dinrail.hardware.generic import Relay
 
 EXAMPLE = Path(__file__).parent.parent / "examples" / "tumbler.py"
@@ -32,15 +32,12 @@ def words(layout):
 
 def test_the_drawing_dimensions_each_centerline_from_the_corner(panel):
     texts = words(panel.layout())
-    # Down and across, each number with what it is the center of.
+    # Down and across. The line of each number runs to its duct or rail, so it needs no words.
     pairs = set(zip(texts, texts[1:], strict=False))
-    for at in ("1 3/4", "13 5/8", "26 1/4", "19 7/8"):
-        assert (at, "center of duct") in pairs
-    assert ("8 1/4", "center of rail") in pairs
-    assert ("18 3/4", "center of rail") in pairs
-    assert ("23 1/8", "center of rail") in pairs
+    assert texts.count("1 3/4") == 2
+    assert {"13 5/8", "26 1/4", "19 7/8", "8 1/4", "18 3/4", "23 1/8"} <= set(texts)
     # The length of each rail is along the rail, and the transformer is screwed on by its edges.
-    assert {"rail, cut 12 3/4", "rail, cut 16 1/2", "rail, cut 25"} <= set(texts)
+    assert {"12 3/4", "16 1/2", "25"} <= set(texts[: texts.index("Parts")])
     assert ("15 3/8", "left of T1") in pairs
     assert ("5", "top of T1") in pairs
 
@@ -91,7 +88,7 @@ def test_a_shortened_duct_says_where_it_starts_and_how_long_it_is():
             spacer()
     layout = small.layout()
     # The bolts keep 1.38 free, so 1.5 at each end of 21.
-    assert "1.5x3 duct, cut 18, starts at 1 1/2" in words(layout)
+    assert "1.5x3 x 18, starts at 1 1/2" in words(layout)
     assert cuts(layout)[1:] == [("duct", "1.5x3", "18", "in", 1)]
     assert ("NP2424", 1, "Subpanel", "") in parts(layout)
 
@@ -101,7 +98,7 @@ def test_a_panel_in_mm_is_dimensioned_in_mm():
         duct("40x60")
     layout = metric.layout()
     texts = words(layout)
-    assert "45" in texts and "40x60 duct, cut 480" in texts and "530 wide" in texts
+    assert "45" in texts and "40x60 x 480" in texts and "530" in texts
     assert texts[texts.index("Sizes") + 1] == "mm"
 
 
@@ -186,7 +183,8 @@ def test_a_layout_that_does_not_fit_says_so_and_has_nothing_to_build_from():
     texts, styles = drawn(low)
     # 2 margins, 2 ducts, and 1 above and below a breaker of 1.62 + 1.57, each on the grid.
     assert "DOES NOT FIT. DO NOT BUILD. It needs at least 10 x 11 1/4 in, and has 10 x 6." in texts
-    assert not [t for t in texts if "cut" in t.lower() or "center of" in t]
+    assert not [t for t in texts if "cut" in t.lower() or t == "2x3 x 8"]
+    assert "2x3" in texts
     assert "outside" in styles
 
 
@@ -486,7 +484,9 @@ def test_the_length_of_a_rail_is_below_its_devices():
                     device(f"CB{i}", part="GMCB-3D-1")
                 duct("1x3", at=20 + i)
     layout = panel.layout()
-    lengths = [t for t in scene_of(layout).shapes if isinstance(t, Text) and "rail, cut" in t.text]
+    cut = {number(layout, cut_of(layout, p)) for p in layout.placed if isinstance(p.item, Rail)}
+    lengths = [t for t in scene_of(layout).shapes if isinstance(t, Text) and t.text in cut]
+    lengths = [t for t in lengths if t.style == "size"]
     assert len(lengths) == 2
     for i, text in enumerate(sorted(lengths, key=lambda t: t.x)):
         assert (8 + i) * 25.4 + 39.8 < text.y < (12 + i) * 25.4
@@ -633,7 +633,7 @@ def test_the_pens_and_the_texts_have_one_size_on_paper(inches):
     em = inches * 25.4 / 62
     assert STYLES["dim"].at(scene.em).width == pytest.approx(0.06 * em)
     sizes = {round(t.size / em, 3) for t in scene.shapes if isinstance(t, Text)}
-    assert sizes == {1, 0.875, 0.75}
+    assert sizes == {1, 0.909, 0.818}
 
 
 def test_only_what_is_wrong_has_a_color(panel):
