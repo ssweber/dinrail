@@ -1,4 +1,4 @@
-"""The back panel of a dryer: the devices of ferrule's tumbler example, at the makers' spacing.
+"""The subpanel of a dryer: the devices of ferrule's tumbler example, at the makers' spacing.
 
 For illustration only, not a design to build from.
 """
@@ -7,7 +7,7 @@ from dinrail import *
 
 STARTER = "SC-E04P-24VAC+SZ-A11T+TK26E"  # a contactor with its auxiliary block and overload
 
-with BackPanel(width=28, height=27, title="Tumbler, example only") as panel:
+with Subpanel(width=28, height=27, title="Tumbler, example only") as panel:
     with row(grow=1):
         duct("1.5x3")
         with column(grow=1):

@@ -1,7 +1,7 @@
 """The `dinrail` command: `dinrail check FILE` and `dinrail build FILE`.
 
-Both run the file, and take each BackPanel and Door that has a name in it, such as `panel` in
-`with BackPanel(...) as panel:`. The file runs under a name of its own, so what is under
+Both run the file, and take each Subpanel and Door that has a name in it, such as `panel` in
+`with Subpanel(...) as panel:`. The file runs under a name of its own, so what is under
 `if __name__ == "__main__":` doesn't.
 
 `check` prints the findings and writes nothing. `build` also writes the drawings and the lists. With
@@ -25,9 +25,9 @@ from pathlib import Path
 from . import __version__
 from ._parts import LayoutError
 from ._scene import Scene
-from ._tree import BackPanel, Door
+from ._tree import Door, Subpanel
 
-Drawing = BackPanel | Door
+Drawing = Subpanel | Door
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -42,7 +42,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(f"{_where(error, file)}: error: {error}", file=sys.stderr)
         return 1
     if not drawings:
-        text = "has no BackPanel or Door with a name, as in `with BackPanel(...) as panel:`."
+        text = "has no Subpanel or Door with a name, as in `with Subpanel(...) as panel:`."
         print(f"dinrail: {file} {text}", file=sys.stderr)
         return 2
 
@@ -101,10 +101,7 @@ def _drawings(file: Path) -> dict[str, Drawing]:
     found: dict[int, tuple[str, Drawing]] = {}
     for name, value in names.items():
         # Not a panel that it imports: that one is drawn from its own file.
-        if (
-            isinstance(value, BackPanel | Door)
-            and Path(value.site.file).resolve() == file.resolve()
-        ):
+        if isinstance(value, Subpanel | Door) and Path(value.site.file).resolve() == file.resolve():
             found.setdefault(id(value), (name, value))
     count = Counter(type(value) for _, value in found.values())
     drawings: dict[str, Drawing] = {}

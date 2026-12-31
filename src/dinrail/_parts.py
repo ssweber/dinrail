@@ -338,7 +338,7 @@ class InDoor(_Part):
 
 @dataclass(frozen=True)
 class PlateSize:
-    """A back panel that a maker sells. Each bolt is `bolt` in from both edges of its corner."""
+    """A subpanel that a maker sells. Each bolt is `bolt` in from both edges of its corner."""
 
     part: str
     width: float

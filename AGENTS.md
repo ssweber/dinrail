@@ -9,7 +9,7 @@ Control panel layouts as code. ferrule draws the schematic, and dinrail draws th
 `docs/prd.md` is the plan for the first version. Read it before you write code. The main points:
 
 - Every position hangs from the rail's centerline. A part states how far it reaches above and below the line where it clips in.
-- `BackPanel` and `Door` are capitalized. The blocks and calls inside them are lower case.
+- `Subpanel` and `Door` are capitalized. The blocks and calls inside them are lower case.
 - Gaps follow each maker's recommendation by default. A tighter gap is allowed, with a warning.
 - The panel has a fixed size. What doesn't fit is a finding.
 - The output is SVG, PDF or DXF, all from one scene.

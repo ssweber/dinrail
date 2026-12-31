@@ -5,7 +5,7 @@ Lay out a control panel in Python, and get a drawing to scale with the cut list.
 ```python
 from dinrail import *
 
-with BackPanel(width=16, height=15, title="First panel") as panel:
+with Subpanel(width=16, height=15, title="First panel") as panel:
     duct("1.5x3")
     with dinrail():
         device("CB1", part="GMCB-3D-1")
@@ -21,4 +21,4 @@ panel.save("panel.svg")
 
 **[Read the docs](https://pyrung.com/dinrail/)**: a quickstart, layouts, and how to add your own parts.
 
-Beta: it draws the back panel and [the door](https://pyrung.com/dinrail/door/) as SVG, PDF and DXF, and writes the lists as CSV. Check a drawing before you cut metal from it. The link to ferrule comes later. See [the plan](docs/prd.md).
+Beta: it draws the subpanel and [the door](https://pyrung.com/dinrail/door/) as SVG, PDF and DXF, and writes the lists as CSV. Check a drawing before you cut metal from it. The next release of [ferrule](https://pyrung.com/ferrule/) can show it on a sheet of the schematic. See [the plan](docs/prd.md).

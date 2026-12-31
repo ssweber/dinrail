@@ -53,13 +53,13 @@ from ._tree import (
     RAIL_WIDTH,
     SPACINGS,
     UNITS,
-    BackPanel,
     Box,
     Device,
     Duct,
     Node,
     Rail,
     Spacer,
+    Subpanel,
     X,
     Y,
 )
@@ -93,7 +93,7 @@ class _Run:
         return sum(self.gaps) + sum(self.widths)
 
 
-def arrange(panel: BackPanel) -> Layout:
+def arrange(panel: Subpanel) -> Layout:
     solver = _Solver(panel)
     full = solver.solve()
     if not any(full.over):
@@ -123,7 +123,7 @@ def arrange(panel: BackPanel) -> Layout:
 
 @dataclass
 class _Solver:
-    panel: BackPanel
+    panel: Subpanel
     most: tuple[float | None, float | None] = (None, None)  # the largest gap to a duct, by axis
     placed: list[Placed] = field(default_factory=list)
     clearances: list[Clearance] = field(default_factory=list)

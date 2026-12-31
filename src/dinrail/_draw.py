@@ -835,7 +835,7 @@ class _Sheet(Paper):
         text = f"{'10 in' if inches else '200 mm'} long. On a print, measure it to get the scale."
         left, middle = 0.0, self.bottom + 5.25 * em
         if not tables:
-            end, middle = self.view_title(panel.title or "Back panel", middle, panel.width)
+            end, middle = self.view_title(panel.title or "Subpanel", middle, panel.width)
             left = end + 2 * em
             if left + bar + (0.8 + long(text) * SMALL) * em > self.right + 3 * em:
                 left, middle = 0.0, middle + 1.8 * em
@@ -883,7 +883,7 @@ class _Sheet(Paper):
         tables = [(name, rows, column_widths(rows, small)) for name, rows in lists]
         wide = max(34 * em, *(sum(columns) for _, _, columns in tables))
         y = 0.0
-        y = self.title(panel.title or "Back panel", x, y, wide)
+        y = self.title(panel.title or "Subpanel", x, y, wide)
         size = f"{self.size(panel.width)} x {self.size(panel.height)} {panel.units}"
         about = [("Panel", f"{panel.name}, {size}" if panel.name else size)]
         about.append(("Sizes", "inches" if panel.units == "in" else "mm"))

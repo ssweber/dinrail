@@ -231,7 +231,7 @@ class _DoorSheet(Paper):
                 continue
             near = layout.nearest(device)
             free = self.door.depth - deep if near is None or near.free is None else near.free
-            what = name_of(near.other) if near else "the back panel"
+            what = name_of(near.other) if near else "the subpanel"
             left = show(self.door, free) if free > -NEAR else f"hits by {show(self.door, -free)}"
             blind = any(b.device is device and b.free is None for b in layout.behind)
             asked = show(self.door, near.maker) if near and near.maker else ""

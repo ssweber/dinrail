@@ -5,13 +5,13 @@ from xml.etree import ElementTree
 
 import pytest
 
-from dinrail import BackPanel, Door, device, dinrail, duct
+from dinrail import Door, Subpanel, device, dinrail, duct
 from dinrail._pdf import as_pdf
 from dinrail.hardware.generic import Relay
 
 
 def panel(part="PSR-24-120-3", title=""):
-    with BackPanel(width=16, height=20, title=title) as made:
+    with Subpanel(width=16, height=20, title=title) as made:
         duct("1x3")
         with dinrail():
             device("PS1", part=part, label="24 VDC")
@@ -82,7 +82,7 @@ def test_an_error_is_in_the_drawing_and_in_the_findings():
 
 
 def test_a_character_that_the_pdf_lacks_is_a_finding():
-    made = BackPanel(width=16, height=20)
+    made = Subpanel(width=16, height=20)
     with made, dinrail():
         device("R1", part="PSR-24-120-3", label="5 kł")
     assert [f.text for f in made.picture().findings if "PDF" in f.text] == [
@@ -111,7 +111,7 @@ def test_the_whole_pdf_has_the_same_fonts():
 def test_what_the_tables_would_have_said_is_handed_over():
     # The label has no room at six narrow parts, so the sheet has it in its notes.
     narrow = Relay("N", width=0.25, height=2, center=1)
-    with BackPanel(width=16, height=20, notes="Ground the door.") as made, dinrail():
+    with Subpanel(width=16, height=20, notes="Ground the door.") as made, dinrail():
         for i in range(6):
             device(f"R{i}", part=narrow, label=f"Conveyor {i} run")
     picture = made.picture()

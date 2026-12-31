@@ -192,7 +192,7 @@
 <text class="text" x="494.89" y="34.659" font-size="5.531" style="text-anchor: start">normal, smaller to fit</text>
 <text class="error-text" x="450.645" y="46.826" font-size="6.36" style="text-anchor: start">Errors</text>
 <text class="text" x="450.645" y="55.675" font-size="5.531" style="text-anchor: start">-</text>
-<text class="text" x="456.176" y="55.675" font-size="5.531" style="text-anchor: start">The layout doesn&#x27;t fit. It needs a back panel of at least 16.00 x 19.38 in, and this one is 16.00 x</text>
+<text class="text" x="456.176" y="55.675" font-size="5.531" style="text-anchor: start">The layout doesn&#x27;t fit. It needs a subpanel of at least 16.00 x 19.38 in, and this one is 16.00 x</text>
 <text class="text" x="456.176" y="62.865" font-size="5.531" style="text-anchor: start">18.00 in. The tallest row takes 7.00 in, mostly for PS1. The next common size that it fits is 17 x</text>
 <text class="text" x="456.176" y="70.055" font-size="5.531" style="text-anchor: start">21 in, in an enclosure 24 high and 20 wide.</text>
 <text class="head" x="450.645" y="84.711" font-size="6.36" style="text-anchor: start">Less space than recommended</text>

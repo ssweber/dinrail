@@ -8,7 +8,7 @@ from dinrail.hardware.generic import Lock
 
 LATCH = Lock(width=1.2, height=1.2, depth=1, body=(1.2, 3))
 
-with BackPanel(width=17, height=21) as panel:
+with Subpanel(width=17, height=21) as panel:
     duct("1.5x3")
     with dinrail():
         device("CB1", part="GMCB-3D-1")
@@ -32,7 +32,7 @@ door.save_lists("door")
 
 [![The door from the outside, with its cutouts and what is behind it](images/door.svg)](images/door.svg)
 
-`at` is from the left and from the top of the door. `depth` is the room from the back panel to the closed door. The panel is behind the middle of the door, in light gray.
+`at` is from the left and from the top of the door. `depth` is the room from the subpanel to the closed door. The panel is behind the middle of the door, in light gray.
 
 A `Lock` with no `cutout` comes with the enclosure: nothing else can be on it, and it isn't in the lists of holes and parts. `body` is the space that its latch turns in behind the door. For a lock that you add, give the `cutout`.
 

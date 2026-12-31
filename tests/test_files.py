@@ -8,7 +8,7 @@ import sys
 import ezdxf
 import pytest
 
-from dinrail import BackPanel, Door, LayoutError, device, dinrail, duct
+from dinrail import Door, LayoutError, Subpanel, device, dinrail, duct
 from dinrail._draw import scene_of
 from dinrail._dxf import LAYER_OF, as_dxf
 from dinrail._helvetica import width
@@ -21,7 +21,7 @@ def near(value):
 
 
 def pump(label="Main", units="in", width: float = 16, height: float = 20):
-    with BackPanel(width=width, height=height, units=units) as panel:
+    with Subpanel(width=width, height=height, units=units) as panel:
         duct("1.5x3")
         with dinrail():
             device("CB1", part="GMCB-3D-1", label=label)
@@ -253,7 +253,7 @@ def test_a_dxf_is_the_same_in_another_run():
     code = (
         "import hashlib; from dinrail import *; from dinrail._draw import scene_of;"
         "from dinrail._dxf import as_dxf\n"
-        "with BackPanel(width=9, height=9) as p, dinrail(): device('A', part='GMCB-3D-1')\n"
+        "with Subpanel(width=9, height=9) as p, dinrail(): device('A', part='GMCB-3D-1')\n"
         "print(hashlib.sha256(as_dxf(scene_of(p.layout()), 'in')).hexdigest())"
     )
     runs = [

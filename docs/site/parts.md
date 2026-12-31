@@ -10,7 +10,7 @@ MAIN = Breaker("MY-BREAKER", poles=3, width=2.1, height=3.2, center=1.6)
 ICE_CUBE = Relay("MY-RELAY", socket="MY-SOCKET", width=1.1, height=3.1, center=1.4)
 CONTROL = Transformer("MY-TRANSFORMER", units="mm", width=80, height=110)
 
-with BackPanel(width=18, height=14, title="My own parts") as panel:
+with Subpanel(width=18, height=14, title="My own parts") as panel:
     duct("1.5x3")
     with row():
         with dinrail():

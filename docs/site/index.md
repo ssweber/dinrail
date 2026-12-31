@@ -5,7 +5,7 @@ Lay out a control panel in Python, and get a drawing to scale with the cut list.
 ```python
 from dinrail import *
 
-with BackPanel(width=16, height=15, title="First panel") as panel:
+with Subpanel(width=16, height=15, title="First panel") as panel:
     duct("1.5x3")
     with dinrail():
         device("CB1", part="GMCB-3D-1")

@@ -14,7 +14,7 @@ from ._layout import NEAR, Clearance, Finding, Item, Layout, Placed
 from ._lists import between_ends, cut_of
 from ._parts import OnRail, ScrewedDown
 from ._sizes import larger
-from ._tree import UNITS, BackPanel, Box, Device, Door, Duct, Node, Rail, Site, Spacing, X, Y
+from ._tree import UNITS, Box, Device, Door, Duct, Node, Rail, Site, Spacing, Subpanel, X, Y
 
 SLACK = NEAR + 1e-6  # the grid may round NEAR away, so a finding starts just past it
 
@@ -23,19 +23,19 @@ def check(layout: Layout) -> tuple[Finding, ...]:
     return tuple(f for one in CHECKS for f in one(layout))
 
 
-def show(panel: BackPanel | Door, mm: float) -> str:
+def show(panel: Subpanel | Door, mm: float) -> str:
     """A size in the panel's unit, as a finding prints it."""
     # A tie rounds up, on every version of Python: 26.625 may come out of the sums a hair lower.
     value = mm / UNITS[panel.units] + 1e-6
     return f"{value:.2f} in" if panel.units == "in" else f"{value:.1f} mm"
 
 
-def bare(panel: BackPanel | Door, mm: float) -> str:
+def bare(panel: Subpanel | Door, mm: float) -> str:
     """The same, without the unit."""
     return show(panel, mm).split()[0]
 
 
-def _devices(panel: BackPanel) -> Iterator[tuple[Device, Rail | None, Spacing]]:
+def _devices(panel: Subpanel) -> Iterator[tuple[Device, Rail | None, Spacing]]:
     """Each device in the order of the file, with its rail and the spacing that counts for it."""
 
     def visit(node: Node, rail: Rail | None) -> Iterator[tuple[Device, Rail | None, Spacing]]:
@@ -142,7 +142,7 @@ def room(layout: Layout) -> Iterator[Finding]:
                 yield from _one_side(layout.panel, clearance)
 
 
-def _one_side(panel: BackPanel, c: Clearance) -> Iterator[Finding]:
+def _one_side(panel: Subpanel, c: Clearance) -> Iterator[Finding]:
     device, free = c.device, show(panel, c.free + c.outside)
     where = f"{c.where} it" + (", to the edge of the panel" if c.outside else "")
     if c.free < -SLACK:
@@ -255,7 +255,7 @@ def _telling(pair: tuple[Placed, Placed]) -> int:
     )
 
 
-def _named(item: Item, panel: BackPanel, start: bool = True) -> str:
+def _named(item: Item, panel: Subpanel, start: bool = True) -> str:
     if isinstance(item, Device):
         name = item.called
     else:
@@ -312,7 +312,7 @@ def fit(layout: Layout) -> Iterator[Finding]:
     if not wider and not higher:
         return
     text = (
-        f"The layout doesn't fit. It needs a back panel of at least "
+        f"The layout doesn't fit. It needs a subpanel of at least "
         f"{bare(panel, panel.width + wider)} x {show(panel, panel.height + higher)}, "
         f"and this one is {bare(panel, panel.width)} x {show(panel, panel.height)}."
     )

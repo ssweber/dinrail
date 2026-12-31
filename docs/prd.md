@@ -66,7 +66,7 @@ The rules:
 | `Gaps` | the maker's recommendation | CLICK: 3 in to duct |
 | `Spacing` | the shop's preference | 2 in to duct, 1.5 in for terminal blocks |
 
-- `BackPanel(..., spacing="tight")` chooses the spacing, and `dinrail(spacing=...)` changes it for one rail.
+- `Subpanel(..., spacing="tight")` chooses the spacing, and `dinrail(spacing=...)` changes it for one rail.
 - `"normal"` follows the makers, and has 2 in to duct and 1.5 in for terminal blocks where they say nothing.
 - `"tight"` is 1 in to duct for everything. It goes under the makers' recommendations above, below and next to a duct. It keeps their gaps between neighbors on a rail, so a PLC stays away from heat. It is also as far as gaps shrink to fit a panel.
 - `Spacing(duct=1.5, terminals=1)` is a shop's own. It follows the makers unless it has `makers=False`.
@@ -78,7 +78,7 @@ The rules:
 
 The shop marks a panel with a tape, so 8 1/4 in is better than 8.15. The reference sheets do the same: 12.25, 28.88 and 11.88 in are all eighths.
 
-- **Rails and ducts sit on a grid**, of 1/8 in or 1 mm. The room of each item is rounded up to it, so a gap can grow a little, and never shrinks. `BackPanel(grid=...)` changes it, and 0 turns it off. A rail with `at=` stays where you put it.
+- **Rails and ducts sit on a grid**, of 1/8 in or 1 mm. The room of each item is rounded up to it, so a gap can grow a little, and never shrinks. `Subpanel(grid=...)` changes it, and 0 turns it off. A rail with `at=` stays where you put it.
 - **A rail or a duct that ends against something is cut short**, by 1/8 in or 3 mm, so that it drops in. Then its length is rounded down to the grid. `cut_short=` changes it. What touches nothing isn't cut short, and a rail with a `length` has exactly that length.
 - The drawing prints fractions of an inch, and the lists print decimals for a spreadsheet.
 - We know no shop's habit for mm. The 1 mm and 3 mm are a first guess.
@@ -101,7 +101,7 @@ This is a sketch of the first example.
 ```python
 from dinrail import *
 
-with BackPanel(width=28, height=27) as panel:
+with Subpanel(width=28, height=27) as panel:
     with row(grow=1):
         duct("1.5x3")
         with column(grow=1):
@@ -128,8 +128,8 @@ with BackPanel(width=28, height=27) as panel:
 panel.save("panel.svg")
 ```
 
-- `BackPanel` and `Door` are the outer blocks. They are capitalized, as `Sheet` is in ferrule. The blocks and calls inside them are lower case. The name isn't `Panel`, because that is the HMI's screen in pycmore, and because its size is the size of the back panel, not of the enclosure.
-- A back panel stacks its items from top to bottom. `row` and `column` nest as in pycmore.
+- `Subpanel` and `Door` are the outer blocks. They are capitalized, as `Sheet` is in ferrule. The blocks and calls inside them are lower case. `Subpanel` is the word on the drawings of AutomationDirect and most other makers. The name isn't `Panel`, because that is the HMI's screen in pycmore and a test bench in ferrule, and because the size is that of the subpanel, not of the enclosure. Up to 0.3.0, the name was `BackPanel`.
+- A subpanel stacks its items from top to bottom. `row` and `column` nest as in pycmore.
 - `duct` is one word for both directions. The block that it sits in decides: it runs across in a panel or a column, and down in a row. The nesting decides which duct runs the full length and which one butts against it. In most of the reference layouts, the vertical ducts run through and the horizontal ones butt between them, so the examples do the same.
 - `dinrail(type, length=...)` is a rail. The type is its size in mm, because that is how rail is sold, and it is `"35x7.5"` unless you give one. The name isn't `rail`, because `Rail` is a supply line in ferrule.
 - **A rail with no `length` fills the space that it has.** With one, it is cut to that length and starts at the left, or at the top when it is vertical. A length that is too short for its devices is a finding.
@@ -170,19 +170,19 @@ The shop builds from a print, and nobody sees the terminal there. So the sheet i
 - Terminals that are open on one side get one end cover for each group. Its 1.3 mm counts.
 - A part that is screwed to the panel keeps 1/2 in to the duct beside it, or 12 mm. `Spacing(beside=...)` changes it.
 
-## The back panel: margin and bolts
+## The subpanel: margin and bolts
 
-What counts is the usable space. A back panel is smaller than its enclosure, and bolts hold it at the corners. The [NP2424](https://cdn.automationdirect.com/static/drawings/2d/NP2424.pdf) for a 24 x 24 in enclosure is 21 x 21 in. Each of its four 0.56 in holes is centered 0.88 in from both edges.
+What counts is the usable space. A subpanel is smaller than its enclosure, and bolts hold it at the corners. The [NP2424](https://cdn.automationdirect.com/static/drawings/2d/NP2424.pdf) for a 24 x 24 in enclosure is 21 x 21 in. Each of its four 0.56 in holes is centered 0.88 in from both edges.
 
 - **Margin.** Nothing goes within 1 in of the edge, or 25 mm on a panel in mm. `margin=` changes it. The NP2424 has 19 x 19 in of usable space.
 - **Bolts.** The margin doesn't quite clear them: those holes reach 1.16 in from the edge. When dinrail knows where the bolts are, it keeps 0.5 in free around the center of each one, for the nut. A duct that would cover a bolt near its end stops short of it, and the cut list has the shorter length. A rail or a device that covers a bolt is a finding.
-- `BackPanel("NP2424")` takes the size and the bolts from the part data. `BackPanel(width=21, height=21)` has the margin, and no known bolts, so the sheet asks the shop to mark them first. With `bolts=0.88`, dinrail knows them there too.
+- `Subpanel("NP2424")` takes the size and the bolts from the part data. `Subpanel(width=21, height=21)` has the margin, and no known bolts, so the sheet asks the shop to mark them first. With `bolts=0.88`, dinrail knows them there too.
 
 The margin and the 0.5 in are the shop's defaults, to be tuned with use. A small survey supports them: the real Tumbler box and the Precision Digital panel stop their duct short of the corners. The AMC panel runs its duct into them, and doesn't show its bolts.
 
 ## In scope
 
-1. **Back panel**: rails, wire duct and devices, with their tags.
+1. **Subpanel**: rails, wire duct and devices, with their tags.
 2. **Dimensions**: the centerlines of rails and ducts, cut lengths, the gaps between devices, and the holes of the parts that are screwed to the panel. Centerlines and holes are measured from the top left corner of the panel.
 3. **Cut list**: rail and duct by type and length, the parts, and the holes, as CSV files. `panel.save_lists("tumbler")` writes them.
 4. **Door layout**: pushbuttons, lamps and the HMI, with their cutouts. The user gives each one its place, `at=(x, y)`: the center of its cutout, from the top left corner of the door. `door.save_lists("door")` writes the cutouts and the parts.
@@ -307,6 +307,6 @@ A trial on 2026-12-30 showed that this can work, and that it isn't ready:
 
 ## Decided
 
-1. **Units.** A part is always in mm, as makers print it. `BackPanel(..., units="in")` sets the unit of every other number in the file, the drawing and the lists.
+1. **Units.** A part is always in mm, as makers print it. `Subpanel(..., units="in")` sets the unit of every other number in the file, the drawing and the lists.
 2. **Where dimensions start.** At the top left corner of the panel, to the centerline of each rail and duct.
 3. **Holes.** Parts that are screwed to the panel get their holes. A rail or a duct has its centerline and its length, and no screw positions at first.

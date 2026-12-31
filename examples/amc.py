@@ -1,4 +1,4 @@
-"""The back panel of AutomationDirect's motion demo, by its printed positions.
+"""The subpanel of AutomationDirect's motion demo, by its printed positions.
 
 After page 11 of their drawing 22102103, "Main Subpanel Layout". The bus bar CBB1 is left out, since
 dinrail can't place one on the breakers yet, and so is the ground block at the end of X20. For illustration only, not a design to build from.
@@ -9,7 +9,7 @@ from dinrail import *
 DRIVE = "SV2A-2075+SV2-CM-MODTCP"  # a servo drive with its Ethernet module
 LEVELS = "DN-TL14-A"  # a terminal block with three levels
 
-with BackPanel(
+with Subpanel(
     width=33,
     height=39,
     margin=0,
