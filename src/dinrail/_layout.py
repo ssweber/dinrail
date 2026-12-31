@@ -8,7 +8,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Literal
 
-from ._tree import BackPanel, Device, DoorDevice, Duct, Rail, Site, Spacing, X
+from ._tree import Device, DoorDevice, Duct, Rail, Site, Spacing, Subpanel, X
 
 Item = Duct | Rail | Device
 Side = Literal["above", "below", "left", "right"]
@@ -84,7 +84,7 @@ class Finding:
 
 @dataclass(frozen=True)
 class Layout:
-    panel: BackPanel
+    panel: Subpanel
     placed: tuple[Placed, ...]
     clearances: tuple[Clearance, ...] = ()
     over: tuple[float, float] = (0.0, 0.0)  # how much wider and higher the panel should be

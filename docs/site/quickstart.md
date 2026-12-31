@@ -16,7 +16,7 @@ Save this as `pump.py`:
 ```python
 from dinrail import *
 
-with BackPanel(width=16, height=26, title="Pump panel") as panel:
+with Subpanel(width=16, height=26, title="Pump panel") as panel:
     duct("1.5x3")
     with dinrail():
         device("CB1", part="GMCB-3D-1", label="Main")
@@ -33,7 +33,7 @@ panel.save_lists("pump")
 panel.save_sizes("pump-sizes.svg")
 ```
 
-`BackPanel` takes the size of the back panel, not of the enclosure. `spacer()` takes the free space on the rail, so the terminals go to the right end.
+The size is that of the subpanel, which is the plate inside, not of the enclosure. `spacer()` takes the free space on the rail, so the terminals go to the right end.
 
 ## Draw it
 
@@ -76,7 +76,7 @@ The drawing lists each gap that is smaller than its maker recommends.
 Change it to `height=18` and run it again:
 
 ```text
-error: The layout doesn't fit. It needs a back panel of at least 16.00 x 19.38 in, and this one
+error: The layout doesn't fit. It needs a subpanel of at least 16.00 x 19.38 in, and this one
 is 16.00 x 18.00 in. The tallest row takes 7.00 in, mostly for PS1. The next common size that it
 fits is 17 x 21 in, in an enclosure 24 high and 20 wide.
 ```

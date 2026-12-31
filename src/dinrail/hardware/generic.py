@@ -7,7 +7,7 @@ You give the size, because a typical one would be built from. In inches, or with
 
     K = Relay("MY-RELAY", width=1.1, height=3.1, center=1.4)
 
-    with BackPanel(width=20, height=20) as panel:
+    with Subpanel(width=20, height=20) as panel:
         with dinrail():
             device("K1", part=K)
 
@@ -187,7 +187,7 @@ class EthernetSwitch(OnRail):
 
 
 class EndBracket(OnRail):
-    """What holds devices in place. `BackPanel(brackets=)` takes one of these too."""
+    """What holds devices in place. `Subpanel(brackets=)` takes one of these too."""
 
     what = "End bracket"
     bracket = True

@@ -8,7 +8,7 @@ from dataclasses import dataclass, replace
 
 from ._arrange import arrange
 from ._layout import NEAR, Layout
-from ._tree import UNITS, BackPanel
+from ._tree import UNITS, Subpanel
 
 # Height x width of the enclosure. In inches, these are the wall-mount ones with one door that
 # AutomationDirect has the most of in stock (2026-12-30), and the larger ones of its table. Its
@@ -27,7 +27,7 @@ _SMALLER = {"in": (3, 3), "mm": (25, 55)}  # the panel than its enclosure: in he
 
 @dataclass(frozen=True)
 class Common:
-    """An enclosure of a common size and its back panel, in mm."""
+    """An enclosure of a common size and its subpanel, in mm."""
 
     box_height: float
     box_width: float
@@ -48,7 +48,7 @@ def common(units: str, turned: bool = False) -> list[Common]:
     return sorted(set(sizes), key=lambda s: s.height * s.width)
 
 
-def larger(panel: BackPanel, count: int = 2) -> Iterator[tuple[Common, Layout]]:
+def larger(panel: Subpanel, count: int = 2) -> Iterator[tuple[Common, Layout]]:
     """The layout on the next common sizes that it fits on, each larger both ways than the one
     before. They are on their side if the panel is.
     """
@@ -67,7 +67,7 @@ def larger(panel: BackPanel, count: int = 2) -> Iterator[tuple[Common, Layout]]:
             return
 
 
-def on(panel: BackPanel, size: Common) -> Layout:
+def on(panel: Subpanel, size: Common) -> Layout:
     """The same layout on another panel, whose bolts nobody knows."""
     other = copy(panel)
     other.name, other.width, other.height = None, size.width, size.height

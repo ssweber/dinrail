@@ -5,7 +5,7 @@ from dinrail._cli import main
 PANEL = """
 from dinrail import *
 
-with BackPanel(width={width}, height=20) as {name}:
+with Subpanel(width={width}, height=20) as {name}:
     with dinrail():
         device("CB1", part="GMCB-3D-1")
 """
@@ -94,7 +94,7 @@ def test_strict_fails_on_a_warning(write, capsys):
     part = "Relay(width=1, height=3)"  # with no center, the sheet asks to check it
     text = (
         "from dinrail import *\nfrom dinrail.hardware.generic import Relay\n"
-        f'with BackPanel(width=16, height=20) as panel, dinrail():\n    device("K1", part={part})\n'
+        f'with Subpanel(width=16, height=20) as panel, dinrail():\n    device("K1", part={part})\n'
     )
     assert main(["check", write(text)]) == 0
     assert "1 warning" in capsys.readouterr().out
@@ -102,7 +102,7 @@ def test_strict_fails_on_a_warning(write, capsys):
 
 
 def test_a_value_with_no_meaning_has_the_line_and_no_traceback(write, capsys):
-    text = "from dinrail import *\nwith BackPanel(width=16, height=20) as panel:\n    duct('big')\n"
+    text = "from dinrail import *\nwith Subpanel(width=16, height=20) as panel:\n    duct('big')\n"
     file = write(text)
     assert main(["build", file]) == 1
     assert f"{file}:3: error: " in capsys.readouterr().err
@@ -110,7 +110,7 @@ def test_a_value_with_no_meaning_has_the_line_and_no_traceback(write, capsys):
 
 @pytest.mark.parametrize(
     ("text", "said"),
-    [(None, "there is no file"), ("from dinrail import *\n", "no BackPanel or Door with a name")],
+    [(None, "there is no file"), ("from dinrail import *\n", "no Subpanel or Door with a name")],
 )
 def test_nothing_to_draw(write, tmp_path, capsys, text, said):
     file = write(text) if text else str(tmp_path / "none.py")

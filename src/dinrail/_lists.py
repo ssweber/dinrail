@@ -121,7 +121,7 @@ def parts(layout: Layout) -> list[Row]:
         (key[0], count[key], key[1], " ".join(tags.get(key, []))) for key in sorted(count)
     ]
     if layout.panel.name:
-        rows.insert(0, (layout.panel.name, 1, "Back panel", ""))
+        rows.insert(0, (layout.panel.name, 1, "Subpanel", ""))
     return [("part", "count", "what", "tags"), *rows]
 
 

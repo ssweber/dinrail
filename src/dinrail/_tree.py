@@ -1,6 +1,6 @@
 """Collect a layout from its `with` blocks.
 
-`BackPanel`, `row`, `column` and `dinrail` open a block. Every call inside one adds an item to it, in
+`Subpanel`, `row`, `column` and `dinrail` open a block. Every call inside one adds an item to it, in
 order. The result is a plain tree. `_arrange` turns it into positions and `_check` judges them.
 
 Parts keep their own sizes in mm. Every other number is in the panel's unit until it is stored
@@ -180,10 +180,10 @@ T = TypeVar("T", Box, Rail, Duct, Device, Spacer)
 _stack: list[_Block] = []
 
 
-class BackPanel(_Block):
-    """The back panel of an enclosure. Its items stack from top to bottom.
+class Subpanel(_Block):
+    """The subpanel of an enclosure. Its items stack from top to bottom.
 
-    Give the part number of a panel that dinrail knows, such as `BackPanel("NP2424")`, or its
+    Give the part number of a panel that dinrail knows, such as `Subpanel("NP2424")`, or its
     `width` and `height`. `margin` stays free along every edge: 1 in, or 25 mm with `units="mm"`.
     `spacing` is "normal", "tight" or a `Spacing` of your own. On a panel that is too small for it,
     the gaps to the ducts shrink until everything fits, down to 1 in or 25 mm.
@@ -223,7 +223,7 @@ class BackPanel(_Block):
     ) -> None:
         super().__init__(_site())
         if _stack:
-            raise LayoutError("A BackPanel can't be inside another block.")
+            raise LayoutError("A Subpanel can't be inside another block.")
         if units not in UNITS:
             raise LayoutError(f'units must be "in" or "mm", not {units!r}.')
         self.units = units
@@ -237,7 +237,7 @@ class BackPanel(_Block):
             if plate is None:
                 known = ", ".join(PLATES)
                 raise LayoutError(
-                    f"dinrail doesn't know the back panel {part!r}. Give its width and height, "
+                    f"dinrail doesn't know the subpanel {part!r}. Give its width and height, "
                     f"or one of these: {known}."
                 )
             self.width, self.height, self.hole = plate.width, plate.height, plate.hole
@@ -245,7 +245,7 @@ class BackPanel(_Block):
             if bolts is not None:
                 raise LayoutError(f"dinrail knows the bolts of {part}, so leave out `bolts`.")
         elif width is None or height is None:
-            raise LayoutError("A BackPanel needs a part number, or a width and a height.")
+            raise LayoutError("A Subpanel needs a part number, or a width and a height.")
         else:
             self.width = _positive("width", width) * UNITS[units]
             self.height = _positive("height", height) * UNITS[units]
@@ -345,7 +345,7 @@ class Door(_Block):
         *,
         width: float,
         height: float,
-        panel: BackPanel | None = None,
+        panel: Subpanel | None = None,
         depth: float | None = None,
         units: str | None = None,
         title: str = "",
@@ -618,9 +618,9 @@ def _spacing(value: str | Spacing, units: str) -> Spacing:
     )
 
 
-def _panel() -> BackPanel:
-    if not _stack or not isinstance(_stack[0], BackPanel):
-        raise LayoutError("This call belongs inside a `with BackPanel(...):` block.")
+def _panel() -> Subpanel:
+    if not _stack or not isinstance(_stack[0], Subpanel):
+        raise LayoutError("This call belongs inside a `with Subpanel(...):` block.")
     return _stack[0]
 
 
@@ -635,7 +635,7 @@ def _add(node: T) -> T:
         if not isinstance(node, Device | Spacer):
             raise LayoutError("A rail holds only devices and spacers.")
         block.items.append(node)
-    elif isinstance(block, BackPanel):
+    elif isinstance(block, Subpanel):
         block.body.items.append(node)
     elif isinstance(block, Box):
         block.items.append(node)

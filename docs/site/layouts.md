@@ -1,11 +1,11 @@
 # Layouts
 
-A back panel stacks its items from top to bottom. `row()` puts them side by side, and `column()` stacks them again inside a row:
+A subpanel stacks its items from top to bottom. `row()` puts them side by side, and `column()` stacks them again inside a row:
 
 ```python
 from dinrail import *
 
-with BackPanel(width=24, height=24, title="Rows and columns") as panel:
+with Subpanel(width=24, height=24, title="Rows and columns") as panel:
     with row(grow=1):
         duct("1.5x3")
         with column(grow=1):
@@ -47,7 +47,7 @@ dinrail adds the end brackets where there is space: at the ends of a rail and be
 
 ## Spacing
 
-`spacing=` goes on `BackPanel`, or on one `dinrail`:
+`spacing=` goes on `Subpanel`, or on one `dinrail`:
 
 | Spacing | From a device to the duct |
 | --- | --- |
@@ -59,4 +59,4 @@ On a panel that is too small for that, the gaps shrink to fit, down to 1 in.
 
 ## Millimeters
 
-`BackPanel(..., units="mm")` changes the whole layout to mm.
+`Subpanel(..., units="mm")` changes the whole layout to mm.

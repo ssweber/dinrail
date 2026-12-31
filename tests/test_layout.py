@@ -8,9 +8,9 @@ from xml.etree import ElementTree
 import pytest
 
 from dinrail import (
-    BackPanel,
     LayoutError,
     Spacing,
+    Subpanel,
     bracket,
     column,
     device,
@@ -105,7 +105,7 @@ def test_a_power_supply_can_stand_beside_a_plc(tumbler):
 
 @pytest.mark.parametrize("part", ["C0-00AC", "C0-01AC"])
 def test_a_supply_of_the_click_clips_onto_it(part):
-    with BackPanel(width=20, height=20, grid=0) as panel, dinrail():
+    with Subpanel(width=20, height=20, grid=0) as panel, dinrail():
         device("PS1", part=part)
         device("PLC1", part="C0-10DD2E-D")
     layout = panel.layout()
@@ -135,7 +135,7 @@ def changed(old, new):
 
 
 def test_a_panel_that_is_too_small_says_what_it_needs():
-    layout = changed("BackPanel(width=28, height=27", 'BackPanel("NP2424"')
+    layout = changed("Subpanel(width=28, height=27", 'Subpanel("NP2424"')
     (error,) = texts(layout, "error")
     # The smallest gaps are those of the tight spacing, below.
     assert "at least 26.50 x 21.13 in, and this one is 21.00 x 21.00 in" in error
@@ -166,10 +166,10 @@ def test_a_device_added_in_free_space_moves_nothing(tumbler):
 
 
 def test_tight_spacing_saves_room_and_lists_what_it_goes_under():
-    size = "BackPanel(width=28, height=27"
-    layout = changed(size, 'BackPanel(width=10, height=10, spacing="tight"')
+    size = "Subpanel(width=28, height=27"
+    layout = changed(size, 'Subpanel(width=10, height=10, spacing="tight"')
     assert "at least 26.50 x 21.13 in" in texts(layout, "error")[0]
-    layout = changed(size, 'BackPanel(width=27, height=21.5, spacing="tight"')
+    layout = changed(size, 'Subpanel(width=27, height=21.5, spacing="tight"')
     (less,) = [t for t in texts(layout, "info") if "smaller than" in t]
     # Half of the 0.125 that is left is less than a step of the grid, so the rail stays.
     # The rail is 3.625 below the duct, half of the row of T1 on the grid, and the CLICK reaches 44.3.
@@ -182,7 +182,7 @@ def test_tight_spacing_saves_room_and_lists_what_it_goes_under():
 
 
 def one_supply(height, **options):
-    with BackPanel(width=20, height=height, grid=0, **options) as panel:
+    with Subpanel(width=20, height=height, grid=0, **options) as panel:
         duct("1x3")
         with dinrail():
             device("PWS1", part="PSR-24-120-3")
@@ -213,7 +213,7 @@ def test_the_gaps_never_shrink_below_the_tight_spacing():
 
 def test_gaps_stay_when_smaller_ones_do_not_help():
     # The panel is too narrow for the breakers, which touch.
-    with BackPanel(width=5, height=20, grid=0) as panel, dinrail():
+    with Subpanel(width=5, height=20, grid=0) as panel, dinrail():
         for i in range(3):
             device(f"CB{i}", part="GMCB-3D-1")
     layout = panel.layout()
@@ -230,7 +230,7 @@ def test_a_panel_that_is_large_enough_keeps_the_recommended_gaps():
 def test_what_a_part_needs_does_not_shrink():
     # The battery door of the CLICK needs 1.5 in: 4 + 85 mm + 1.5 + 1 = 9.846.
     def layout(height):
-        with BackPanel(width=20, height=height, grid=0) as panel:
+        with Subpanel(width=20, height=height, grid=0) as panel:
             duct("1x3")
             with dinrail():
                 device("PLC1", part="C0-10DD2E-D")
@@ -243,7 +243,7 @@ def test_what_a_part_needs_does_not_shrink():
 
 def test_only_the_direction_that_is_too_small_shrinks():
     # The panel is low, and wide enough for the terminals to keep their 1.5 in to the ducts.
-    with BackPanel(width=20, height=10.9, grid=0) as panel, row(grow=1):
+    with Subpanel(width=20, height=10.9, grid=0) as panel, row(grow=1):
         with column():
             duct("1x3")
             with dinrail():
@@ -259,7 +259,7 @@ def test_only_the_direction_that_is_too_small_shrinks():
 
 
 def test_a_rail_can_have_its_own_spacing():
-    with BackPanel(width=20, height=20, grid=0, spacing="tight") as panel:
+    with Subpanel(width=20, height=20, grid=0, spacing="tight") as panel:
         duct("1x3")
         with dinrail():
             device("CB1", part="GMCB-3D-1")
@@ -272,7 +272,7 @@ def test_a_rail_can_have_its_own_spacing():
 
 
 def test_a_shop_can_have_its_own_spacing_and_keep_the_makers():
-    with BackPanel(width=20, height=20, grid=0, spacing=Spacing(duct=0.5, terminals=0.25)) as panel:
+    with Subpanel(width=20, height=20, grid=0, spacing=Spacing(duct=0.5, terminals=0.25)) as panel:
         for i, part in enumerate(["GMCB-3D-1", "KN-T12GRY", "C0-10DD2E-D"]):
             duct("1x3")
             with dinrail():
@@ -286,7 +286,7 @@ def test_a_shop_can_have_its_own_spacing_and_keep_the_makers():
 
 
 def test_no_spacing_goes_under_what_a_part_needs():
-    with BackPanel(width=20, height=20, grid=0, spacing=Spacing(0, 0, makers=False)) as panel:
+    with Subpanel(width=20, height=20, grid=0, spacing=Spacing(0, 0, makers=False)) as panel:
         duct("1x3")
         with dinrail():
             device("ZL1", part="ZL-RTB20")
@@ -299,7 +299,7 @@ def test_no_spacing_goes_under_what_a_part_needs():
 
 
 def test_a_pin_that_takes_what_a_part_needs_is_an_error():
-    with BackPanel(width=20, height=20, grid=0) as panel:
+    with Subpanel(width=20, height=20, grid=0) as panel:
         duct("1x3")
         with dinrail(at=4):
             device("ZL1", part="ZL-RTB20")
@@ -312,7 +312,7 @@ def test_a_pin_that_takes_what_a_part_needs_is_an_error():
 def test_space_that_nobody_measured_is_mentioned():
     needs = Needs(unmeasured="its lid lifts up")
     breaker = Breaker("MINE", width=2, height=3, center=1.5, needs=needs)
-    with BackPanel(width=20, height=20, grid=0) as panel:
+    with Subpanel(width=20, height=20, grid=0) as panel:
         with dinrail():
             device("X1", part=breaker)
     note = "Check X1 by hand: its lid lifts up, and its size isn't known."
@@ -323,7 +323,7 @@ def test_space_that_nobody_measured_is_mentioned():
 
 
 def test_a_tall_device_with_a_small_gap_can_lose_to_a_short_one_with_a_large_gap():
-    with BackPanel(width=20, height=20, grid=0) as panel:
+    with Subpanel(width=20, height=20, grid=0) as panel:
         duct("1x3")
         with dinrail():
             device("CB1", part="GMCB-3D-1")  # 41.2 + 50.8 = 92.0
@@ -332,7 +332,7 @@ def test_a_tall_device_with_a_small_gap_can_lose_to_a_short_one_with_a_large_gap
 
 
 def test_two_rails_without_a_duct_count_the_gap_once():
-    with BackPanel(width=20, height=20, grid=0) as panel:
+    with Subpanel(width=20, height=20, grid=0) as panel:
         for i in range(2):
             with dinrail():
                 device(f"CB{i}", part="GMCB-3D-1")
@@ -341,7 +341,7 @@ def test_two_rails_without_a_duct_count_the_gap_once():
 
 
 def test_grow_shares_the_room_on_both_sides_of_the_rail():
-    with BackPanel(width=20, height=20, grid=0) as panel:
+    with Subpanel(width=20, height=20, grid=0) as panel:
         duct("1x3")
         with dinrail(grow=1):
             device("CB1", part="GMCB-3D-1")
@@ -351,7 +351,7 @@ def test_grow_shares_the_room_on_both_sides_of_the_rail():
 
 
 def test_a_spacer_on_a_rail_pushes_the_next_device_to_the_end():
-    with BackPanel(width=20, height=20, grid=0) as panel:
+    with Subpanel(width=20, height=20, grid=0) as panel:
         with dinrail():
             device("CB1", part="GMCB-3D-1")
             spacer()
@@ -361,7 +361,7 @@ def test_a_spacer_on_a_rail_pushes_the_next_device_to_the_end():
 
 
 def test_a_rail_fills_unless_it_has_a_length():
-    with BackPanel(width=20, height=20, grid=0) as panel:
+    with Subpanel(width=20, height=20, grid=0) as panel:
         with dinrail():
             device("CB1", part="GMCB-3D-1")
         with dinrail(length=11):
@@ -371,7 +371,7 @@ def test_a_rail_fills_unless_it_has_a_length():
 
 
 def test_a_rail_that_is_too_short_is_an_error():
-    with BackPanel(width=20, height=20, grid=0) as panel:
+    with Subpanel(width=20, height=20, grid=0) as panel:
         with dinrail(length=4):
             device("CB1", part="GMCB-3D-1")
             device("CB2", part="GMCB-3D-1")
@@ -381,7 +381,7 @@ def test_a_rail_that_is_too_short_is_an_error():
 
 
 def test_a_vertical_rail_makes_a_quarter_turn_clockwise():
-    with BackPanel(width=20, height=20, grid=0) as panel:
+    with Subpanel(width=20, height=20, grid=0) as panel:
         with row():
             duct("1x3")
             with dinrail(vertical=True):
@@ -396,7 +396,7 @@ def test_a_vertical_rail_makes_a_quarter_turn_clockwise():
 
 
 def test_a_pinned_rail_stays_and_the_room_goes_above_it():
-    with BackPanel(width=20, height=30, grid=0) as panel:
+    with Subpanel(width=20, height=30, grid=0) as panel:
         duct("1x3")
         with dinrail(at=7):
             device("CB1", part="GMCB-3D-1")
@@ -409,7 +409,7 @@ def test_a_pinned_rail_stays_and_the_room_goes_above_it():
 
 
 def test_a_pinned_rail_that_costs_a_gap_warns_with_both_numbers():
-    with BackPanel(width=20, height=20, grid=0) as panel:
+    with Subpanel(width=20, height=20, grid=0) as panel:
         duct("1x3")
         with dinrail(at=4):
             device("PWS1", part="PSR-24-120-3")
@@ -417,7 +417,7 @@ def test_a_pinned_rail_that_costs_a_gap_warns_with_both_numbers():
     assert lines(layout) == [near(4 * 25.4)]
     assert texts(layout, "error") == ["PWS1 reaches 0.50 in into what is next to it."]
 
-    with BackPanel(width=20, height=20, grid=0) as panel:
+    with Subpanel(width=20, height=20, grid=0) as panel:
         duct("1x3")
         with dinrail(at=6):
             device("PWS1", part="PSR-24-120-3")
@@ -427,7 +427,7 @@ def test_a_pinned_rail_that_costs_a_gap_warns_with_both_numbers():
 
 
 def test_a_panel_in_mm_has_a_margin_in_mm():
-    with BackPanel(width=530, height=530, units="mm") as panel:
+    with Subpanel(width=530, height=530, units="mm") as panel:
         duct("40x60")
     (only,) = ducts(panel.layout())
     assert (only.x, only.y, only.width, only.height) == (near(25), near(25), near(480), near(40))
@@ -440,7 +440,7 @@ def test_a_panel_in_mm_has_a_margin_in_mm():
 def test_rails_and_ducts_land_on_the_grid(units, step):
     size = "1.5x3" if units == "in" else "40x60"
     side = 25 if units == "in" else 635
-    with BackPanel(width=side, height=side, units=units) as panel:
+    with Subpanel(width=side, height=side, units=units) as panel:
         duct(size)
         with dinrail(grow=1):
             device("PWS1", part="PSR-24-120-3")
@@ -456,7 +456,7 @@ def test_rails_and_ducts_land_on_the_grid(units, step):
 
 
 def test_the_grid_never_takes_from_a_gap():
-    with BackPanel(width=20, height=20, grid=0.5) as panel:
+    with Subpanel(width=20, height=20, grid=0.5) as panel:
         duct("1x3")
         with dinrail():
             device("CB1", part="GMCB-3D-1")
@@ -473,7 +473,7 @@ def test_the_grid_never_takes_from_a_gap():
 
 
 def test_a_duct_stops_short_of_the_bolts():
-    with BackPanel("NP2424") as panel:
+    with Subpanel("NP2424") as panel:
         with row(grow=1):
             duct("1.5x3")
             spacer()
@@ -487,7 +487,7 @@ def test_a_duct_stops_short_of_the_bolts():
 
 
 def test_a_rail_on_a_bolt_is_an_error():
-    with BackPanel("NP2424", margin=0) as panel:
+    with Subpanel("NP2424", margin=0) as panel:
         with dinrail(at=1):
             pass
     assert texts(panel.layout(), "error") == [
@@ -500,7 +500,7 @@ def test_a_rail_on_a_bolt_is_an_error():
 
 
 def test_wrong_devices_are_found_and_still_drawn():
-    with BackPanel(width=20, height=20) as panel:
+    with Subpanel(width=20, height=20) as panel:
         with dinrail():
             device("X1", part="NOT-A-PART")
             device("T1", part="PH50MLI")
@@ -517,7 +517,7 @@ def test_wrong_devices_are_found_and_still_drawn():
 
 
 def test_a_finding_names_the_line_of_the_layout_file():
-    with BackPanel(width=20, height=20) as panel:
+    with Subpanel(width=20, height=20) as panel:
         with dinrail():
             device("X1")
     (finding,) = panel.layout().findings
@@ -536,31 +536,31 @@ def test_a_finding_names_the_line_of_the_layout_file():
         lambda: dinrail("32x15"),
         lambda: dinrail(length=0),
         lambda: device("X1", count=0),
-        lambda: BackPanel(width=1, height=1),
+        lambda: Subpanel(width=1, height=1),
         lambda: row(grow=-1),
         lambda: dinrail(spacing="cozy"),
         lambda: dinrail(spacing=Spacing(-1, 1)),
     ],
 )
 def test_a_value_without_a_meaning_is_refused(call):
-    with BackPanel(width=20, height=20):
+    with Subpanel(width=20, height=20):
         with pytest.raises(LayoutError):
             call()
 
 
 def test_calls_outside_a_panel_are_refused():
-    with pytest.raises(LayoutError, match="with BackPanel"):
+    with pytest.raises(LayoutError, match="with Subpanel"):
         duct("1x3")
-    with pytest.raises(LayoutError, match="doesn't know the back panel"):
-        BackPanel("NP0000")
+    with pytest.raises(LayoutError, match="doesn't know the subpanel"):
+        Subpanel("NP0000")
 
 
 def test_an_error_in_a_layout_file_closes_its_blocks():
     with pytest.raises(ZeroDivisionError):
-        with BackPanel(width=20, height=20):
+        with Subpanel(width=20, height=20):
             with row():
                 _ = 1 / 0
-    with BackPanel(width=20, height=20):
+    with Subpanel(width=20, height=20):
         pass
 
 
@@ -590,7 +590,7 @@ def tags_of(panel):
 
 
 def test_brackets_go_beside_a_space_and_where_you_put_them():
-    with BackPanel(width=20, height=20) as panel, dinrail():
+    with Subpanel(width=20, height=20) as panel, dinrail():
         device("CB1", part="GMCB-3D-1")
         bracket()
         device("TB1", part="KN-T12GRY", count=4)
@@ -610,7 +610,7 @@ def test_brackets_go_beside_a_space_and_where_you_put_them():
 
 
 def test_a_bracket_that_you_place_yourself_is_not_doubled():
-    with BackPanel(width=20, height=20) as panel, dinrail():
+    with Subpanel(width=20, height=20) as panel, dinrail():
         device("EB1", part="KN-EB3")
         device("TB1", part="KN-T12GRY", count=4)
         device("EB2", part="KN-EB3")
@@ -619,7 +619,7 @@ def test_a_bracket_that_you_place_yourself_is_not_doubled():
 
 def fitted(*parts, **options):
     """What is on a rail with these parts, where a number is a spacer and "|" a bracket."""
-    with BackPanel(width=36, height=20, **options) as panel, dinrail():
+    with Subpanel(width=36, height=20, **options) as panel, dinrail():
         for i, part in enumerate(parts):
             if part == "|":
                 bracket()
@@ -670,19 +670,19 @@ def test_a_bracket_does_not_hide_a_hot_neighbor():
 
 def test_a_bracket_belongs_on_a_rail():
     with pytest.raises(LayoutError, match="clips onto a rail"):
-        with BackPanel(width=20, height=20):
+        with Subpanel(width=20, height=20):
             bracket()
 
 
 def test_end_brackets_can_be_left_out():
-    with BackPanel(width=20, height=20, brackets=False) as panel, dinrail():
+    with Subpanel(width=20, height=20, brackets=False) as panel, dinrail():
         device("TB1", part="KN-T12GRY", count=4)
     assert tags_of(panel) == ["TB1"]
 
 
 def test_a_bracket_asks_for_no_space_above_or_below():
     def height(brackets):
-        with BackPanel(width=20, height=20, brackets=brackets) as panel:
+        with Subpanel(width=20, height=20, brackets=brackets) as panel:
             duct("1x3")
             with dinrail():
                 device("TB1", part="KN-T12GRY", count=4)
@@ -696,7 +696,7 @@ def test_a_bracket_asks_for_no_space_above_or_below():
     ("spacing", "gap"), [("normal", 0.5), ("tight", 0.5), (Spacing(2, 1, beside=1), 1)]
 )
 def test_a_screwed_down_part_keeps_room_to_the_duct_beside_it(spacing, gap):
-    with BackPanel(width=20, height=20, spacing=spacing, grid=0) as panel:
+    with Subpanel(width=20, height=20, spacing=spacing, grid=0) as panel:
         with row(grow=1):
             with dinrail():
                 device("CB1", part="GMCB-3D-1")
@@ -710,7 +710,7 @@ def test_a_screwed_down_part_keeps_room_to_the_duct_beside_it(spacing, gap):
 
 
 def test_a_duct_can_be_pinned_by_its_centerline():
-    with BackPanel(width=20, height=30) as panel:
+    with Subpanel(width=20, height=30) as panel:
         duct("1x3")
         with dinrail(at=7):
             device("CB1", part="GMCB-3D-1")
@@ -732,7 +732,7 @@ def test_a_duct_can_be_pinned_by_its_centerline():
 
 
 def test_free_space_before_a_pinned_duct_belongs_to_the_rail():
-    with BackPanel(width=20, height=30) as panel:
+    with Subpanel(width=20, height=30) as panel:
         duct("1x3")
         with dinrail(at=8):
             device("CB1", part="GMCB-3D-1")
@@ -743,7 +743,7 @@ def test_free_space_before_a_pinned_duct_belongs_to_the_rail():
 
 
 def test_a_pinned_duct_squeezes_the_rail_before_it_and_says_so():
-    with BackPanel(width=20, height=30) as panel:
+    with Subpanel(width=20, height=30) as panel:
         duct("1x3")
         with dinrail():
             device("CB1", part="GMCB-3D-1")
@@ -755,7 +755,7 @@ def test_a_pinned_duct_squeezes_the_rail_before_it_and_says_so():
 
 
 def test_ducts_that_are_pinned_on_top_of_each_other_are_an_error():
-    with BackPanel(width=20, height=30) as panel:
+    with Subpanel(width=20, height=30) as panel:
         duct("2x3", at=5)
         duct("2x3", at=6.5)
     (error,) = texts(panel.layout(), "error")
@@ -765,7 +765,7 @@ def test_ducts_that_are_pinned_on_top_of_each_other_are_an_error():
 
 
 def test_a_duct_in_a_row_is_pinned_from_the_left():
-    with BackPanel(width=30, height=20) as panel, row(grow=1):
+    with Subpanel(width=30, height=20) as panel, row(grow=1):
         duct("1x3")
         with dinrail():
             device("CB1", part="GMCB-3D-1")
@@ -786,21 +786,21 @@ def test_a_rail_can_leave_out_its_brackets_or_ask_for_them():
         (True, None, ["|", "D0", "|"]),
         (False, None, ["D0"]),
     ):
-        with BackPanel(width=20, height=20, brackets=panel_has) as panel:
+        with Subpanel(width=20, height=20, brackets=panel_has) as panel:
             with dinrail(brackets=rail_has):
                 device("D0", part=BREAKER)
         assert tags_of(panel) == tags
 
 
 def test_a_bracket_by_hand_stays_on_a_rail_without_the_others():
-    with BackPanel(width=20, height=20) as panel, dinrail(brackets=False):
+    with Subpanel(width=20, height=20) as panel, dinrail(brackets=False):
         device("D0", part=BREAKER)
         bracket()
     assert tags_of(panel) == ["D0", "|"]
 
 
 def test_spacers_put_groups_at_the_left_in_the_middle_and_at_the_right():
-    with BackPanel(width=20, height=20, grid=0) as panel, dinrail():
+    with Subpanel(width=20, height=20, grid=0) as panel, dinrail():
         device("A", part=BREAKER)
         spacer()
         device("B", part=BREAKER)
@@ -826,7 +826,7 @@ def test_modules_that_lock_together_have_no_gap_and_no_bracket():
 
 
 def test_a_part_on_the_panel_keeps_its_makers_gaps():
-    with BackPanel(width=40, height=30, grid=0) as panel:
+    with Subpanel(width=40, height=30, grid=0) as panel:
         duct("1x3")
         with row():
             duct("1x3")
@@ -842,7 +842,7 @@ def test_a_part_on_the_panel_keeps_its_makers_gaps():
 
 
 def test_a_tight_spacing_says_what_a_part_on_the_panel_loses():
-    with BackPanel(width=40, height=30, spacing="tight") as panel:
+    with Subpanel(width=40, height=30, spacing="tight") as panel:
         duct("1x3")
         with row():
             duct("1x3")
@@ -863,7 +863,7 @@ def test_the_end_bracket_can_be_another_one():
     (rail,) = [p.item for p in panel.layout().placed if p.line is not None]
     assert [d.name for d in rail.devices if d.bracket] == ["DN-EB35"] * 3
     with pytest.raises(LayoutError, match="an end bracket"):
-        BackPanel(width=20, height=20, brackets=BREAKER)
+        Subpanel(width=20, height=20, brackets=BREAKER)
 
 
 def test_the_amc_example_has_no_errors():
@@ -893,7 +893,7 @@ def test_a_rail_that_reaches_into_a_pinned_one_is_an_error():
     # The first rail gets no more than what is above the pin. A part of 1.5 + 1.5 has its rail at
     # 1 + 1.5 or lower, so it ends at 4 or lower. The pinned one starts at 5 - 1.5 = 3.5.
     part = Relay(width=1, height=3, center=1.5)
-    with BackPanel(width=12, height=20) as panel:
+    with Subpanel(width=12, height=20) as panel:
         with dinrail():
             device("A", part=part)
         with dinrail(at=5):
@@ -906,7 +906,7 @@ def test_a_rail_that_reaches_into_a_pinned_one_is_an_error():
 def test_a_vertical_rail_that_reaches_into_a_pinned_one_is_an_error():
     # Five parts of 1 in end at 1 + 5 or lower. The pinned rail has its part from 3.5 to 6.5.
     part = Relay(width=1, height=3, center=1.5)
-    with BackPanel(width=5, height=20) as panel:
+    with Subpanel(width=5, height=20) as panel:
         with dinrail(vertical=True):
             device("A", part=part, count=5)
         with dinrail(at=5):
@@ -916,7 +916,7 @@ def test_a_vertical_rail_that_reaches_into_a_pinned_one_is_an_error():
 
 def test_what_a_gap_already_says_is_not_said_twice():
     part = Relay(width=1, height=3, center=1.5)
-    with BackPanel(width=12, height=20) as panel:
+    with Subpanel(width=12, height=20) as panel:
         with dinrail(at=5):
             device("A", part=part)
         duct("1x3", at=6)
@@ -927,7 +927,7 @@ def test_what_a_gap_already_says_is_not_said_twice():
 
 def test_a_rail_pinned_at_the_edge_is_an_error():
     # 35 mm wide, so half of it is outside.
-    with BackPanel(width=12, height=20) as panel, dinrail(vertical=True, at=12):
+    with Subpanel(width=12, height=20) as panel, dinrail(vertical=True, at=12):
         pass
     assert errors_of(panel) == ["The rail at 12 is over the edge of the panel."]
 
@@ -935,10 +935,10 @@ def test_a_rail_pinned_at_the_edge_is_an_error():
 @pytest.mark.parametrize("bad", [float("nan"), float("inf"), "20", True])
 def test_what_is_not_a_number_is_said_at_its_line(bad):
     with pytest.raises(LayoutError, match="width must be a number"):
-        BackPanel(width=bad, height=20)
+        Subpanel(width=bad, height=20)
     with (
         pytest.raises(LayoutError, match="at must be a number"),
-        BackPanel(width=20, height=20),
+        Subpanel(width=20, height=20),
         dinrail(at=bad),
     ):
         pass
@@ -947,7 +947,7 @@ def test_what_is_not_a_number_is_said_at_its_line(bad):
 def test_a_count_is_a_whole_number():
     with (
         pytest.raises(LayoutError, match="count must be a whole number"),
-        BackPanel(width=20, height=20),
+        Subpanel(width=20, height=20),
         dinrail(),
     ):
         device("TB1", part="KN-T12GRY", count=2.5)  # ty: ignore[invalid-argument-type]
@@ -965,7 +965,7 @@ def warnings_of(panel):
 def test_a_pin_that_takes_the_gap_of_the_rail_before_it_is_said():
     # A is 2 from the edge, with the margin of 1 in it, so it ends at 2 + 3 = 5. B starts at
     # 7.5 - 1.5 = 6. That leaves 1 of the 2.
-    with BackPanel(width=12, height=30, spacing="normal") as panel:
+    with Subpanel(width=12, height=30, spacing="normal") as panel:
         with dinrail():
             device("A", part=Relay(**TWO))
         with dinrail(at=7.5):
@@ -979,7 +979,7 @@ def test_a_pin_that_takes_the_gap_of_the_rail_before_it_is_said():
 
 def test_two_pins_give_the_real_distance_and_what_each_part_needs():
     # A ends at 3.5 + 1.5 = 5, and B starts at 6.6 - 1.5 = 5.1.
-    with BackPanel(width=12, height=20) as panel:
+    with Subpanel(width=12, height=20) as panel:
         with dinrail(at=3.5):
             device("A", part=Relay(**TWO))
         with dinrail(at=6.6):
@@ -992,7 +992,7 @@ def test_two_pins_give_the_real_distance_and_what_each_part_needs():
 
 def test_two_pinned_rails_that_overlap_name_both():
     # A ends at 6.5, and B starts at 4.5.
-    with BackPanel(width=12, height=20) as panel:
+    with Subpanel(width=12, height=20) as panel:
         with dinrail(at=5):
             device("A", part=Relay(**TWO))
         with dinrail(at=6):
@@ -1003,7 +1003,7 @@ def test_two_pinned_rails_that_overlap_name_both():
 
 def test_the_distance_between_vertical_rails_counts_too():
     # Turned, A is 2 from the left edge and ends at 2 + 3 = 5. B starts at 8 - 1.5 = 6.5.
-    with BackPanel(width=30, height=12) as panel, row():
+    with Subpanel(width=30, height=12) as panel, row():
         with dinrail(vertical=True):
             device("A", part=Relay(**TWO))
         with dinrail(vertical=True, at=8):
@@ -1014,7 +1014,7 @@ def test_the_distance_between_vertical_rails_counts_too():
 
 def test_parts_that_do_not_face_each_other_have_no_such_gap():
     # B is far to the right of A, so nothing is above it.
-    with BackPanel(width=30, height=30) as panel:
+    with Subpanel(width=30, height=30) as panel:
         with dinrail():
             device("A", part=Relay(**TWO))
         with dinrail(at=7.5):
@@ -1024,7 +1024,7 @@ def test_parts_that_do_not_face_each_other_have_no_such_gap():
 
 
 def test_a_duct_with_no_length_is_an_error():
-    with BackPanel(width=20, height=20) as panel:
+    with Subpanel(width=20, height=20) as panel:
         with row():
             duct("1x3")
             spacer()
@@ -1035,7 +1035,7 @@ def test_a_duct_with_no_length_is_an_error():
 
 
 def test_the_advice_for_it_works():
-    with BackPanel(width=20, height=20) as panel:
+    with Subpanel(width=20, height=20) as panel:
         with row(grow=1):
             duct("1x3")
             spacer()
@@ -1046,7 +1046,7 @@ def test_the_advice_for_it_works():
 
 def test_a_pin_above_an_earlier_rail_has_a_real_distance_too():
     # B ends at 8 + 1.5 = 9.5, and A starts at 12 - 1.5 = 10.5, though A comes first in the file.
-    with BackPanel(width=20, height=30) as panel:
+    with Subpanel(width=20, height=30) as panel:
         with dinrail(at=12):
             device("A", part=Relay(**TWO))
         with column(), dinrail(at=8):
@@ -1062,7 +1062,7 @@ def test_end_brackets_have_no_gap_of_their_own_between_two_rails():
         gaps = Gaps(above=gap, below=gap)
         return Relay(width=1, height=height, center=height / 2, gaps=gaps)
 
-    with BackPanel(width=20, height=30) as panel:
+    with Subpanel(width=20, height=30) as panel:
         with dinrail(at=4):
             device("A", part=part(3, 0.5))
         with dinrail(at=7.6):
@@ -1076,7 +1076,7 @@ def test_the_gap_of_the_other_maker_is_not_the_shops():
     # A ends at 4 + 1.5 = 5.5, and B starts at 8 - 1.5 = 6.5. Only B asks for something: 4 above it.
     quiet = Relay(width=1, height=3, center=1.5, gaps=Gaps(above=0, below=0))
     loud = Relay(width=1, height=3, center=1.5, gaps=Gaps(above=4))
-    with BackPanel(width=20, height=30) as panel:
+    with Subpanel(width=20, height=30) as panel:
         with dinrail(at=4):
             device("A", part=quiet)
         with dinrail(at=8):
@@ -1090,7 +1090,7 @@ def test_what_a_part_needs_next_to_one_that_is_screwed_down_is_an_error():
     # DRV is 2 from the edge of the panel, so it ends at 2 + 6 = 8. B starts at 9.7 - 1.5 = 8.2.
     drive = Drive(width=4, height=6, holes=((1, 1),), hole=0.2, gaps=Gaps(above=2, below=2))
     needs = Needs(above=1, why="its plug")
-    with BackPanel(width=20, height=30) as panel:
+    with Subpanel(width=20, height=30) as panel:
         device("DRV", part=drive)
         with dinrail(at=9.7):
             spacer()
@@ -1104,7 +1104,7 @@ def test_what_a_part_needs_next_to_one_that_is_screwed_down_is_an_error():
 def test_a_device_with_nothing_across_from_it_has_no_gap_to_the_next_rail():
     # A ends at 4.5 + 1.5 = 6. B starts at 9 - 3 = 6, but far to the right of A.
     needs = Needs(below=1, why="its clip")
-    with BackPanel(width=24, height=30) as panel:
+    with Subpanel(width=24, height=30) as panel:
         with dinrail(at=4.5):
             device("A", part=Relay(**TWO, needs=needs))
         with dinrail(at=9):
@@ -1115,7 +1115,7 @@ def test_a_device_with_nothing_across_from_it_has_no_gap_to_the_next_rail():
 
 def test_an_empty_row_does_not_hide_the_duct_after_it():
     # A ends where the duct starts, and asks for 2.
-    with BackPanel(width=24, height=30) as panel:
+    with Subpanel(width=24, height=30) as panel:
         with dinrail():
             device("A", part=Relay(**TWO))
         with row():
@@ -1128,7 +1128,7 @@ def test_an_empty_row_does_not_hide_the_duct_after_it():
 
 def test_a_duct_after_a_pin_that_is_out_of_order_is_as_far_as_it_is():
     # A ends at 9.9 + 1.5 = 11.4. The duct is pinned at 12, by its start or by its middle.
-    with BackPanel(width=20, height=30) as panel:
+    with Subpanel(width=20, height=30) as panel:
         duct("1x3", at=12)
         with column(), dinrail(at=9.9):
             device("A", part=Relay(**TWO, needs=Needs(below=1, why="its clip")))

@@ -8,7 +8,7 @@ from typing import Any
 import pytest
 
 import dinrail.hardware.automationdirect as shop
-from dinrail import BackPanel, LayoutError, bracket, device, dinrail, duct, row, spacer
+from dinrail import LayoutError, Subpanel, bracket, device, dinrail, duct, row, spacer
 from dinrail._draw import scene_of
 from dinrail._lists import parts
 from dinrail._looks import LOOKS, turned
@@ -37,7 +37,7 @@ SIZE: dict[str, Any] = {"width": 1, "height": 2, "center": 1}
 
 
 def laid_out(*some, **options):
-    with BackPanel(width=20, height=20, grid=0, **options) as panel, dinrail():
+    with Subpanel(width=20, height=20, grid=0, **options) as panel, dinrail():
         for i, part in enumerate(some):
             device(f"D{i}", part=part)
     return panel.layout()
@@ -84,7 +84,7 @@ def test_a_part_keeps_its_own_unit_on_any_panel():
     for part in (inches, mm):
         sizes = (part.width, part.above, part.below, part.needs.above, part.gaps.beside)
         assert sizes == pytest.approx((25.4, 25.4, 25.4, 25.4, 12.7))
-    with BackPanel(width=500, height=500, units="mm") as panel, dinrail():
+    with Subpanel(width=500, height=500, units="mm") as panel, dinrail():
         device("K1", part=inches)
     assert spot(panel.layout(), "K1").width == pytest.approx(25.4)
 
@@ -117,7 +117,7 @@ def test_parts_with_no_number_yet_are_counted_by_what_they_are():
 
 
 def test_a_relay_is_listed_with_its_socket():
-    with BackPanel(width=20, height=20, brackets=False) as panel, dinrail():
+    with Subpanel(width=20, height=20, brackets=False) as panel, dinrail():
         device("CR1", part="782-2C-24D")
         device("CR2", part="782-2C-120A")
         device("CR3", part=Relay("MINE", **SIZE, socket="BASE"), count=2)
@@ -132,18 +132,18 @@ def test_a_relay_is_listed_with_its_socket():
 def test_a_cover_and_an_end_bracket_of_your_own():
     block = Terminal("TB", width=0.25, height=2, center=1, cover=Cover("END", 0.1))
     mine = EndBracket("EB", width=0.5, height=2, center=1)
-    with BackPanel(width=20, height=20, brackets=mine) as panel, dinrail():
+    with Subpanel(width=20, height=20, brackets=mine) as panel, dinrail():
         device("TB1", part=block, count=4)
     layout = panel.layout()
     assert spot(layout, "TB1").width == pytest.approx((4 * 0.25 + 0.1) * 25.4)
     assert ("EB", 2, "End bracket", "") in parts(layout)
     with pytest.raises(LayoutError, match="an end bracket"):
-        BackPanel(width=20, height=20, brackets=block)
+        Subpanel(width=20, height=20, brackets=block)
 
 
 def test_holes_are_in_the_unit_of_the_part():
     four = [(0.5, 0.5), (3, 0.5), (0.5, 3.5), (3, 3.5)]
-    with BackPanel(width=20, height=20) as panel, row():
+    with Subpanel(width=20, height=20) as panel, row():
         device("T1", part=Transformer(width=3.5, height=4, holes=four, hole=(0.22, 0.4)))
         device("X1", part=ScrewedDown(width=2, height=2))
     texts = words(panel.layout())
@@ -185,7 +185,7 @@ def test_the_example_of_the_readme_runs(tmp_path, monkeypatch):
 
 
 def test_a_duct_keeps_its_distance_to_a_part_of_your_own():
-    with BackPanel(width=20, height=20, grid=0) as panel:
+    with Subpanel(width=20, height=20, grid=0) as panel:
         duct("1x3")
         with dinrail():
             device("K1", part=Relay(width=1, height=3, center=1.25, gaps=Gaps(above=3, below=1)))
@@ -261,7 +261,7 @@ SAFETY = Relay(
 
 def ends_on(*items):
     """Where each device starts and ends on one rail, in mm. A number is a spacer, in inches."""
-    with BackPanel(width=20, height=12, grid=0) as panel, dinrail():
+    with Subpanel(width=20, height=12, grid=0) as panel, dinrail():
         for i, item in enumerate(items):
             if item == "bracket":
                 bracket()
@@ -307,7 +307,7 @@ def test_two_parts_that_need_space_share_it():
 def test_a_gap_to_the_edge_counts_the_margin():
     # The supply asks for 3.15 in above it. Its top is 63.5 mm above the rail, and the rail is at
     # 5 in: that leaves 2.5 in to the edge of the panel, with the 1 in of the margin.
-    with BackPanel(width=21, height=10) as panel, dinrail(at=5):
+    with Subpanel(width=21, height=10) as panel, dinrail(at=5):
         device("PS1", part="PSR-24-120-3")
     layout = panel.layout()
     (warning,) = [f.text for f in layout.findings if f.level == "warning"]

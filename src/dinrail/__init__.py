@@ -3,10 +3,10 @@
 from importlib.metadata import version
 
 from ._tree import (
-    BackPanel,
     Door,
     LayoutError,
     Spacing,
+    Subpanel,
     bracket,
     column,
     device,
@@ -19,7 +19,7 @@ from ._tree import (
 __version__ = version("dinrail")
 
 __all__ = [
-    "BackPanel",
+    "Subpanel",
     "Door",
     "LayoutError",
     "Spacing",

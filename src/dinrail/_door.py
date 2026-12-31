@@ -46,7 +46,7 @@ class DoorLayout:
 
 def name_of(placed: Placed | None) -> str:
     if placed is None:
-        return "the back panel"
+        return "the subpanel"
     item = placed.item
     if isinstance(item, Device):
         return item.tag or "an end bracket"

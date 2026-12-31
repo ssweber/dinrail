@@ -5,7 +5,7 @@ from typing import Any
 
 import pytest
 
-from dinrail import BackPanel, Door, LayoutError, device, dinrail, duct
+from dinrail import Door, LayoutError, Subpanel, device, dinrail, duct
 from dinrail._door import cutouts, door_parts
 from dinrail._draw_door import scene_of_door
 from dinrail._scene import Circle, Rect, Text
@@ -21,7 +21,7 @@ def near(value):
 def panel_with(*parts, width=20, height=10):
     """A panel with its rail through the middle, and the parts from its left edge."""
     with (
-        BackPanel(width=width, height=height, margin=0, grid=0, brackets=False) as panel,
+        Subpanel(width=width, height=height, margin=0, grid=0, brackets=False) as panel,
         dinrail(at=height / 2),
     ):
         for i, part in enumerate(parts):
@@ -75,7 +75,7 @@ def test_a_device_can_hit_the_bare_panel():
     # The SOLO is 80 deep, which is 3.15 in, and there is nothing at the top of the panel.
     solo = ("SL4848-RR-D", (10, 1.5))
     (error,) = texts(door_with(panel_with(), 3, TC1=solo), "error")
-    assert error == "TC1 hits the back panel when the door closes. It needs 0.15 in more."
+    assert error == "TC1 hits the subpanel when the door closes. It needs 0.15 in more."
     layout = door_with(panel_with(), 4, TC1=solo)
     assert not layout.findings
     assert layout.nearest(layout.door.devices[0]).free == near(4 * 25.4 - 80)
@@ -90,7 +90,7 @@ def test_the_panel_is_centered_behind_the_door():
 
 
 def test_the_height_of_the_rail_and_of_a_duct_count():
-    panel = BackPanel(width=20, height=10, margin=0, grid=0)
+    panel = Subpanel(width=20, height=10, margin=0, grid=0)
     with panel:
         duct("1x3")
         with dinrail("35x15"):
@@ -104,7 +104,7 @@ def test_the_height_of_the_rail_and_of_a_duct_count():
 
 
 def test_a_part_on_the_panel_reaches_from_the_panel():
-    with BackPanel(width=20, height=10, margin=0) as panel:
+    with Subpanel(width=20, height=10, margin=0) as panel:
         device("T1", part=ScrewedDown(width=20, height=10, depth=4))
     layout = door_with(panel, 6, PB1=(PushButton(width=1, height=1, cutout=0.9, depth=1.5), (5, 5)))
     assert layout.nearest(layout.door.devices[0]).free == near(0.5 * 25.4)
@@ -219,7 +219,7 @@ def in_door(**options):
 
 
 def on_panel(**options):
-    with BackPanel(width=20, height=20), dinrail():
+    with Subpanel(width=20, height=20), dinrail():
         device("X1", **options)
 
 
@@ -246,7 +246,7 @@ def test_a_value_with_no_meaning_says_what_is_wrong(make, match):
 
 
 def test_only_a_device_goes_in_a_door():
-    with pytest.raises(LayoutError, match="inside a `with BackPanel"), Door(width=9, height=9):
+    with pytest.raises(LayoutError, match="inside a `with Subpanel"), Door(width=9, height=9):
         duct("1x3")
 
 

@@ -7,7 +7,7 @@ from xml.etree import ElementTree
 
 import pytest
 
-from dinrail import BackPanel, LayoutError, column, device, dinrail, duct, row, spacer
+from dinrail import LayoutError, Subpanel, column, device, dinrail, duct, row, spacer
 from dinrail._draw import scene_of, sizes_of
 from dinrail._helvetica import width
 from dinrail._lists import cuts, holes, number, parts
@@ -85,7 +85,7 @@ def test_the_lists_are_written_as_csv(panel, tmp_path):
 
 
 def test_a_shortened_duct_says_where_it_starts_and_how_long_it_is():
-    with BackPanel("NP2424") as small:
+    with Subpanel("NP2424") as small:
         with row(grow=1):
             duct("1.5x3")
             spacer()
@@ -93,11 +93,11 @@ def test_a_shortened_duct_says_where_it_starts_and_how_long_it_is():
     # The bolts keep 1.38 free, so 1.5 at each end of 21.
     assert "1.5x3 duct, cut 18, starts at 1 1/2" in words(layout)
     assert cuts(layout)[1:] == [("duct", "1.5x3", "18", "in", 1)]
-    assert ("NP2424", 1, "Back panel", "") in parts(layout)
+    assert ("NP2424", 1, "Subpanel", "") in parts(layout)
 
 
 def test_a_panel_in_mm_is_dimensioned_in_mm():
-    with BackPanel(width=530, height=530, units="mm") as metric:
+    with Subpanel(width=530, height=530, units="mm") as metric:
         duct("40x60")
     layout = metric.layout()
     texts = words(layout)
@@ -115,7 +115,7 @@ def test_a_panel_in_mm_is_dimensioned_in_mm():
     ],
 )
 def test_what_fits_between_two_ducts_is_cut_short(options, cut):
-    with BackPanel(width=20, height=20, **options) as panel:
+    with Subpanel(width=20, height=20, **options) as panel:
         with row(grow=1):
             duct("1x3")
             with column():
@@ -130,7 +130,7 @@ def test_what_fits_between_two_ducts_is_cut_short(options, cut):
 
 
 def test_dimensions_that_are_close_do_not_overlap():
-    with BackPanel(width=20, height=20) as close:
+    with Subpanel(width=20, height=20) as close:
         with row():
             with column(grow=1):
                 duct("0.1x3")
@@ -146,7 +146,7 @@ def test_dimensions_that_are_close_do_not_overlap():
 
 
 def test_the_drawing_marks_only_the_device_that_a_finding_is_about():
-    with BackPanel(width=20, height=20) as panel, dinrail():
+    with Subpanel(width=20, height=20) as panel, dinrail():
         for name in ("GMCB-3D-1", "NOPE", "GMCB-3D-1"):
             device(name, part=name)  # three devices from one line of the file
     svg = as_svg(scene_of(panel.layout()))
@@ -155,7 +155,7 @@ def test_the_drawing_marks_only_the_device_that_a_finding_is_about():
 
 
 def test_a_finding_names_its_devices_and_its_clearances():
-    with BackPanel(width=20, height=20, spacing="tight") as panel:
+    with Subpanel(width=20, height=20, spacing="tight") as panel:
         duct("1x3")
         with dinrail():
             device("PWS1", part="PSR-24-120-3")
@@ -178,7 +178,7 @@ def drawn(panel):
 
 
 def test_a_layout_that_does_not_fit_says_so_and_has_nothing_to_build_from():
-    with BackPanel(width=10, height=6) as low:
+    with Subpanel(width=10, height=6) as low:
         duct("2x3")
         with dinrail():
             device("CB1", part="GMCB-3D-1")
@@ -198,7 +198,7 @@ def test_an_error_and_a_warning_have_a_banner():
         ("NOPE", None, "DO NOT BUILD. 1 error, listed at the right.", "error-banner"),
         ("PSR-24-120-3", 6, LOW_ONE, "warning-banner"),
     ):
-        with BackPanel(width=20, height=20) as panel:
+        with Subpanel(width=20, height=20) as panel:
             duct("1x3")
             with dinrail(at=at):
                 device("X1", part=part)
@@ -213,7 +213,7 @@ def test_a_good_layout_has_no_banner(panel):
 
 
 def test_a_tight_gap_shows_what_there_is_and_what_there_should_be():
-    with BackPanel(width=20, height=20) as panel:
+    with Subpanel(width=20, height=20) as panel:
         duct("1x3")
         with dinrail(at=6):
             device("PWS1", part="PSR-24-120-3")
@@ -223,7 +223,7 @@ def test_a_tight_gap_shows_what_there_is_and_what_there_should_be():
 
 def test_gaps_that_are_small_by_choice_or_to_fit_have_a_table_and_no_banner():
     for height, spacing in ((20, "tight"), (12, "normal")):
-        with BackPanel(width=20, height=height, spacing=spacing) as panel:
+        with Subpanel(width=20, height=height, spacing=spacing) as panel:
             duct("1x3")
             with dinrail():
                 device("PWS1", part="PSR-24-120-3")
@@ -238,7 +238,7 @@ def test_gaps_that_are_small_by_choice_or_to_fit_have_a_table_and_no_banner():
 
 
 def sizes(**options):
-    with BackPanel(**options) as panel:
+    with Subpanel(**options) as panel:
         duct("1x3")
         with dinrail():
             device("CB1", part="GMCB-3D-1")
@@ -276,7 +276,7 @@ def test_the_next_sizes_say_how_much_the_gaps_shrink():
 
 
 def test_a_cut_piece_is_drawn_at_its_length_in_the_middle_of_its_opening():
-    with BackPanel(width=20, height=20) as panel:
+    with Subpanel(width=20, height=20) as panel:
         with row(grow=1):
             duct("1x3")
             with column(grow=1):
@@ -291,7 +291,7 @@ def test_a_cut_piece_is_drawn_at_its_length_in_the_middle_of_its_opening():
 
 
 def test_the_gaps_between_devices_are_dimensioned():
-    with BackPanel(width=20, height=20) as panel, dinrail():
+    with Subpanel(width=20, height=20) as panel, dinrail():
         device("CB1", part="GMCB-3D-1")
         device("CB2", part="GMCB-3D-1")
         spacer(1.25)
@@ -305,7 +305,7 @@ def test_the_gaps_between_devices_are_dimensioned():
 
 
 def test_the_title_block_prints_what_is_stated():
-    with BackPanel(width=20, height=20, title="Dryer", drawing="E-104", date="May 4") as panel:
+    with Subpanel(width=20, height=20, title="Dryer", drawing="E-104", date="May 4") as panel:
         duct("1x3")
     texts, _ = drawn(panel)
     assert {"Dryer", "Drawing", "E-104", "Date", "May 4", "20 x 20 in"} <= set(texts)
@@ -313,7 +313,7 @@ def test_the_title_block_prints_what_is_stated():
 
 
 def test_slim_devices_side_by_side_keep_their_tags_apart():
-    with BackPanel(width=20, height=20) as panel, dinrail():
+    with Subpanel(width=20, height=20) as panel, dinrail():
         for i in range(3):
             device(f"K{i}", part="KPR-SCE-24VACDC-1")
     tags = [t for t in scene_of(panel.layout()).shapes if isinstance(t, Text) and t.style == "tag"]
@@ -321,7 +321,7 @@ def test_slim_devices_side_by_side_keep_their_tags_apart():
 
 
 def test_the_sheet_never_prints_a_folder():
-    with BackPanel(width=20, height=20) as panel, dinrail():
+    with Subpanel(width=20, height=20) as panel, dinrail():
         device("CB1", part="GMCB-3D-1")
         device("CB1", part="GMCB-3D-1")
     text = " ".join(drawn(panel)[0])
@@ -345,7 +345,7 @@ def numbers(panel, left, right, *, turned=False):
 
 def columns(*rails):
     """A panel with this many rails in each of its columns, with duct around them all."""
-    with BackPanel(width=36, height=36) as panel, row(grow=1):
+    with Subpanel(width=36, height=36) as panel, row(grow=1):
         duct("1x3")
         for count in rails:
             with column(grow=1):
@@ -387,7 +387,7 @@ def test_a_column_in_the_middle_has_its_numbers_at_its_own_start():
 
 
 def test_ducts_in_a_lower_row_have_their_numbers_at_the_bottom():
-    with BackPanel(width=36, height=36) as panel:
+    with Subpanel(width=36, height=36) as panel:
         duct("1x3")
         for left in (10, 20):
             with row(grow=1):
@@ -414,39 +414,39 @@ def test_the_space_that_a_part_needs_is_drawn_with_the_reason(panel):
 
 
 def test_the_notes_are_what_you_write_and_what_someone_has_to_do():
-    with BackPanel(width=20, height=20, notes=["Leave the left duct open."]) as panel:
+    with Subpanel(width=20, height=20, notes=["Leave the left duct open."]) as panel:
         duct("1x3")
     texts, _ = drawn(panel)
     notes = [t for t in texts[texts.index("Notes") + 1 :] if t != "-"]
     assert notes[0] == "Leave the left duct open."
     assert notes[1].startswith("Mark the panel's bolts first.")
-    with BackPanel("NP2424") as known:
+    with Subpanel("NP2424") as known:
         duct("1x3")
     assert "Notes" not in drawn(known)[0]
 
 
 def test_a_panel_of_your_own_can_have_bolts():
-    with BackPanel(width=21, height=21, bolts=0.88) as panel, row(grow=1):
+    with Subpanel(width=21, height=21, bolts=0.88) as panel, row(grow=1):
         duct("1.5x3")
         spacer()
     # The same as the NP2424, whose bolts dinrail knows.
     assert cuts(panel.layout())[1:] == [("duct", "1.5x3", "18", "in", 1)]
     assert "Notes" not in drawn(panel)[0]
     with pytest.raises(LayoutError, match="knows the bolts"):
-        BackPanel("NP2424", bolts=1)
+        Subpanel("NP2424", bolts=1)
 
 
 @pytest.mark.parametrize(
     ("inches", "text"), [(28.59, "28 9/16"), (3.0, "3"), (0.72, "3/4"), (26.96875, "27")]
 )
 def test_every_size_in_inches_is_a_fraction(inches, text):
-    with BackPanel(width=20, height=20) as panel:
+    with Subpanel(width=20, height=20) as panel:
         pass
     assert number(panel.layout(), inches * 25.4) == text
 
 
 def labeled(part, label, **options):
-    with BackPanel(width=20, height=20) as panel, dinrail():
+    with Subpanel(width=20, height=20) as panel, dinrail():
         device("X1", part=part, label=label, **options)
         device("X2", part="GMCB-3D-1")
     shapes = scene_of(panel.layout()).shapes
@@ -470,7 +470,7 @@ def test_a_label_with_no_room_is_never_lost():
 
 def test_parts_in_a_row_share_the_number_of_their_top():
     drive = "SV2A-2075+SV2-CM-MODTCP"
-    with BackPanel(width=40, height=20) as panel, row():
+    with Subpanel(width=40, height=20) as panel, row():
         for i in range(1, 4):
             device(f"DRV{i}", part=drive)
     texts = words(panel.layout())
@@ -479,7 +479,7 @@ def test_parts_in_a_row_share_the_number_of_their_top():
 
 
 def test_the_length_of_a_rail_is_below_its_devices():
-    with BackPanel(width=48, height=30) as panel, row(grow=1):
+    with Subpanel(width=48, height=30) as panel, row(grow=1):
         for i in range(2):
             with column(grow=1):
                 with dinrail(at=8 + i):
@@ -494,7 +494,7 @@ def test_the_length_of_a_rail_is_below_its_devices():
 
 def test_equal_parts_have_equal_holes_on_the_sheet():
     drive = "SV2A-2075+SV2-CM-MODTCP"
-    with BackPanel(width=40, height=20) as panel, row():
+    with Subpanel(width=40, height=20) as panel, row():
         for i in range(1, 5):
             device(f"DRV{i}", part=drive)
         device("T1", part="PH50MLI")
@@ -506,7 +506,7 @@ def test_equal_parts_have_equal_holes_on_the_sheet():
 
 
 def test_the_arrows_of_a_gap_end_at_the_devices_and_miss_the_brackets():
-    with BackPanel(width=20, height=20) as panel, dinrail():
+    with Subpanel(width=20, height=20) as panel, dinrail():
         device("CB1", part="GMCB-3D-1")
         spacer(3)
         device("CB2", part="GMCB-3D-1")
@@ -523,7 +523,7 @@ def test_the_arrows_of_a_gap_end_at_the_devices_and_miss_the_brackets():
 
 
 def test_a_reason_to_keep_a_space_free_is_never_lost():
-    with BackPanel(width=20, height=20, spacing="tight") as panel:
+    with Subpanel(width=20, height=20, spacing="tight") as panel:
         duct("1x3")
         with dinrail():
             device("PLC1", part="C0-10DD2E-D")
@@ -533,7 +533,7 @@ def test_a_reason_to_keep_a_space_free_is_never_lost():
 
 
 def test_less_space_than_recommended_is_a_table():
-    with BackPanel(width=20, height=20, spacing="tight") as panel:
+    with Subpanel(width=20, height=20, spacing="tight") as panel:
         duct("1x3")
         with dinrail():
             device("PWS1", part="PSR-24-120-3")
@@ -547,7 +547,7 @@ def test_less_space_than_recommended_is_a_table():
 
 @pytest.mark.parametrize(("options", "count"), [({"length": 16}, 1), ({"grow": 1}, 0)])
 def test_a_rail_as_long_as_its_opening_is_a_warning(options, count):
-    with BackPanel(width=20, height=20) as panel, row():
+    with Subpanel(width=20, height=20) as panel, row():
         duct("1x3")
         with dinrail(**options):
             device("CB1", part="GMCB-3D-1")
@@ -557,7 +557,7 @@ def test_a_rail_as_long_as_its_opening_is_a_warning(options, count):
 
 
 def test_the_white_around_a_tag_never_cuts_an_outline():
-    with BackPanel(width=20, height=20) as panel, dinrail():
+    with Subpanel(width=20, height=20) as panel, dinrail():
         device("K1", part=Relay(width=2, height=3, center=1.5, look=""))
         device("TB1", part="KN-T12GRY", count=6)
     layout = panel.layout()
@@ -594,7 +594,7 @@ def test_without_tables_only_the_panel_and_its_dimensions_are_left(panel):
 
 @pytest.mark.parametrize("width, height", [(8, 30), (12, 12), (30, 12)])
 def test_a_drawing_alone_holds_all_its_texts_and_its_banner(width, height):
-    with BackPanel(width=width, height=height) as panel, dinrail():
+    with Subpanel(width=width, height=height) as panel, dinrail():
         device("X1", part="NOPE")
         device("PS1", part="PSR-24-120-3", count=3)
     scene = scene_of(panel.layout(), tables=False)
@@ -622,7 +622,7 @@ def test_the_styles_of_an_svg_stay_inside_it(panel, tmp_path):
 @pytest.mark.parametrize("inches", [15, 28, 72])
 def test_the_pens_and_the_texts_have_one_size_on_paper(inches):
     """What a print shows is the size in mm over the size of the panel."""
-    with BackPanel(width=inches, height=inches) as panel:
+    with Subpanel(width=inches, height=inches) as panel:
         duct("1.5x3")
         with dinrail():
             device("CB1", part="GMCB-3D-1")
@@ -645,19 +645,19 @@ def test_only_what_is_wrong_has_a_color(panel):
         return {c for c in used if len(thirds[c]) > 1}  # a gray has as much red, green and blue
 
     assert colors(scene_of(panel.layout())) == set()
-    with BackPanel(width=16, height=20) as wrong, dinrail():
+    with Subpanel(width=16, height=20) as wrong, dinrail():
         device("X1", part="NOPE")
     assert colors(scene_of(wrong.layout())) == {"c00000"}
 
 
 def test_an_svg_holds_no_character_that_xml_forbids():
-    with BackPanel(width=20, height=20, title="Pump\x07 1") as panel:
+    with Subpanel(width=20, height=20, title="Pump\x07 1") as panel:
         pass
     assert "Pump\ufffd 1" in words(panel.layout())
 
 
 def test_a_long_title_stays_on_the_sheet():
-    with BackPanel(width=20, height=20, title="Pump station number four, north side " * 3) as panel:
+    with Subpanel(width=20, height=20, title="Pump station number four, north side " * 3) as panel:
         pass
     scene = scene_of(panel.layout())
     lines = [s for s in scene.shapes if isinstance(s, Text) and s.style == "head" and s.size > 10]
@@ -667,7 +667,7 @@ def test_a_long_title_stays_on_the_sheet():
 
 @pytest.mark.parametrize("title", ["\n", "\t", "X" * 90])
 def test_an_odd_title_is_drawn(title):
-    with BackPanel(width=9, height=9, title=title) as panel:
+    with Subpanel(width=9, height=9, title=title) as panel:
         pass
     scene = scene_of(panel.layout())
     ends = [text_box(t)[2] for t in scene.shapes if isinstance(t, Text) and t.style == "head"]
