@@ -188,7 +188,7 @@ def _less(layout: DoorLayout) -> Iterator[Finding]:
     ]
     if each:
         text = f"Some room is less than the makers recommend: {'; '.join(each)}."
-        yield Finding("info", text, door.site)
+        yield Finding("info", text, door.site, small=True)
 
 
 def unknown(layout: DoorLayout) -> list[str]:

@@ -303,7 +303,7 @@ def less(layout: Layout) -> Iterator[Finding]:
         why = "To fit this panel, some" if layout.shrunk else "Some"
         text = f"{why} gaps are smaller than their makers recommend: {each}."
         about = tuple(c for some in under.values() for c in some)
-        yield Finding("info", text, panel.site, clearances=about)
+        yield Finding("info", text, panel.site, clearances=about, small=True)
 
 
 def fit(layout: Layout) -> Iterator[Finding]:

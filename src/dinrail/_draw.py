@@ -14,6 +14,7 @@ printed to fit the paper. Color is only for what is wrong.
 from __future__ import annotations
 
 from collections import Counter
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from typing import Literal
 
@@ -68,11 +69,16 @@ def alone_of(layout: Layout) -> tuple[Scene, tuple[str, ...]]:
     return sheet.draw(tables=False), tuple(sheet.own_notes())
 
 
-def table_of(layout: Layout) -> Scene:
-    """What the sheet has beside the panel, with texts of the same size as on the panel."""
+def table_of(layout: Layout, drawn: Sequence[Layout]) -> Scene:
+    """What the sheet has beside the panel, with texts of the same size as on the panel. Its notes have
+    each label that has no room on one of the `drawn` panels.
+    """
     sheet = _Sheet(layout)
-    sheet.draw(tables=False)  # so that it knows which labels have no room there
-    sheet.out.clear()
+    for one in drawn:
+        beside = _Sheet(one)
+        beside.draw(tables=False)
+        sheet.unplaced += [d for d in beside.unplaced if d not in sheet.unplaced]
+        sheet.kept += [text for text in beside.kept if text not in sheet.kept]
     sheet.tables(0.0, 0.0)
     return sheet.alone()
 
@@ -740,7 +746,9 @@ class _Sheet(Paper):
     def low_clearances(self) -> None:
         """Where a device has less free space than it should, with both numbers."""
         spots = {p.item: p for p in self.layout.placed}
+        wrong = [c for f in self.findings("error") for c in f.clearances]
         for c in self.low:
+            style = "wrong" if c in wrong else "low"
             p = spots[c.device]
             free = max(0.0, c.free + c.outside)
             x, y = p.x + p.width / 2, p.y + p.height / 2
@@ -750,7 +758,7 @@ class _Sheet(Paper):
                 "to the left of": ((p.x - free, y), (p.x, y)),
                 "to the right of": ((p.x + p.width, y), (p.x + p.width + free, y)),
             }[c.where]
-            self.span("low", *ends)
+            self.span(style, *ends)
             x, y = (ends[0][0] + ends[1][0]) / 2, (ends[0][1] + ends[1][1]) / 2
             upright = x == p.x + p.width / 2
             panel = self.layout.panel  # as the finding prints them
@@ -761,17 +769,17 @@ class _Sheet(Paper):
                 # Two lines would hide the arrow, so one line goes beside it.
                 box = (x + 0.5 * small, y - small / 2, x + 0.5 * small + wide, y + small / 2)
                 if self.is_free(box, p):
-                    self.masked(Text("low-size", box[0], y, one, small, "start"))
+                    self.masked(Text(f"{style}-size", box[0], y, one, small, "start"))
                     continue
             if not upright and free < long(text[1], bold=True) * small + small:
                 size = min(small, 0.9 * free)
-                self.masked(Text("low-size", x, y, one, size, turned=True))
+                self.masked(Text(f"{style}-size", x, y, one, size, turned=True))
                 continue
             across = p.width if upright else free
             size = min(small, across / max(long(t, bold=True) for t in text))
             self.masked(
-                Text("low-size", x, y - 0.55 * size, text[0], size),
-                Text("low-size", x, y + 0.55 * size, text[1], size),
+                Text(f"{style}-size", x, y - 0.55 * size, text[0], size),
+                Text(f"{style}-size", x, y + 0.55 * size, text[1], size),
             )
 
     @property

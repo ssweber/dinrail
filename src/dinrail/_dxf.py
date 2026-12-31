@@ -33,7 +33,13 @@ LAYERS: dict[str, tuple[int, tuple[str, ...]]] = {
     "DETAILS": (9, ("look", "look-front")),
     "KEEP_CLEAR": (8, ("keep", "latch")),
     "BEHIND": (9, ("behind", "behind-tag")),
-    "DIMENSIONS": (BLUE, ("dim", "arrow", "size", "origin", "low", "low-arrow", "low-size")),
+    "DIMENSIONS": (
+        BLUE,
+        (
+            *("dim", "arrow", "size", "origin", "low", "low-arrow", "low-size"),
+            *("wrong", "wrong-arrow", "wrong-size"),
+        ),
+    ),
     "TAGS": (7, ("tag", "detail", "narrow")),
     "SHEET": (
         7,
@@ -47,6 +53,7 @@ HIDDEN = ("paper", "mask", "mask-duct")  # these are fills alone
 RED, ORANGE = 1, 30
 COLORS = {
     **{"error-text": RED, "error-banner": RED, "banner-text": RED, "outside": RED},
+    **{"wrong": RED, "wrong-arrow": RED, "wrong-size": RED},
     **{"warning-banner": ORANGE, "low": ORANGE, "low-arrow": ORANGE, "low-size": ORANGE},
 }
 MARK_COLORS = {"error": RED, "warning": ORANGE}

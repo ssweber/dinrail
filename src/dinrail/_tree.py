@@ -25,9 +25,10 @@ from .hardware import END_BRACKET, PARTS
 if TYPE_CHECKING:
     from ._door import DoorLayout
     from ._layout import Finding, Layout
-    from ._picture import Picture, Table
+    from ._picture import BlockView, Picture, Table
     from ._scene import Scene
 
+AnyLayout = TypeVar("AnyLayout", "Layout", "DoorLayout")
 X, Y = 0, 1
 MARGIN = {"in": 1.0, "mm": 25.0}
 GRID = {"in": 1 / 8, "mm": 1.0}
@@ -286,30 +287,44 @@ class Subpanel(_Block):
         layout = arrange(self)
         return replace(layout, findings=check(layout))
 
-    def save(self, path: str | Path, *, tables: bool = True) -> Layout:
+    def __call__(self, *, warnings: bool = True) -> Subpanel | BlockView:
+        """The panel to show in another tool: in a sheet of ferrule, `show=[panel(warnings=False)]` leaves
+        out its warnings and the notes on small gaps. An error is always shown.
+        """
+        return self if warnings else self._quiet
+
+    @cached_property
+    def _quiet(self) -> BlockView:
+        from ._picture import BlockView
+
+        return BlockView(lambda: self.picture(warnings=False), self.table.quiet)
+
+    def save(self, path: str | Path, *, tables: bool = True, warnings: bool = True) -> Layout:
         """Write the drawing, print the findings, and return the layout. The end of the name picks the
         format: .svg, .pdf or .dxf. `tables=False` writes only the panel and its dimensions, to put
-        in another document.
+        in another document. `warnings=False` leaves out the warnings and the notes on small gaps, but
+        never an error.
         """
         from ._draw import alone_of, scene_of
         from ._files import write
         from ._picture import left_out
 
         layout = self.layout()
-        scene, notes = (scene_of(layout), ()) if tables else alone_of(layout)
+        shown = _shown(layout, warnings)
+        scene, notes = (scene_of(shown), ()) if tables else alone_of(shown)
         write(scene, path, self.units)
-        for finding in (*layout.findings, *left_out(notes, self.site)):
+        for finding in (*shown.findings, *left_out(notes, self.site)):
             print(finding, file=sys.stderr)
         return layout
 
-    def picture(self) -> Picture:
+    def picture(self, *, warnings: bool = True) -> Picture:
         """Return the panel and its dimensions as finished SVG and PDF, for another tool to place on
         a page of its own, such as ferrule. It writes and prints nothing.
         """
         from ._draw import alone_of
         from ._picture import picture_of
 
-        layout = self.layout()
+        layout = _shown(self.layout(), warnings)
         scene, notes = alone_of(layout)
         return picture_of(scene, layout.findings, notes, self.site)
 
@@ -321,9 +336,11 @@ class Subpanel(_Block):
         from ._draw import table_of
         from ._picture import Table
 
-        def drawn() -> tuple[Scene, tuple[Finding, ...]]:
+        def drawn(warnings: bool) -> tuple[Scene, tuple[Finding, ...]]:
             layout = self.layout()
-            return table_of(layout), layout.findings
+            shown = _shown(layout, warnings)
+            # The panel beside it may be the one with the warnings, or the one without.
+            return table_of(shown, (layout, _shown(layout, False))), shown.findings
 
         return Table(drawn, self.site)
 
@@ -402,29 +419,43 @@ class Door(_Block):
 
         return arrange_door(self)
 
-    def save(self, path: str | Path, *, tables: bool = True) -> DoorLayout:
+    def __call__(self, *, warnings: bool = True) -> Door | BlockView:
+        """The door to show in another tool: in a sheet of ferrule, `show=[door(warnings=False)]` leaves
+        out its warnings and the notes on small gaps. An error is always shown.
+        """
+        return self if warnings else self._quiet
+
+    @cached_property
+    def _quiet(self) -> BlockView:
+        from ._picture import BlockView
+
+        return BlockView(lambda: self.picture(warnings=False), self.table.quiet)
+
+    def save(self, path: str | Path, *, tables: bool = True, warnings: bool = True) -> DoorLayout:
         """Write the drawing as .svg, .pdf or .dxf, print the findings, and return the layout.
         `tables=False` writes only the door and its dimensions, to put in another document.
+        `warnings=False` leaves out the warnings and the notes on small gaps, but never an error.
         """
         from ._draw_door import scene_of_door
         from ._files import write
         from ._picture import left_out
 
         layout = self.layout()
-        write(scene_of_door(layout, tables), path, self.units)
+        shown = _shown(layout, warnings)
+        write(scene_of_door(shown, tables), path, self.units)
         lost = () if tables else left_out(self.notes, self.site)
-        for finding in (*layout.findings, *lost):
+        for finding in (*shown.findings, *lost):
             print(finding, file=sys.stderr)
         return layout
 
-    def picture(self) -> Picture:
+    def picture(self, *, warnings: bool = True) -> Picture:
         """Return the door and its dimensions as finished SVG and PDF, for another tool to place on
         a page of its own, such as ferrule. It writes and prints nothing.
         """
         from ._draw_door import alone_of_door
         from ._picture import picture_of
 
-        layout = self.layout()
+        layout = _shown(self.layout(), warnings)
         scene = alone_of_door(layout)
         return picture_of(scene, layout.findings, self.notes, self.site)
 
@@ -436,8 +467,8 @@ class Door(_Block):
         from ._draw_door import table_of_door
         from ._picture import Table
 
-        def drawn() -> tuple[Scene, tuple[Finding, ...]]:
-            layout = self.layout()
+        def drawn(warnings: bool) -> tuple[Scene, tuple[Finding, ...]]:
+            layout = _shown(self.layout(), warnings)
             return table_of_door(layout), layout.findings
 
         return Table(drawn, self.site)
@@ -689,6 +720,16 @@ def _size(what: str, text: str, example: str) -> tuple[float, float]:
     if not match or not all(float(n) for n in match.groups()):
         raise LayoutError(f'{what} needs a width and a height, such as "{example}", not {text!r}.')
     return float(match[1]), float(match[2])
+
+
+def _shown(layout: AnyLayout, warnings: bool) -> AnyLayout:
+    """The layout with the findings to show. Without `warnings`, those are the errors, and the notes
+    that aren't about small gaps.
+    """
+    if warnings:
+        return layout
+    kept = tuple(f for f in layout.findings if f.level != "warning" and not f.small)
+    return replace(layout, findings=kept)
 
 
 def _positive(name: str, value: float) -> float:
