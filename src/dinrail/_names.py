@@ -112,7 +112,9 @@ def _one_size(row: list[Placed], em: float) -> dict[Device, _Flat]:
     out: dict[Device, _Flat] = {}
     for p, flat in most.items():
         assert isinstance(p.item, Device)
-        if flat.size >= share or _upright(p, p.item, em)[0] <= flat.size:
+        size, small = _upright(p, p.item, em)
+        loses = bool(p.item.label) and flat.label and not small  # turned, it has no room for that
+        if flat.size >= share or size <= flat.size or loses:
             out[p.item] = replace(flat, size=min(share, flat.size))
     return out
 

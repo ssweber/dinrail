@@ -63,14 +63,14 @@ class Paper:
         self.out += texts
 
     def ordered(self) -> list[Shape]:
-        """The shapes with every text on top, and the marks of the holes right below them, so that no
+        """The shapes with every text on top, and the holes to drill or cut right below them, so that no
         rectangle hides one. The tags of what is behind a door stay behind it.
         """
 
         def level(shape: Shape) -> int:
             if isinstance(shape, Text) and shape.style != "behind-tag":
                 return 2
-            return 1 if shape.style == "hole" else 0
+            return 1 if shape.style in ("hole", "cutout", "cutout-center") else 0
 
         return sorted(self.out, key=level)
 

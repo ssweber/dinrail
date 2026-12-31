@@ -268,6 +268,22 @@ def test_a_label_with_no_room_does_not_turn_the_name():
     assert found["A1"].size == found["A2"].size and found["A1"].y == found["A2"].y
 
 
+def test_a_name_is_not_turned_if_that_loses_its_label():
+    found = names(("A1", "RS4N-DE", ""), ("K1", "RS4N-DE", "Main supply to the drives"))
+    assert not found["K1"].turned
+    assert found["K1"].size < found["A1"].size
+
+
+def test_the_name_of_a_button_never_hides_the_cutout_below_it():
+    with Door(width=36, height=36) as door:
+        device("PB1", part="GCX1100", at=(5, 4), label="Start the conveyor")
+        device("PB2", part="GCX1100", at=(5, 6), label="Stop")
+    shapes = alone_of_door(door.layout()).shapes
+    cut = [i for i, s in enumerate(shapes) if getattr(s, "style", "").startswith("cutout")]
+    assert len(cut) == 6  # a circle and a cross for each
+    assert min(cut) > max(i for i, s in enumerate(shapes) if getattr(s, "style", "") == "mask")
+
+
 @pytest.mark.parametrize("size, count, least", [(60, 16, 0.4), (72, 16, 0.35), (84, 24, 0.45)])
 def test_a_small_name_on_a_vertical_rail_is_the_larger_of_its_two_forms(size, count, least):
     with Subpanel(width=size, height=size) as panel, dinrail(vertical=True):

@@ -77,28 +77,16 @@
 <circle class="look-front" cx="457.2" cy="506.171" r="3.962"/>
 <rect class="device" x="193.55" y="82.85" width="120.9" height="88.3"/>
 <rect class="look-front" x="202.38" y="91.68" width="103.24" height="70.64"/>
-<rect class="cutout" x="202.95" y="91.95" width="102.1" height="70.1"/>
-<line class="cutout-center" x1="249.084" y1="127" x2="258.916" y2="127"/>
-<line class="cutout-center" x1="254" y1="122.084" x2="254" y2="131.916"/>
 <rect class="device" x="96.65" y="382.4" width="48" height="48"/>
 <rect class="look-front" x="103.85" y="389.12" width="33.6" height="22.08"/>
 <rect class="look" x="101.93" y="418.88" width="7.2" height="5.28" rx="1"/>
 <rect class="look" x="112.01" y="418.88" width="7.2" height="5.28" rx="1"/>
 <rect class="look" x="122.09" y="418.88" width="7.2" height="5.28" rx="1"/>
 <rect class="look" x="132.17" y="418.88" width="7.2" height="5.28" rx="1"/>
-<rect class="cutout" x="98.15" y="383.9" width="45" height="45"/>
-<line class="cutout-center" x1="115.734" y1="406.4" x2="125.566" y2="406.4"/>
-<line class="cutout-center" x1="120.65" y1="401.484" x2="120.65" y2="411.316"/>
 <circle class="device" cx="203.2" cy="406.4" r="14.75"/>
 <circle class="look-front" cx="203.2" cy="406.4" r="11.8"/>
-<circle class="cutout" cx="203.2" cy="406.4" r="11.25"/>
-<line class="cutout-center" x1="198.284" y1="406.4" x2="208.116" y2="406.4"/>
-<line class="cutout-center" x1="203.2" y1="401.484" x2="203.2" y2="411.316"/>
 <circle class="device" cx="279.4" cy="406.4" r="20"/>
 <circle class="look-front" cx="279.4" cy="406.4" r="16"/>
-<circle class="cutout" cx="279.4" cy="406.4" r="11.25"/>
-<line class="cutout-center" x1="274.484" y1="406.4" x2="284.316" y2="406.4"/>
-<line class="cutout-center" x1="279.4" y1="401.484" x2="279.4" y2="411.316"/>
 <rect class="mask" x="442.337" y="122.051" width="29.725" height="9.242"/>
 <rect class="mask" x="442.337" y="528.451" width="29.725" height="9.242"/>
 <rect class="mask" x="242.905" y="176.361" width="22.191" height="9.242"/>
@@ -149,6 +137,18 @@
 <line class="grid" x1="599.247" y1="357.715" x2="599.247" y2="441.29"/>
 <line class="grid" x1="626.446" y1="357.715" x2="626.446" y2="441.29"/>
 <line class="grid" x1="696.27" y1="357.715" x2="696.27" y2="441.29"/>
+<rect class="cutout" x="202.95" y="91.95" width="102.1" height="70.1"/>
+<line class="cutout-center" x1="249.084" y1="127" x2="258.916" y2="127"/>
+<line class="cutout-center" x1="254" y1="122.084" x2="254" y2="131.916"/>
+<rect class="cutout" x="98.15" y="383.9" width="45" height="45"/>
+<line class="cutout-center" x1="115.734" y1="406.4" x2="125.566" y2="406.4"/>
+<line class="cutout-center" x1="120.65" y1="401.484" x2="120.65" y2="411.316"/>
+<circle class="cutout" cx="203.2" cy="406.4" r="11.25"/>
+<line class="cutout-center" x1="198.284" y1="406.4" x2="208.116" y2="406.4"/>
+<line class="cutout-center" x1="203.2" y1="401.484" x2="203.2" y2="411.316"/>
+<circle class="cutout" cx="279.4" cy="406.4" r="11.25"/>
+<line class="cutout-center" x1="274.484" y1="406.4" x2="284.316" y2="406.4"/>
+<line class="cutout-center" x1="279.4" y1="401.484" x2="279.4" y2="411.316"/>
 <text class="size" x="120.65" y="-22.123" font-size="8.938">4 3/4</text>
 <text class="size" x="203.2" y="-22.123" font-size="8.938">8</text>
 <text class="size" x="254" y="-22.123" font-size="8.938">10</text>
