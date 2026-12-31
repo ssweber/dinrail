@@ -26,7 +26,8 @@ class Style:
         return replace(self, width=self.width * em, dash=tuple(d * em for d in self.dash))
 
 
-# The pens of ferrule, whose tags are 8 points: 1.08, 0.72 and 0.48 points, and a thinner one.
+# With a tag at 8 points, they are the pens of ferrule: 1.08, 0.72 and 0.48 points, and a thinner one.
+# They grow with the text, as in larger print.
 THICK, LINE, THIN, HAIR = 0.135, 0.09, 0.06, 0.045
 BLACK, GRAY, FAINT, WHITE = "#000", "#8a8a8a", "#c8c8c8", "#fff"
 RED, ORANGE = "#c00000", "#b45000"  # only for what is wrong
@@ -112,7 +113,7 @@ class Text:
     anchor: Literal["start", "middle", "end"] = "middle"
     turned: bool = False  # a quarter turn, to read from the bottom up
     halo: bool = False  # hides the lines around the letters
-    over: str = "paper"  # the style whose fill the halo has
+    over: str = "paper"  # the style of what it belongs on, whose fill the halo has
 
 
 HALO = 0.62  # the width of the line around the letters, as a share of their size

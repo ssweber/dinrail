@@ -294,13 +294,14 @@ class Subpanel(_Block):
     def picture(self, text: float | None = None) -> Picture:
         """Return the panel and its dimensions as finished SVG and PDF, for another tool to place on
         a page of its own, such as ferrule. It writes and prints nothing. With `text`, the texts grow
-        until a tag is that many mm high at full size, or until something would break.
+        until a tag has that size in mm at full size, or until something would break. They get at most
+        3 times their usual size, and don't grow if the usual drawing already has texts that clash.
         """
         from ._draw import alone_of
         from ._picture import picture_of
 
         layout = self.layout()
-        scene, notes = alone_of(layout, text)
+        scene, notes = alone_of(layout, _text(text))
         return picture_of(scene, layout.findings, notes, self.site)
 
     @cached_property
@@ -313,7 +314,7 @@ class Subpanel(_Block):
 
         def drawn(text: float | None) -> tuple[Scene, tuple[Finding, ...]]:
             layout = self.layout()
-            return table_of(layout, text), layout.findings
+            return table_of(layout, _text(text)), layout.findings
 
         return Table(drawn, self.site)
 
@@ -414,7 +415,7 @@ class Door(_Block):
         from ._picture import picture_of
 
         layout = self.layout()
-        scene = alone_of_door(layout, text)
+        scene = alone_of_door(layout, _text(text))
         return picture_of(scene, layout.findings, self.notes, self.site)
 
     @cached_property
@@ -427,7 +428,7 @@ class Door(_Block):
 
         def drawn(text: float | None) -> tuple[Scene, tuple[Finding, ...]]:
             layout = self.layout()
-            return table_of_door(layout, text), layout.findings
+            return table_of_door(layout, _text(text)), layout.findings
 
         return Table(drawn, self.site)
 
@@ -678,6 +679,11 @@ def _size(what: str, text: str, example: str) -> tuple[float, float]:
     if not match or not all(float(n) for n in match.groups()):
         raise LayoutError(f'{what} needs a width and a height, such as "{example}", not {text!r}.')
     return float(match[1]), float(match[2])
+
+
+def _text(size: float | None) -> float | None:
+    """The size of a tag in mm that another tool asks for."""
+    return None if size is None else _positive("text", size)
 
 
 def _positive(name: str, value: float) -> float:
