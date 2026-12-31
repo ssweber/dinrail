@@ -26,13 +26,13 @@ LAYERS: dict[str, tuple[int, tuple[str, ...]]] = {
     "HOLES": (5, ("hole", "bolt")),
     "CUTOUTS": (5, ("cutout",)),
     "DUCT": (8, ("duct",)),
-    "RAILS": (32, ("rail",)),
+    "RAILS": (32, ("rail", "bend")),
     "CENTERLINES": (1, ("center", "cutout-center")),
     "DEVICES": (7, ("device", "outline", "unit")),
-    "DETAILS": (9, ("look", "look-dark")),
-    "KEEP_CLEAR": (8, ("keep",)),
+    "DETAILS": (9, ("look", "look-front")),
+    "KEEP_CLEAR": (8, ("keep", "latch")),
     "BEHIND": (9, ("behind", "behind-tag")),
-    "DIMENSIONS": (5, ("dim", "size", "origin", "low", "low-size")),
+    "DIMENSIONS": (5, ("dim", "arrow", "size", "origin", "low", "low-arrow", "low-size")),
     "TAGS": (7, ("tag", "detail")),
     "SHEET": (
         7,
@@ -45,7 +45,7 @@ LAYERS: dict[str, tuple[int, tuple[str, ...]]] = {
 RED, ORANGE = 1, 30
 COLORS = {
     **{"error-text": RED, "error-banner": RED, "banner-text": RED, "outside": RED},
-    **{"warning-banner": ORANGE, "low": ORANGE, "low-size": ORANGE},
+    **{"warning-banner": ORANGE, "low": ORANGE, "low-arrow": ORANGE, "low-size": ORANGE},
 }
 MARK_COLORS = {"error": RED, "warning": ORANGE}
 LAYER_OF = {style: layer for layer, (_, styles) in LAYERS.items() for style in styles}
@@ -74,8 +74,9 @@ def _written(scene: Scene, units: str) -> bytes:
     space = doc.modelspace()
     doc.styles.add("DINRAIL", font="arial.ttf")
     doc.styles.add("DINRAIL_BOLD", font="arialbd.ttf")
-    for name, dash in (("DINRAIL_DASHED", (3, -2)), ("DINRAIL_CENTER", (10, -2, 2, -2))):
-        steps = [d / unit for d in dash]
+    for name, dash in (("DINRAIL_DASHED", "keep"), ("DINRAIL_CENTER", "center")):
+        dashes = STYLES[dash].at(scene.em).dash
+        steps = [d / unit * (-1 if i % 2 else 1) for i, d in enumerate(dashes)]
         doc.linetypes.add(name, [sum(map(abs, steps)), *steps])
     lines = {"CENTERLINES": "DINRAIL_CENTER"}
     lines |= dict.fromkeys(("MARGIN", "KEEP_CLEAR"), "DINRAIL_DASHED")
@@ -101,7 +102,8 @@ def _written(scene: Scene, units: str) -> bytes:
                     space.add_lwpolyline(corners, close=True, dxfattribs=layer)
                 seen.add(key)
             case Line(_, points):
-                space.add_lwpolyline([at(*point) for point in points], dxfattribs=layer)
+                filled = bool(STYLES[shape.style].fill)  # an arrow
+                space.add_lwpolyline([at(*p) for p in points], close=filled, dxfattribs=layer)
             case Circle(_, x, y, radius):
                 space.add_circle(at(x, y), round(radius / unit, 6), dxfattribs=layer)
             case Text():

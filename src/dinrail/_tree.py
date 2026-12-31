@@ -32,6 +32,7 @@ GRID = {"in": 1 / 8, "mm": 1.0}
 CUT_SHORT = {"in": 1 / 8, "mm": 3.0}
 BESIDE = {"in": 0.5, "mm": 12.0}
 RAIL_WIDTH = 35.0
+RAIL_BENDS = (4.0, 31.0)  # 27 apart, on the drawing of the DN-R35S1 of AutomationDirect
 BOLT_ROOM = 0.5 * INCH  # kept free around the center of a bolt, for its nut
 
 _PACKAGE = str(Path(__file__).parent)

@@ -1,43 +1,47 @@
-<svg xmlns="http://www.w3.org/2000/svg" class="dinrail" width="47mm" height="82mm" viewBox="-1 -1 47 82">
-<style>.dinrail .paper { fill: #fff }
-.dinrail .panel { fill: none; stroke: #000; stroke-width: 1.4 }
-.dinrail .margin { fill: none; stroke: #777; stroke-width: 0.35; stroke-dasharray: 4 3 }
-.dinrail .bolt { fill: #fff; stroke: #000; stroke-width: 0.6 }
-.dinrail .duct { fill: #d9dbdf; stroke: #555; stroke-width: 0.5 }
-.dinrail .rail { fill: #e6dcb8; stroke: #776; stroke-width: 0.4 }
-.dinrail .device { fill: #fff; stroke: #000; stroke-width: 0.7 }
-.dinrail .outline { fill: none; stroke: #000; stroke-width: 0.7 }
-.dinrail .unit { fill: none; stroke: #000; stroke-width: 0.2 }
-.dinrail .look { fill: none; stroke: #9298a1; stroke-width: 0.3 }
-.dinrail .look-dark { fill: #e6e8ec; stroke: #9298a1; stroke-width: 0.3 }
-.dinrail .center { fill: none; stroke: #c00; stroke-width: 0.3; stroke-dasharray: 10 2 2 2 }
-.dinrail .hole { fill: none; stroke: #04a; stroke-width: 0.6 }
-.dinrail .dim { fill: none; stroke: #04a; stroke-width: 0.35 }
-.dinrail .bar { fill: #000; stroke: #000; stroke-width: 0.5 }
-.dinrail .rule { fill: none; stroke: #000; stroke-width: 0.35 }
-.dinrail .low { fill: none; stroke: #b45000; stroke-width: 0.8 }
-.dinrail .keep { fill: none; stroke: #777; stroke-width: 0.35; stroke-dasharray: 1.5 1.5 }
-.dinrail .behind { fill: none; stroke: #c4c8ce; stroke-width: 0.35 }
-.dinrail .behind-tag { fill: #a9aeb6 }
-.dinrail .cutout { fill: none; stroke: #04a; stroke-width: 0.6; stroke-dasharray: 3 2 }
-.dinrail .cutout-center { fill: none; stroke: #04a; stroke-width: 0.6 }
-.dinrail .origin { fill: #fff; stroke: #04a; stroke-width: 0.5 }
-.dinrail .outside { fill: #f6b8b8; opacity: 0.5 }
-.dinrail .error-banner { fill: #c00000 }
-.dinrail .warning-banner { fill: #b45000 }
-.dinrail .tag { fill: #000; font-weight: bold }
-.dinrail .size { fill: #04a; font-weight: bold }
-.dinrail .detail { fill: #333 }
-.dinrail .text { fill: #000 }
-.dinrail .head { fill: #000; font-weight: bold }
-.dinrail .low-size { fill: #b45000; font-weight: bold }
-.dinrail .error-text { fill: #c00000; font-weight: bold }
-.dinrail .banner-text { fill: #fff; font-weight: bold }
-.dinrail .error { stroke: #c00000; stroke-width: 1.6 }
-.dinrail .warning { stroke: #b45000; stroke-width: 1.4 }
-.dinrail text { font-family: Arial, Helvetica, sans-serif; text-anchor: middle; dominant-baseline: central }</style>
+<svg xmlns="http://www.w3.org/2000/svg" class="dinrail dinrail-7" width="47mm" height="82mm" viewBox="-1 -1 47 82">
+<style>.dinrail-7 .paper { fill: #fff }
+.dinrail-7 .panel { fill: none; stroke: #000; stroke-width: 0.945 }
+.dinrail-7 .margin { fill: none; stroke: #8a8a8a; stroke-width: 0.315; stroke-dasharray: 3.5 2.45 }
+.dinrail-7 .bolt { fill: #fff; stroke: #000; stroke-width: 0.42 }
+.dinrail-7 .duct { fill: #ececec; stroke: #000; stroke-width: 0.42 }
+.dinrail-7 .rail { fill: #fff; stroke: #000; stroke-width: 0.42 }
+.dinrail-7 .bend { fill: none; stroke: #000; stroke-width: 0.315 }
+.dinrail-7 .device { fill: #fff; stroke: #000; stroke-width: 0.63 }
+.dinrail-7 .outline { fill: none; stroke: #000; stroke-width: 0.63 }
+.dinrail-7 .unit { fill: none; stroke: #000; stroke-width: 0.315 }
+.dinrail-7 .look { fill: none; stroke: #8a8a8a; stroke-width: 0.315 }
+.dinrail-7 .look-front { fill: #fff; stroke: #8a8a8a; stroke-width: 0.315 }
+.dinrail-7 .center { fill: none; stroke: #000; stroke-width: 0.315; stroke-dasharray: 8.4 1.82 1.82 1.82 }
+.dinrail-7 .hole { fill: none; stroke: #000; stroke-width: 0.42 }
+.dinrail-7 .dim { fill: none; stroke: #000; stroke-width: 0.42 }
+.dinrail-7 .arrow { fill: #000 }
+.dinrail-7 .bar { fill: #000; stroke: #000; stroke-width: 0.42 }
+.dinrail-7 .rule { fill: none; stroke: #000; stroke-width: 0.42 }
+.dinrail-7 .low { fill: none; stroke: #b45000; stroke-width: 0.42 }
+.dinrail-7 .low-arrow { fill: #b45000 }
+.dinrail-7 .keep { fill: none; stroke: #000; stroke-width: 0.315; stroke-dasharray: 2.45 1.82 }
+.dinrail-7 .latch { fill: none; stroke: #8a8a8a; stroke-width: 0.315; stroke-dasharray: 2.45 1.82 }
+.dinrail-7 .behind { fill: none; stroke: #c8c8c8; stroke-width: 0.315 }
+.dinrail-7 .behind-tag { fill: #aaa }
+.dinrail-7 .cutout { fill: none; stroke: #000; stroke-width: 0.42; stroke-dasharray: 2.1 1.4 }
+.dinrail-7 .cutout-center { fill: none; stroke: #000; stroke-width: 0.42 }
+.dinrail-7 .origin { fill: #fff; stroke: #000; stroke-width: 0.42 }
+.dinrail-7 .outside { fill: #f6b8b8; opacity: 0.5 }
+.dinrail-7 .error-banner { fill: #c00000 }
+.dinrail-7 .warning-banner { fill: #b45000 }
+.dinrail-7 .tag { fill: #000; font-weight: bold }
+.dinrail-7 .size { fill: #000 }
+.dinrail-7 .detail { fill: #000 }
+.dinrail-7 .text { fill: #000 }
+.dinrail-7 .head { fill: #000; font-weight: bold }
+.dinrail-7 .low-size { fill: #b45000; font-weight: bold }
+.dinrail-7 .error-text { fill: #c00000; font-weight: bold }
+.dinrail-7 .banner-text { fill: #fff; font-weight: bold }
+.dinrail-7 .error { stroke: #c00000; stroke-width: 0.945 }
+.dinrail-7 .warning { stroke: #b45000; stroke-width: 0.945 }
+.dinrail-7 text { font-family: Arial, Helvetica, sans-serif; text-anchor: middle; dominant-baseline: central }</style>
 <polyline class="look" points="0,12 12.375,12 12.375,25.6 32.625,25.6 32.625,12 45,12"/>
-<rect class="look-dark" x="18.08" y="14.38" width="8.84" height="8.84" rx="0.884"/>
+<rect class="look-front" x="18.08" y="14.38" width="8.84" height="8.84" rx="0.884"/>
 <line class="look" x1="0" y1="68" x2="45" y2="68"/>
 <rect class="outline" x="0" y="0" width="45" height="80"/>
 </svg>

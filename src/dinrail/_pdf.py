@@ -29,7 +29,7 @@ START = "0 J 0 j 10 M [] 0 d 0 Tc 0 Tw 100 Tz 0 Ts 0 Tr"
 
 def as_part(scene: Scene) -> str:
     """The shapes alone, in mm with y down, for a page of another tool. It needs `RESOURCES`."""
-    return "\n".join([START, *(_shape(shape) for shape in scene.shapes)])
+    return "\n".join([START, *(_shape(shape, scene.em) for shape in scene.shapes)])
 
 
 def as_pdf(scene: Scene, units: str) -> bytes:
@@ -38,7 +38,9 @@ def as_pdf(scene: Scene, units: str) -> bytes:
     top = (high + scale * scene.height) / 2 + scale * scene.y
     # y is up in a PDF. This turns it over, and every number after it is in mm, as in the scene.
     start = f"{_n(scale, 6)} 0 0 {_n(-scale, 6)} {_n(left)} {_n(top)} cm"
-    content = "\n".join([start, *(_shape(shape) for shape in scene.shapes)]).encode("ascii")
+    content = "\n".join([start, *(_shape(shape, scene.em) for shape in scene.shapes)]).encode(
+        "ascii"
+    )
     return _file(
         "<< /Type /Catalog /Pages 2 0 R >>",
         "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
@@ -83,11 +85,11 @@ def _file(*objects: str | bytes) -> bytes:
     return out + end % (count, table)
 
 
-def _shape(shape: Shape) -> str:
-    style = STYLES[shape.style]
+def _shape(shape: Shape, em: float) -> str:
+    style = STYLES[shape.style].at(em)
     match shape:
         case Rect():
-            pen = MARKS[shape.mark] if shape.mark else style
+            pen = MARKS[shape.mark].at(em) if shape.mark else style
             path = _rect(shape)
             return _painted(path, style, pen)
         case Line(_, points):

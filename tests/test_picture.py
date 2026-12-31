@@ -46,7 +46,10 @@ def test_the_drawing_starts_at_0_0_and_has_no_tables(make):
 def test_the_size_is_in_mm():
     # The panel is 16 in wide and 20 in high, and its outline is the only one in this style.
     boxes = [
-        e.attrib for e in elements(panel().picture()) if "stroke-width: 1.4;" in e.get("style")
+        # Its pen is 0.135 of 508 / 62 mm.
+        e.attrib
+        for e in elements(panel().picture())
+        if "stroke-width: 1.106;" in e.get("style")
     ]
     assert [(b["width"], b["height"]) for b in boxes] == [("406.4", "508")]
 
@@ -113,10 +116,10 @@ def test_what_the_tables_would_have_said_is_handed_over():
             device(f"R{i}", part=narrow, label=f"Conveyor {i} run")
     picture = made.picture()
     assert picture.notes[0] == "Ground the door."
-    assert "R5: Conveyor 5 run" in picture.notes
+    assert "R4: Conveyor 4 run" in picture.notes
     (left,) = [f.text for f in picture.findings if "leaves out" in f.text]
     assert "Ground the door; " in left
-    assert "R5: Conveyor 5 run" in left
+    assert "R4: Conveyor 4 run" in left
 
 
 def test_a_drawing_that_leaves_nothing_out_says_nothing():

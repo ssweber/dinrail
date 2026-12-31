@@ -30,7 +30,7 @@ def pump(label="Main", units="in", width: float = 16, height: float = 20):
 
 
 def scene(*shapes, width=100.0, height=50.0, x=0.0, y=0.0):
-    return Scene(x, y, width, height, shapes)
+    return Scene(x, y, width, height, shapes, em=10.0)
 
 
 # ---- PDF ----
@@ -243,7 +243,7 @@ def test_every_shape_is_in_the_pdf():
     )
     made = content(as_pdf(scene(*shapes), "in")).splitlines()[1:]
     assert len(made) == len(shapes)
-    assert "0.753 0 0 RG 1.6 w" in made[0] and made[0].endswith("B Q")
+    assert "0.753 0 0 RG 1.35 w" in made[0] and made[0].endswith("B Q")
     assert "/Half gs" in made[2] and made[2].endswith("f Q")
     assert "[3 2] 0 d" in made[3] and made[3].endswith("S Q")
     assert "0 0 m 1 1 l 2 0 l S" in made[4]

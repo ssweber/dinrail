@@ -146,6 +146,7 @@ panel.save("panel.svg")
 
 The shop builds from a print, and nobody sees the terminal there. So the sheet itself says what the panel is and what is wrong with it.
 
+- **The drawing is black on white, like the schematic of ferrule.** Color is only for what is wrong. The texts have three sizes and only the tags are bold. Every pen and text is a share of the size of the panel, so a large panel and a small one print alike. In a DXF, each layer has a color of its own, as CAD users expect. Seven of the nine layouts by others that we compared are black only, and two color only the dimensions and some tags.
 - **A layout with findings is always drawn**, so that you can see the problem. A red banner says "DO NOT BUILD" when there is an error, and an orange one says "CHECK FIRST" when there is a warning. The findings are listed beside the drawing.
 - **A layout that doesn't fit has no dimensions and no cut list.** What is past the edge of the panel is red.
 - **Too little space beside a pinned rail is drawn where it is**, with both numbers: "1.12 of 3.15". Gaps that are small by choice, or to fit the panel, are in a table.

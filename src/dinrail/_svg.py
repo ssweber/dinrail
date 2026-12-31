@@ -16,10 +16,10 @@ def as_svg(scene: Scene) -> str:
     wide, high = _n(scene.width), _n(scene.height)
     return "\n".join(
         [
-            f'<svg xmlns="http://www.w3.org/2000/svg" class="dinrail" width="{wide}mm" height="{high}mm" '
+            f'<svg xmlns="http://www.w3.org/2000/svg" class="dinrail {_name(scene.em)}" width="{wide}mm" height="{high}mm" '
             f'viewBox="{_n(scene.x)} {_n(scene.y)} {wide} {high}">',
-            f"<style>{_css()}</style>",
-            *(_shape(shape) for shape in scene.shapes),
+            f"<style>{_css(scene.em)}</style>",
+            *(_shape(shape, scene.em) for shape in scene.shapes),
             "</svg>",
             "",
         ]
@@ -30,21 +30,28 @@ def as_part(scene: Scene) -> str:
     """The shapes alone, for inside the SVG of another tool. Each one states every property that it
     relies on, because the rules of that SVG apply here too, and a style of its own beats them.
     """
-    return "\n".join(_shape(shape, inline=True) for shape in scene.shapes)
+    return "\n".join(_shape(shape, scene.em, inline=True) for shape in scene.shapes)
 
 
-def _css() -> str:
-    """Every rule is for a dinrail drawing only, so it changes nothing else on a page that has one."""
-    rules = [f".dinrail .{name} {{ {_look(style)} }}" for name, style in STYLES.items()]
+def _name(em: float) -> str:
+    return f"dinrail-{_n(em).replace('.', '-')}"
+
+
+def _css(em: float) -> str:
+    """Every rule is for a dinrail drawing with these pens only, so it changes nothing else on a page
+    that has one, such as a drawing of a larger panel.
+    """
+    own = f".{_name(em)}"
+    rules = [f"{own} .{name} {{ {_look(style.at(em))} }}" for name, style in STYLES.items()]
     font = f"font-family: {FONT}"
     return "\n".join(
         [
             *rules,
             *(
-                f".dinrail .{k} {{ stroke: {m.stroke}; stroke-width: {_n(m.width)} }}"
+                f"{own} .{k} {{ stroke: {m.stroke}; stroke-width: {_n(m.width * em)} }}"
                 for k, m in MARKS.items()
             ),
-            f".dinrail text {{ {font}; text-anchor: middle; dominant-baseline: central }}",
+            f"{own} text {{ {font}; text-anchor: middle; dominant-baseline: central }}",
         ]
     )
 
@@ -62,9 +69,9 @@ def _look(style: Style) -> str:
     return look
 
 
-def _inline(shape: Shape) -> str:
-    style = STYLES[shape.style]
-    pen = MARKS[shape.mark] if isinstance(shape, Rect) and shape.mark else style
+def _inline(shape: Shape, em: float) -> str:
+    style = STYLES[shape.style].at(em)
+    pen = MARKS[shape.mark].at(em) if isinstance(shape, Rect) and shape.mark else style
     stroke, wide, join = pen.stroke, pen.width, "miter"
     if isinstance(shape, Text):
         halo = shape.halo
@@ -101,8 +108,8 @@ def _inline(shape: Shape) -> str:
     return "; ".join(f"{name}: {value}" for name, value in look.items())
 
 
-def _shape(shape: Shape, inline: bool = False) -> str:
-    name = f'style="{_inline(shape)}"' if inline else f'class="{shape.style}"'
+def _shape(shape: Shape, em: float, inline: bool = False) -> str:
+    name = f'style="{_inline(shape, em)}"' if inline else f'class="{shape.style}"'
     match shape:
         case Rect(style, x, y, width, height, mark):
             name = f'class="{style} {mark}"' if mark and not inline else name
