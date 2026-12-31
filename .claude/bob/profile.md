@@ -5,13 +5,13 @@ release is the user's, PR text) apply as written. This file adds dinrail's.
 
 ## Paths
 
-- Main checkout `C:/Users/Sam/Documents/GitHub/dinrail`, branch `main`. There is no merge queue.
+- The main checkout is on branch `main`. There is no merge queue.
   Each READY branch becomes its own pull request.
 - Worktrees: `R worktree new <name> --branch <type>/<name>` (`feat/`, `fix/`, `chore/`,
   `refactor/`, `docs/`), which makes `../dinrail-wt/<name>` from `origin/main`.
 - `<jobs>` is `../dinrail-wt/.bob/jobs`: one folder per job (`BRIEF.md`, `HANDOFF.md`,
   `REVIEW.md`, `PR.md`) and the arc's `LEDGER.md`.
-- The GitHub issues are the plan of record. `docs/prd.md` holds the design and why.
+- `docs/prd.md` is the plan and holds the design. Later work goes into GitHub issues.
 
 ## Correctness contract (put in every builder and reviewer brief)
 
@@ -48,12 +48,12 @@ release is the user's, PR text) apply as written. This file adds dinrail's.
   `uv run python devtools/docs_pictures.py` and commit them. A test fails while they are old.
 - When a change alters how a drawing looks, look at the drawing yourself, and send Sam a picture.
 - CI reruns lint and the tests on Linux for Python 3.11 to 3.14, summed up by the `ci` check, which
-  `main` requires. Tests on this machine run on Python 3.13, which `.python-version` names.
+  `main` requires. It also builds the docs site with `--strict`, which the local gate doesn't. Tests on this machine run on Python 3.13, which `.python-version` names.
 
 ## Docs
 
 The pages are in `docs/site`. Keep them simple and straight to the point (Sam). Mention a trap only
-if a reader won't find it while they build. Every code block on a page runs in the tests.
+if a reader won't find it while they build. Every Python code block on a page runs in the tests.
 
 ## Models
 
