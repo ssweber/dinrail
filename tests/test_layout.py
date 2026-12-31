@@ -861,7 +861,7 @@ def test_a_tight_spacing_says_what_a_part_on_the_panel_loses():
 def test_the_end_bracket_can_be_another_one():
     panel = fitted(BREAKER, "|", BREAKER, brackets="DN-EB35")
     (rail,) = [p.item for p in panel.layout().placed if p.line is not None]
-    assert [d.name for d in rail.devices if d.bracket] == ["DN-EB35"] * 3
+    assert [d.part_number for d in rail.devices if d.bracket] == ["DN-EB35"] * 3
     with pytest.raises(LayoutError, match="an end bracket"):
         Subpanel(width=20, height=20, brackets=BREAKER)
 

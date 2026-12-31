@@ -982,7 +982,7 @@ class _Sheet(Paper):
         return "the shop's own"
 
     def part_rows(self) -> list[Row]:
-        brackets = {d.name for d in self.marked_devices() if d.bracket and not d.tag}
+        brackets = {d.part_number for d in self.marked_devices() if d.bracket and not d.tag}
         rows: list[Row] = []
         for name, count, what, tags in parts(self.layout)[1:]:
             sign = BRACKET if name in brackets else ""

@@ -83,9 +83,11 @@ def _site() -> Site:
 
 @dataclass(eq=False)
 class Device:
+    """Another tool relies on `tag`, `part_number`, `count` and `site`, here and in `DoorDevice`."""
+
     tag: str
     part: OnRail | ScrewedDown | None  # None: the part has no known size
-    name: str
+    part_number: str  # "" if the layout gives none
     count: int
     site: Site
     label: str = ""  # what it is for, in a few words, for the drawing
@@ -267,6 +269,15 @@ class Subpanel(_Block):
         self.stated = {"Drawing": drawing, "Revision": revision, "Date": date}
         self.body = Box(self.site, along=Y)
 
+    @property
+    def devices(self) -> list[Device]:
+        """The devices in the order of the file, for a tool that compares them with a schematic. An
+        end bracket is left out, unless you gave it a tag.
+        """
+        from ._check import devices_of
+
+        return [d for d, _, _ in devices_of(self) if d.tag or not d.bracket]
+
     def layout(self) -> Layout:
         """Return the position of every item, and the findings."""
         from ._arrange import arrange
@@ -344,10 +355,11 @@ class DoorDevice:
 
     tag: str
     part: InDoor
-    name: str
+    part_number: str
     site: Site
     label: str
     at: tuple[float, float]
+    count: int = 1
 
 
 class Door(_Block):

@@ -11,7 +11,7 @@ from collections import Counter
 from collections.abc import Iterator
 from dataclasses import dataclass, replace
 
-from ._check import SLACK, _devices, bare, show
+from ._check import SLACK, bare, devices_of, show
 from ._gaps import gaps_of
 from ._layout import NEAR, Finding, Placed
 from ._lists import Row
@@ -89,7 +89,7 @@ def _behind(layout: DoorLayout) -> Iterator[Behind]:
     door = layout.door
     assert door.panel is not None and door.depth is not None
     bare_behind = set(door.devices)
-    rails = {device: rail for device, rail, _ in _devices(door.panel)}
+    rails = {device: rail for device, rail, _ in devices_of(door.panel)}
     for placed in layout.panel:
         item = placed.item
         reach: float | None
@@ -224,7 +224,7 @@ def cutouts(door: Door) -> list[Row]:
     rows: list[Row] = [
         (
             device.tag,
-            device.name,
+            device.part_number,
             *(decimal(mm) for mm in device.at),
             "round" if device.part.round else "rectangle",
             *(decimal(mm) for mm in device.part.cutout),
@@ -239,13 +239,13 @@ def cutouts(door: Door) -> list[Row]:
 def door_parts(door: Door) -> list[Row]:
     """Each part number, with how many there are, what it is and the tags."""
     devices = [d for d in door.devices if not d.part.with_door]
-    count = Counter((d.name, d.part.what) for d in devices)
+    count = Counter((d.part_number, d.part.what) for d in devices)
     rows: list[Row] = [
         (
             name,
             n,
             what,
-            " ".join(d.tag for d in devices if (d.name, d.part.what) == (name, what)),
+            " ".join(d.tag for d in devices if (d.part_number, d.part.what) == (name, what)),
         )
         for (name, what), n in sorted(count.items())
     ]
