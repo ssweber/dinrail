@@ -273,10 +273,10 @@ That is version 0.1. After it: more parts, the door with its depth check, PDF an
 
 ## A layout and its schematic
 
-What costs a lot is a device that is in the schematic and not on the panel, or a part number that differs between the two. That check is ferrule's job, because ferrule knows the schematic.
+A device that is in the schematic and not on the panel is an expensive mistake, and so is a part number that differs between the two. ferrule is the one to check for both, because it knows the schematic.
 
-- dinrail gives the list: `panel.devices` and `door.devices`. Each device has its `tag`, `part_number`, `count` and `site`, which is the line of the layout file.
-- The end brackets are left out, unless they have a tag. A lock that comes with the door is in the list.
+- dinrail gives the list: `panel.devices` and `door.devices`. Each device has its `tag`, `part_number`, `count` and `site`. `str(site)` is `file:line` in the layout file.
+- The end brackets are left out, unless they have a tag. A lock that comes with the enclosure is in the list of the door, and its `part.with_door` is true.
 
 ## Later: hold a panel that is built
 

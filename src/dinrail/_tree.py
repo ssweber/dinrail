@@ -274,13 +274,9 @@ class Subpanel(_Block):
         """The devices in the order of the file, for a tool that compares them with a schematic. An
         end bracket is left out, unless you gave it a tag.
         """
+        from ._check import devices_of
 
-        def inside(node: Node) -> list[Device]:
-            if isinstance(node, Box | Rail):
-                return [device for item in node.items for device in inside(item)]
-            return [node] if isinstance(node, Device) and (node.tag or not node.bracket) else []
-
-        return inside(self.body)
+        return [d for d, _, _ in devices_of(self) if d.tag or not d.bracket]
 
     def layout(self) -> Layout:
         """Return the position of every item, and the findings."""

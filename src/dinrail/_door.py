@@ -11,7 +11,7 @@ from collections import Counter
 from collections.abc import Iterator
 from dataclasses import dataclass, replace
 
-from ._check import SLACK, _devices, bare, show
+from ._check import SLACK, bare, devices_of, show
 from ._gaps import gaps_of
 from ._layout import NEAR, Finding, Placed
 from ._lists import Row
@@ -89,7 +89,7 @@ def _behind(layout: DoorLayout) -> Iterator[Behind]:
     door = layout.door
     assert door.panel is not None and door.depth is not None
     bare_behind = set(door.devices)
-    rails = {device: rail for device, rail, _ in _devices(door.panel)}
+    rails = {device: rail for device, rail, _ in devices_of(door.panel)}
     for placed in layout.panel:
         item = placed.item
         reach: float | None

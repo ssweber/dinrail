@@ -35,7 +35,7 @@ def bare(panel: Subpanel | Door, mm: float) -> str:
     return show(panel, mm).split()[0]
 
 
-def _devices(panel: Subpanel) -> Iterator[tuple[Device, Rail | None, Spacing]]:
+def devices_of(panel: Subpanel) -> Iterator[tuple[Device, Rail | None, Spacing]]:
     """Each device in the order of the file, with its rail and the spacing that counts for it."""
 
     def visit(node: Node, rail: Rail | None) -> Iterator[tuple[Device, Rail | None, Spacing]]:
@@ -51,7 +51,7 @@ def _devices(panel: Subpanel) -> Iterator[tuple[Device, Rail | None, Spacing]]:
 def devices(layout: Layout) -> Iterator[Finding]:
     """A tag that is used twice, a part with no size, and a part in the wrong kind of place."""
     tags: dict[str, Site] = {}
-    for device, rail, _ in _devices(layout.panel):
+    for device, rail, _ in devices_of(layout.panel):
         tag, name, part = device.tag, device.part_number, device.part
         if device.bracket and not tag:
             continue
@@ -80,7 +80,7 @@ def centers(layout: Layout) -> Iterator[Finding]:
     """The parts that nobody gave the place of the rail for."""
     found = [
         device
-        for device, _, _ in _devices(layout.panel)
+        for device, _, _ in devices_of(layout.panel)
         if isinstance(device.part, OnRail) and device.part.centered
     ]
     if found:
@@ -96,7 +96,7 @@ def shop_gaps(layout: Layout) -> Iterator[Finding]:
     """The parts whose maker says nothing about space, and what nobody has measured yet."""
     panel = layout.panel
     gaps: dict[float, list[Device]] = {}
-    for device, rail, spacing in _devices(panel):
+    for device, rail, spacing in devices_of(panel):
         if no_makers_gap(device.part):
             most = layout.most[1 - rail.along if rail else Y]
             gap = shop_gap(device.part, spacing)
@@ -108,7 +108,7 @@ def shop_gaps(layout: Layout) -> Iterator[Finding]:
         )
         text = f"These have no maker's gap above and below, so they keep the shop's: {each}."
         yield Finding("info", text, panel.site, tuple(d for some in gaps.values() for d in some))
-    for device, _, _ in _devices(panel):
+    for device, _, _ in devices_of(panel):
         if what := needs_of(device.part).unmeasured:
             text = f"Check {device.tag} by hand: {what}, and its size isn't known."
             yield Finding("info", text, device.site, (device,))

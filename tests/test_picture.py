@@ -7,7 +7,7 @@ import pytest
 
 from dinrail import Door, Subpanel, bracket, column, device, dinrail, duct, row
 from dinrail._pdf import as_pdf
-from dinrail.hardware.generic import Relay
+from dinrail.hardware.generic import Lock, Relay
 
 
 def panel(part="PSR-24-120-3", title=""):
@@ -160,24 +160,37 @@ def test_a_panel_lists_its_devices_in_the_order_of_the_file():
         with dinrail():
             device("CB1", part="GMCB-3D-1")
             bracket()
+            device("", part="KN-EB3")
+            device("", part="GMCB-3D-1")
             device("TB1", part="KN-T12GRY", count=6)
         with row():
             with column(), dinrail():
                 device("CR1", part=Relay(width=1, height=3))
             device("DRV1", part="no such part")
+            with dinrail(vertical=True, length=10):
+                device("CR2", part="KPR-SCE-24VACDC-1")
         with dinrail():
             device("EB1", part="KN-EB3")
     assert listed(made) == [
         ("CB1", "GMCB-3D-1", 1),
+        ("", "GMCB-3D-1", 1),  # the tag is missing, and the other tool can say so
         ("TB1", "KN-T12GRY", 6),
         ("CR1", "", 1),
         ("DRV1", "no such part", 1),
+        ("CR2", "KPR-SCE-24VACDC-1", 1),
         ("EB1", "KN-EB3", 1),  # an end bracket with a tag
     ]
 
 
 def test_a_door_lists_its_devices_with_the_same_names():
     assert listed(door()) == [("PB1", "GCX1100", 1)]
+
+
+def test_a_lock_that_comes_with_the_enclosure_says_so():
+    with Door(width=20, height=10) as made:
+        device("PB1", part="GCX1100", at=(5, 5))
+        device("LOCK1", part=Lock(width=1, height=1), at=(15, 5))
+    assert [d.part.with_door for d in made.devices] == [False, True]
 
 
 @pytest.mark.parametrize("make", [panel, door])
