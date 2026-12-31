@@ -179,7 +179,7 @@ def fitted(make: Callable[[float | None], P], asked: float | None) -> tuple[P, S
         sheet = make(em)
         larger = sheet.draw(tables=False)
         now = sizes_in(larger.shapes)
-        shrunk = any(now.get(text, size) < size - 0.01 for text, size in sizes.items())
+        shrunk = any(now.get(word, size) < size - 0.01 for word, size in sizes.items())
         if not shrunk and set(sheet.own_notes()) <= noted and not clashes(larger.shapes):
             return sheet, larger
         em *= 0.95
@@ -187,11 +187,14 @@ def fitted(make: Callable[[float | None], P], asked: float | None) -> tuple[P, S
 
 
 def sizes_in(shapes: Iterable[Shape]) -> dict[str, float]:
-    """The size of each text, or the smallest one if a text is there more than once."""
+    """The size of each word, or the smallest one if a word is there more than once. A label can wrap
+    in another way when it is larger, so its lines can't be compared.
+    """
     out: dict[str, float] = {}
     for s in shapes:
         if isinstance(s, Text) and s.style != "behind-tag":
-            out[s.text] = min(s.size, out.get(s.text, s.size))
+            for word in s.text.split():
+                out[word] = min(s.size, out.get(word, s.size))
     return out
 
 
@@ -199,8 +202,8 @@ def clashes(shapes: Iterable[Shape]) -> list[tuple[str, str]]:
     """Each text that is on another text, or on a duct or a device that isn't its own, with what it is
     on. It reads what the files get, so it knows nothing of how a text found its place.
 
-    `Text.over` says what kind of thing a text belongs on, and it is the one under the middle of the
-    text. Texts that belong on the paper need a space between them, or they read as one. The gray tags
+    `Text.over` names the kind of shape that a text belongs on. The text's own one is the shape of that
+    kind under the middle of the text. Texts that belong on the paper need a space between them, or they read as one. The gray tags
     of what is behind a door are left out, because the door is drawn over them.
     """
     texts: list[Text] = []

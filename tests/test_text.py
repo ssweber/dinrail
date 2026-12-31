@@ -112,6 +112,16 @@ def on_another_device(layout, scene):
     return out
 
 
+def words(scene):
+    """The smallest size of each word."""
+    out = {}
+    for t in scene.shapes:
+        if isinstance(t, Text) and t.style in ("tag", "detail", "size", "low-size"):
+            for word in t.text.split():
+                out[word] = min(t.size, out.get(word, t.size))
+    return out
+
+
 def tag_sizes(scene):
     return sorted(
         (t.text, t.size) for t in scene.shapes if isinstance(t, Text) and t.style == "tag"
@@ -128,6 +138,8 @@ def check(usual, larger, layout=None):
     assert layout is None or on_another_device(layout, larger) == []
     for (tag, before), (same, after) in zip(tag_sizes(usual), tag_sizes(larger), strict=True):
         assert tag == same and after >= before - 0.01
+    now = words(larger)
+    assert not [w for w, size in words(usual).items() if now.get(w, size) < size - 0.01]
     for t in larger.shapes:
         if isinstance(t, Text):
             left, top, right, bottom = printed(t)
@@ -200,6 +212,22 @@ def test_a_slim_device_keeps_the_size_of_its_tag():
     usual, larger = alone_of(layout)[0], alone_of(layout, 100)[0]
     check(usual, larger, layout)
     assert larger.em > 1.5 * usual.em
+
+
+@pytest.mark.parametrize("more", [1.05, 1.35, 3])
+@pytest.mark.parametrize(
+    "size, part, label",
+    [(48, "GMCB-3D-1", "Stop the pump"), (36, "ZL-RTB20", "Main disconnect")],
+)
+def test_a_label_that_turns_does_not_get_smaller(size, part, label, more):
+    with Subpanel(width=size, height=size) as panel:
+        duct("1.5x3")
+        with dinrail():
+            device("CB1", part=part, label=label)
+        duct("1.5x3")
+    layout = panel.layout()
+    usual = alone_of(layout)[0]
+    check(usual, alone_of(layout, more * usual.em)[0], layout)
 
 
 def test_a_larger_tag_stays_off_the_device_above_it():
