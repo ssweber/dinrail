@@ -150,6 +150,25 @@ def test_a_dxf_is_full_size_in_the_unit_of_the_panel(tmp_path, units, code, size
     assert panel.closed and corners == [(0, 0), (wide, 0), (wide, -high), (0, -high)]
 
 
+def test_a_dxf_opens_with_the_whole_drawing_in_view(tmp_path):
+    # The sheet is 300 x 120 mm, with its top left corner at 20 left of 0,0 and 10 above it.
+    path = tmp_path / "a.dxf"
+    wide = Scene(-20, -10, 300, 120, (Line("dim", ((0.0, 0.0), (250.0, 0.0))),), 10)
+    path.write_bytes(as_dxf(wide, "mm"))
+    doc = ezdxf.readfile(path)
+    assert tuple(doc.header["$EXTMIN"])[:2] == tuple(doc.header["$LIMMIN"])[:2] == (-20, -110)
+    assert tuple(doc.header["$EXTMAX"])[:2] == tuple(doc.header["$LIMMAX"])[:2] == (280, 10)
+    (view,) = doc.viewports.get_config("*Active")
+    assert tuple(view.dxf.center)[:2] == (130, -50)
+    assert view.dxf.height == 200  # 300 wide fits in a window of 3 to 2
+
+
+def test_the_numbers_of_a_dxf_show_on_black(tmp_path):
+    doc = read(tmp_path, pump())
+    for layer in ("DIMENSIONS", "HOLES", "CUTOUTS"):
+        assert doc.layers.get(layer).dxf.color not in (0, 5), layer
+
+
 def test_the_cutouts_have_a_layer_with_nothing_else(tmp_path):
     with Door(width=20, height=24) as door:
         device("TC1", part="SL4848-RR-D", at=(5, 16))

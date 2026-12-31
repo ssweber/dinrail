@@ -18,13 +18,15 @@ from ._parts import UNITS, LayoutError
 from ._scene import STYLES, Circle, Line, Point, Rect, Scene, Shape, Text
 
 UNIT_CODES = {"in": 1, "mm": 4}  # as in the $INSUNITS of a DXF
+WINDOW = 1.5  # the width of the window of a CAD program, as a share of its height
 CAPITAL = 0.716  # the height of a capital letter of Arial, as a share of the size of the text
+BLUE = 150  # it shows on black and on white. 5, the plain blue, is hard to read on black
 # Each layer, with its color by number and its styles.
 LAYERS: dict[str, tuple[int, tuple[str, ...]]] = {
     "PANEL": (7, ("panel",)),
     "MARGIN": (8, ("margin", "outside")),
-    "HOLES": (5, ("hole", "bolt")),
-    "CUTOUTS": (5, ("cutout",)),
+    "HOLES": (BLUE, ("hole", "bolt")),
+    "CUTOUTS": (BLUE, ("cutout",)),
     "DUCT": (8, ("duct",)),
     "RAILS": (32, ("rail", "bend")),
     "CENTERLINES": (1, ("center", "cutout-center")),
@@ -32,7 +34,7 @@ LAYERS: dict[str, tuple[int, tuple[str, ...]]] = {
     "DETAILS": (9, ("look", "look-front")),
     "KEEP_CLEAR": (8, ("keep", "latch")),
     "BEHIND": (9, ("behind", "behind-tag")),
-    "DIMENSIONS": (5, ("dim", "arrow", "size", "origin", "low", "low-arrow", "low-size")),
+    "DIMENSIONS": (BLUE, ("dim", "arrow", "size", "origin", "low", "low-arrow", "low-size")),
     "TAGS": (7, ("tag", "detail")),
     "SHEET": (
         7,
@@ -119,6 +121,14 @@ def _written(scene: Scene, units: str) -> bytes:
                     rotation=90 if shape.turned else 0,
                     dxfattribs={**layer, "style": font},
                 ).set_placement(at(shape.x, shape.y), align=align)
+
+    # Without a view and a size, a CAD program can open the drawing as a dot.
+    left, low = at(scene.x, scene.y + scene.height)
+    right, top = at(scene.x + scene.width, scene.y)
+    space.reset_extents((left, low, 0), (right, top, 0))
+    space.reset_limits((left, low), (right, top))
+    high = max(top - low, (right - left) / WINDOW)
+    doc.set_modelspace_vport(high, ((left + right) / 2, (low + top) / 2))
 
     # ezdxf adds these from a set, and the order of a set changes from run to run.
     for name in sorted(doc.entitydb.dxf_types_in_use()):
