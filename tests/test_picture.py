@@ -5,7 +5,7 @@ from xml.etree import ElementTree
 
 import pytest
 
-from dinrail import Door, Subpanel, device, dinrail, duct
+from dinrail import Door, Subpanel, bracket, column, device, dinrail, duct, row
 from dinrail._pdf import as_pdf
 from dinrail.hardware.generic import Relay
 
@@ -149,3 +149,41 @@ def test_a_drawing_that_leaves_nothing_out_says_nothing():
     picture = panel().picture()
     assert picture.notes == ()
     assert not [f for f in picture.findings if "Only the tables" in f.text]
+
+
+def listed(block):
+    return [(d.tag, d.part_number, d.count) for d in block.devices]
+
+
+def test_a_panel_lists_its_devices_in_the_order_of_the_file():
+    with Subpanel(width=30, height=30) as made:
+        with dinrail():
+            device("CB1", part="GMCB-3D-1")
+            bracket()
+            device("TB1", part="KN-T12GRY", count=6)
+        with row():
+            with column(), dinrail():
+                device("CR1", part=Relay(width=1, height=3))
+            device("DRV1", part="no such part")
+        with dinrail():
+            device("EB1", part="KN-EB3")
+    assert listed(made) == [
+        ("CB1", "GMCB-3D-1", 1),
+        ("TB1", "KN-T12GRY", 6),
+        ("CR1", "", 1),
+        ("DRV1", "no such part", 1),
+        ("EB1", "KN-EB3", 1),  # an end bracket with a tag
+    ]
+
+
+def test_a_door_lists_its_devices_with_the_same_names():
+    assert listed(door()) == [("PB1", "GCX1100", 1)]
+
+
+@pytest.mark.parametrize("make", [panel, door])
+def test_a_device_says_where_it_is_in_the_file(make):
+    [found] = make().devices
+    line = found.site.line
+    assert found.site.file.endswith("test_picture.py")
+    with open(found.site.file, encoding="utf-8") as file:
+        assert f'device("{found.tag}"' in file.readlines()[line - 1]

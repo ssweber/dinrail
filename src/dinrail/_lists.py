@@ -108,7 +108,7 @@ def parts(layout: Layout) -> list[Row]:
         if not isinstance(placed.item, Device):
             continue
         device = placed.item
-        key = (device.name, device.part.what if device.part else "")
+        key = (device.part_number, device.part.what if device.part else "")
         tags.setdefault(key, []).extend([device.tag] if device.tag else [])
         count[key] += device.count
         if isinstance(device.part, OnRail) and (cover := device.part.cover):
@@ -134,7 +134,7 @@ def holes(layout: Layout) -> list[Row]:
             slot = placed.item.part.slot
             sizes = [decimal(layout, x), decimal(layout, y)]
             sizes += [decimal(layout, mm) for mm in slot] if slot else ["", ""]
-            rows.append((placed.item.tag, placed.item.name, *sizes, layout.panel.units))
+            rows.append((placed.item.tag, placed.item.part_number, *sizes, layout.panel.units))
     return [("tag", "part", "from left", "from top", "slot width", "slot height", "unit"), *rows]
 
 

@@ -271,12 +271,12 @@ The AMC panel is a second answer key: its layout, written in dinrail, should giv
 
 That is version 0.1. After it: more parts, the door with its depth check, PDF and DXF, a `dinrail build` command, and the user docs.
 
-## Later: check a layout against its schematic
+## A layout and its schematic
 
-dinrail doesn't need ferrule, and 0.1 has no link to it. Typing a part number twice costs little. What costs a lot is a device that is in the schematic and not on the panel, or a part number that differs between the two.
+What costs a lot is a device that is in the schematic and not on the panel, or a part number that differs between the two. That check is ferrule's job, because ferrule knows the schematic.
 
-- That takes only two lists of tags and part numbers, so neither tool has to know the other from the inside.
-- It comes when someone uses both on a real panel.
+- dinrail gives the list: `panel.devices` and `door.devices`. Each device has its `tag`, `part_number`, `count` and `site`, which is the line of the layout file.
+- The end brackets are left out, unless they have a tag. A lock that comes with the door is in the list.
 
 ## Later: hold a panel that is built
 

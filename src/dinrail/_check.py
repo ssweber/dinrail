@@ -52,7 +52,7 @@ def devices(layout: Layout) -> Iterator[Finding]:
     """A tag that is used twice, a part with no size, and a part in the wrong kind of place."""
     tags: dict[str, Site] = {}
     for device, rail, _ in _devices(layout.panel):
-        tag, name, part = device.tag, device.name, device.part
+        tag, name, part = device.tag, device.part_number, device.part
         if device.bracket and not tag:
             continue
         if tag in tags:
@@ -84,7 +84,7 @@ def centers(layout: Layout) -> Iterator[Finding]:
         if isinstance(device.part, OnRail) and device.part.centered
     ]
     if found:
-        tags = ", ".join(dict.fromkeys(device.tag or device.name for device in found))
+        tags = ", ".join(dict.fromkeys(device.tag or device.part_number for device in found))
         text = (
             f"Nobody said where the rail is on {tags}, so it is drawn halfway up. Measure from the "
             f"top of the part down to the middle of the rail. In the layout, that is center=."

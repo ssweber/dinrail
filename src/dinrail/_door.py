@@ -224,7 +224,7 @@ def cutouts(door: Door) -> list[Row]:
     rows: list[Row] = [
         (
             device.tag,
-            device.name,
+            device.part_number,
             *(decimal(mm) for mm in device.at),
             "round" if device.part.round else "rectangle",
             *(decimal(mm) for mm in device.part.cutout),
@@ -239,13 +239,13 @@ def cutouts(door: Door) -> list[Row]:
 def door_parts(door: Door) -> list[Row]:
     """Each part number, with how many there are, what it is and the tags."""
     devices = [d for d in door.devices if not d.part.with_door]
-    count = Counter((d.name, d.part.what) for d in devices)
+    count = Counter((d.part_number, d.part.what) for d in devices)
     rows: list[Row] = [
         (
             name,
             n,
             what,
-            " ".join(d.tag for d in devices if (d.name, d.part.what) == (name, what)),
+            " ".join(d.tag for d in devices if (d.part_number, d.part.what) == (name, what)),
         )
         for (name, what), n in sorted(count.items())
     ]
