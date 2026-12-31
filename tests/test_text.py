@@ -23,6 +23,7 @@ from dinrail._draw_door import alone_of_door, table_of_door
 from dinrail._helvetica import width
 from dinrail._paper import clashes
 from dinrail._scene import STYLES, Circle, Rect, Text
+from dinrail._tree import Device
 
 EXAMPLES = Path(__file__).parents[1] / "examples"
 PARTS = (
@@ -30,7 +31,7 @@ PARTS = (
     *("RS4N-DE", "ZL-RTB20", "SC-E04P-24VAC+SZ-A11T+TK26E", "C2-03CPU", "NOPE"),
 )
 # With these, larger text once broke what the usual size only touched.
-ONCE_BROKEN = (9, 1093, 1141, 2021, 2049, 2050, 2115, 2132, 5009, 5060)
+ONCE_BROKEN = (9, 457, 668, 1093, 1141, 2021, 2049, 2050, 2115, 2132, 5009, 5060)
 
 
 def devices(r, name, labels):
@@ -95,13 +96,50 @@ def on_each_other(scene):
     ]
 
 
-def check(usual, larger):
+def on_another_device(layout, scene):
+    """The tags and numbers on a device that isn't theirs, by the places in the layout alone."""
+    out = []
+    for t in scene.shapes:
+        if not isinstance(t, Text) or t.style not in ("tag", "size", "low-size"):
+            continue
+        left, top, right, bottom = printed(t)
+        for p in layout.placed:
+            if not isinstance(p.item, Device) or t.text.split(" (")[0] == p.item.tag:
+                continue
+            across = min(right, p.x + p.width) - max(left, p.x)
+            if across > 0.3 and min(bottom, p.y + p.height) - max(top, p.y) > 0.3:
+                out.append((t.text, p.item.tag))
+    return out
+
+
+def words(scene):
+    """The smallest size of each word."""
+    out = {}
+    for t in scene.shapes:
+        if isinstance(t, Text) and t.style in ("tag", "detail", "size", "low-size"):
+            for word in t.text.split():
+                out[word] = min(t.size, out.get(word, t.size))
+    return out
+
+
+def tag_sizes(scene):
+    return sorted(
+        (t.text, t.size) for t in scene.shapes if isinstance(t, Text) and t.style == "tag"
+    )
+
+
+def check(usual, larger, layout=None):
     """Larger text breaks nothing. If there is no room for it, the drawing is the usual one."""
     assert larger.em >= usual.em
     if larger.em == usual.em:
         assert larger == usual
         return
     assert on_each_other(larger) == clashes(larger.shapes) == []
+    assert layout is None or on_another_device(layout, larger) == []
+    for (tag, before), (same, after) in zip(tag_sizes(usual), tag_sizes(larger), strict=True):
+        assert tag == same and after >= before - 0.01
+    now = words(larger)
+    assert not [w for w, size in words(usual).items() if now.get(w, size) < size - 0.01]
     for t in larger.shapes:
         if isinstance(t, Text):
             left, top, right, bottom = printed(t)
@@ -117,7 +155,7 @@ def test_larger_text_breaks_no_random_panel(seed, labels):
     except LayoutError:
         pytest.skip("a mistake in the layout")
     (usual, notes), (larger, more) = alone_of(layout), alone_of(layout, 100)
-    check(usual, larger)
+    check(usual, larger, layout)
     assert set(more) <= set(notes)
 
 
@@ -125,7 +163,7 @@ def test_larger_text_breaks_no_random_panel(seed, labels):
 def test_the_examples_have_room_for_larger_text(name, least):
     layout = runpy.run_path(str(EXAMPLES / f"{name}.py"))["panel"].layout()
     (usual, notes), (larger, more) = alone_of(layout), alone_of(layout, 100)
-    check(usual, larger)
+    check(usual, larger, layout)
     assert larger.em > least * usual.em
     assert more == notes
     assert clashes(usual.shapes) == []
@@ -159,6 +197,62 @@ def test_the_text_is_as_large_as_asked_and_the_picture_says_so():
     assert panel.picture(text=usual.text) == usual
 
 
+def test_a_slim_device_keeps_the_size_of_its_tag():
+    with Subpanel(width=36, height=36) as panel:
+        duct("1.5x3")
+        with dinrail():
+            device("CB1", part="GMCB-3D-1")
+            device("GND1", part="KN-T12GRY")
+            device("PLC1", part="C0-10DD2E-D")
+            device("CR1", part="KPR-SCE-24VACDC-1")
+            device("KA1", part="RS4N-DE")
+            device("GND2", part="KN-T12GRY")
+        duct("1.5x3")
+    layout = panel.layout()
+    usual, larger = alone_of(layout)[0], alone_of(layout, 100)[0]
+    check(usual, larger, layout)
+    assert larger.em > 1.5 * usual.em
+
+
+@pytest.mark.parametrize("more", [1.05, 1.35, 3])
+@pytest.mark.parametrize(
+    "size, part, label",
+    [(48, "GMCB-3D-1", "Stop the pump"), (36, "ZL-RTB20", "Main disconnect")],
+)
+def test_a_label_that_turns_does_not_get_smaller(size, part, label, more):
+    with Subpanel(width=size, height=size) as panel:
+        duct("1.5x3")
+        with dinrail():
+            device("CB1", part=part, label=label)
+        duct("1.5x3")
+    layout = panel.layout()
+    usual = alone_of(layout)[0]
+    check(usual, alone_of(layout, more * usual.em)[0], layout)
+
+
+def test_a_larger_tag_stays_off_the_device_above_it():
+    with Subpanel(width=24, height=24, spacing="tight") as panel:
+        duct("1.5x3")
+        with dinrail():
+            device("PS1", part="PSR-24-120-3")
+        with dinrail():
+            device("CR1", part="KPR-SCE-24VACDC-1")
+        duct("1.5x3")
+    layout = panel.layout()
+    usual, larger = alone_of(layout)[0], alone_of(layout, 100)[0]
+    check(usual, larger, layout)
+    assert larger.em > usual.em
+
+
+@pytest.mark.parametrize("size", [0, -5, float("nan"), float("-inf"), True, "6"])
+def test_a_size_with_no_meaning_is_refused(size):
+    with Subpanel(width=20, height=20) as panel, dinrail():
+        device("CB1", part="GMCB-3D-1")
+    for drawing in (panel, panel.table):
+        with pytest.raises(LayoutError, match="text must be"):
+            drawing.picture(text=size)
+
+
 def test_the_tables_have_the_text_that_the_panel_has_room_for():
     layout = runpy.run_path(str(EXAMPLES / "tumbler.py"))["panel"].layout()
     assert table_of(layout, 100).em == alone_of(layout, 100)[0].em < 100
@@ -166,9 +260,12 @@ def test_the_tables_have_the_text_that_the_panel_has_room_for():
 
 def test_each_kind_of_clash_is_found():
     box = Rect("device", 0, 0, 20, 20)
-    tag = Text("tag", 10, 10, "CB1", 5)
+    tag = Text("tag", 10, 10, "CB1", 5, over="device")
     assert clashes([box, tag]) == []  # it is on its own device
-    assert clashes([box, tag, Text("size", 12, 11, "3 1/2", 5)]) == [("CB1", "3 1/2")]
+    # A tag that belongs above its device can end up on another one.
+    assert clashes([box, Text("tag", 10, 10, "CR1", 5)]) == [("CR1", "device")]
+    over = Text("size", 12, 11, "3 1/2", 5)
+    assert clashes([tag, over]) == [("CB1", "3 1/2")]
     assert clashes([box, Text("tag", 25, 10, "CB2 (3)", 5)]) == [("CB2 (3)", "device")]
     assert clashes([Circle("device", 0, 0, 11), Text("tag", 15, 0, "PB2", 5)]) == [
         ("PB2", "device")

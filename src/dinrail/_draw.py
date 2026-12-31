@@ -148,6 +148,12 @@ class _Sheet(Paper):
     def size(self, mm: float) -> str:
         return number(self.layout, mm)
 
+    def stepped(self, most: float) -> float:
+        """One of the three sizes, or `most`. Between two of them, a larger `em` can give a smaller
+        size than the usual one does, so it is the larger of both.
+        """
+        return max(stepped(most, em) for em in (self.em, min(self.em, self.usual)))
+
     def or_usual(self, place: Callable[[], bool]) -> bool:
         """Put a text in its place. If larger text has no room there, try it at the usual size."""
         if place():
@@ -255,11 +261,11 @@ class _Sheet(Paper):
                 text += f", starts at {self.size(p.y if p.vertical else p.x)}"
         room = p.height if p.vertical else p.width
         em, wide = self.em, long(text)
-        size = stepped(min(MID * em, 0.7 * duct.width, 0.9 * room / wide), em)
+        size = self.stepped(min(MID * em, 0.7 * duct.width, 0.9 * room / wide))
         x, y = p.x + p.width / 2, p.y + p.height / 2
         gap = 0.7 * em  # to a number beside it
         spot, free = self.clear_spot(p, room, wide * size / 2 + gap)
-        size = stepped(min(size, max(0.55 * em, 2 * (free - gap) / wide)), em)
+        size = self.stepped(min(size, max(0.55 * em, 2 * (free - gap) / wide)))
         if p.vertical:
             y = p.y + spot
         else:
@@ -334,8 +340,8 @@ class _Sheet(Paper):
         em = self.em
         letters = long(text, bold=True)
         x, y = p.x + p.width / 2, p.y + p.height / 2
-        flat = stepped(min(0.92 * p.width / letters, 0.8 * p.height), em)
-        turned = stepped(min(0.92 * p.height / letters, 0.8 * p.width), em)
+        flat = self.stepped(min(0.92 * p.width / letters, 0.8 * p.height))
+        turned = self.stepped(min(0.92 * p.height / letters, 0.8 * p.width))
         if max(flat, turned) < 0.6 * em and not p.vertical:
             half = letters * MID * em / 2
             # Above the taller devices beside it too, so that it hides none of them.
@@ -365,8 +371,12 @@ class _Sheet(Paper):
                 for q in self.layout.placed
                 if q.y < p.y + p.height and p.y < q.y + q.height
             )
-            if crowded:  # slim devices side by side: turned, so that each has its own width
-                size = stepped(min(MID * em, 0.95 * p.width), em)
+            if crowded and em > self.usual:  # the larger text is what has no room
+                self.em = self.usual
+                self.tag(p, text)
+                self.em = em
+            elif crowded:  # slim devices side by side: turned, so that each has its own width
+                size = self.stepped(min(MID * em, 0.95 * p.width))
                 self.out.append(Text("tag", x, p.y - 0.4 * em, text, size, "start", turned=True))
             else:
                 self.out.append(Line("unit", ((x, p.y), (x, top + 0.5 * em))))
@@ -374,7 +384,8 @@ class _Sheet(Paper):
         else:
             turn = flat < SMALL * em and turned > flat
             size = turned if turn else flat
-            self.out.append(Text("tag", x, y, text, size, turned=turn, halo=_lined(p)))
+            here = Text("tag", x, y, text, size, turned=turn, halo=_lined(p), over="device")
+            self.out.append(here)
 
     def outside(self) -> None:
         """Tint what is past the edge of the panel."""
@@ -622,7 +633,7 @@ class _Sheet(Paper):
                 self.out.append(Line("dim", (spot(end, _middle(p) + side), spot(end, tip))))
             self.span("dim", spot(start, at), spot(start + cut, at))
             text = self.size(cut)
-            size = stepped(min(MID * em, 0.8 * cut / long(text)), em)
+            size = self.stepped(min(MID * em, 0.8 * cut / long(text)))
             where = self.free_along(p, start, cut, long(text) * size / 2)
             self.out.append(
                 Text("size", *spot(where, at), text, size, turned=p.vertical, halo=True)
@@ -688,28 +699,28 @@ class _Sheet(Paper):
         em = self.em
         if not label:
             return False
-        halo = _lined(p)
+        on = partial(Text, halo=_lined(p), over="device")
         x, y, small = p.x + p.width / 2, p.y + p.height / 2, SMALL * em
         letters = long(tag, bold=True)
-        size = stepped(0.92 * p.width / letters, em)
+        size = self.stepped(0.92 * p.width / letters)
         lines = wrap(label, 0.94 * p.width / small)
         wide = max(long(line) for line in lines) * small
         high = size + 0.85 * em * len(lines)
         if size >= 0.6 * em and wide <= 0.96 * p.width and high <= 0.9 * p.height:
             top = y if high / 2 + 0.425 * em * len(lines) < 0.45 * p.height else y - high / 4
-            self.out.append(Text("tag", x, top, tag, size, halo=halo))
+            self.out.append(on("tag", x, top, tag, size))
             for i, line in enumerate(lines):
                 at = top + 0.5 * size + (0.55 + 0.85 * i) * em
-                self.out.append(Text("detail", x, at, line, small, halo=halo))
+                self.out.append(on("detail", x, at, line, small))
             return True
-        size = stepped(min(0.5 * p.width, 0.92 * p.height / letters), em)
+        size = self.stepped(min(0.5 * p.width, 0.92 * p.height / letters))
         small = min(SMALL * em, 0.36 * p.width, 0.96 * p.height / long(label))
         if size < 0.6 * em or small < 0.55 * em:
             return False
         left = x - (size + 1.15 * small) / 2
-        self.out.append(Text("tag", left + size / 2, y, tag, size, turned=True, halo=halo))
+        self.out.append(on("tag", left + size / 2, y, tag, size, turned=True))
         at = left + size + 0.65 * small
-        self.out.append(Text("detail", at, y, label, small, turned=True, halo=halo))
+        self.out.append(on("detail", at, y, label, small, turned=True))
         return True
 
     def labels(self) -> None:

@@ -158,10 +158,11 @@ class Paper:
 
 def fitted(make: Callable[[float | None], P], asked: float | None) -> tuple[P, Scene]:
     """The sheet with the largest text up to `asked` mm that breaks nothing, and its drawing without
-    the tables. Its text is never smaller than usual, unless `asked` is.
+    the tables. Its text is never smaller than usual, unless `asked` is, and at most `MOST` times as
+    large.
 
-    A drawing is broken if texts clash on it, or if the notes have to say what the drawing says at the
-    usual size.
+    A drawing is broken if texts clash on it, if one of them is smaller than usual, or if the notes
+    have to say what the drawing says at the usual size.
     """
     usual = make(None)
     drawing = usual.draw(tables=False)
@@ -172,23 +173,38 @@ def fitted(make: Callable[[float | None], P], asked: float | None) -> tuple[P, S
         return sheet, sheet.draw(tables=False)
     if clashes(drawing.shapes):
         return usual, drawing
-    noted, em = set(usual.own_notes()), min(asked, MOST * usual.em)
+    noted, sizes = set(usual.own_notes()), sizes_in(drawing.shapes)
+    em = min(asked, MOST * usual.em)
     while em > usual.em:
         sheet = make(em)
         larger = sheet.draw(tables=False)
-        if set(sheet.own_notes()) <= noted and not clashes(larger.shapes):
+        now = sizes_in(larger.shapes)
+        shrunk = any(now.get(word, size) < size - 0.01 for word, size in sizes.items())
+        if not shrunk and set(sheet.own_notes()) <= noted and not clashes(larger.shapes):
             return sheet, larger
         em *= 0.95
     return usual, drawing
+
+
+def sizes_in(shapes: Iterable[Shape]) -> dict[str, float]:
+    """The size of each word, or the smallest one if a word is there more than once. A label can wrap
+    in another way when it is larger, so its lines can't be compared.
+    """
+    out: dict[str, float] = {}
+    for s in shapes:
+        if isinstance(s, Text) and s.style != "behind-tag":
+            for word in s.text.split():
+                out[word] = min(s.size, out.get(word, s.size))
+    return out
 
 
 def clashes(shapes: Iterable[Shape]) -> list[tuple[str, str]]:
     """Each text that is on another text, or on a duct or a device that isn't its own, with what it is
     on. It reads what the files get, so it knows nothing of how a text found its place.
 
-    A device is the text's own if the middle of the text is on it. Texts that are on no device or duct
-    of their own need a space between them, or they read as one. The gray tags of what is behind a
-    door are left out, because the door is drawn over them.
+    `Text.over` names the kind of shape that a text belongs on. The text's own one is the shape of that
+    kind under the middle of the text. Texts that belong on the paper need a space between them, or they read as one. The gray tags
+    of what is behind a door are left out, because the door is drawn over them.
     """
     texts: list[Text] = []
     bodies: list[tuple[str, Box]] = []
@@ -205,14 +221,11 @@ def clashes(shapes: Iterable[Shape]) -> list[tuple[str, str]]:
     for text in texts:
         box = left, top, right, bottom = text_box(text)
         x, y = (left + right) / 2, (top + bottom) / 2
-        free = True
         for style, body in bodies:
             on = body[0] <= x <= body[2] and body[1] <= y <= body[3]
-            if text.over == "duct" if style == "duct" else on:
-                free = False
-            elif overlap(box, body, TOUCH):
+            if not (on and text.over == style) and overlap(box, body, TOUCH):
                 found.append((text.text, style))
-        space = SPACE * text.size / 2 if free else 0.0
+        space = SPACE * text.size / 2 if text.over == "paper" else 0.0
         if text.turned:
             box = left, top - space, right, bottom + space
         else:
