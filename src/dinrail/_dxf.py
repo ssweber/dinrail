@@ -37,7 +37,7 @@ LAYERS: dict[str, tuple[int, tuple[str, ...]]] = {
     "SHEET": (
         7,
         (
-            *("text", "head", "rule", "bar"),
+            *("text", "head", "grid", "bar"),
             *("error-text", "error-banner", "warning-banner", "banner-text"),
         ),
     ),

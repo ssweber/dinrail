@@ -49,7 +49,7 @@ STYLES = {
     "dim": Style(BLACK, THIN),
     "arrow": Style(fill=BLACK),
     "bar": Style(BLACK, THIN, BLACK),
-    "rule": Style(BLACK, THIN),
+    "grid": Style(BLACK, THIN),  # of a table
     "low": Style(ORANGE, THIN),
     "low-arrow": Style(fill=ORANGE),
     "keep": Style(BLACK, HAIR, dash=(0.35, 0.26)),

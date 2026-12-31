@@ -6,11 +6,12 @@ from collections.abc import Iterable
 
 from ._helvetica import width as width_of
 from ._lists import Row
-from ._scene import STYLES, Circle, Line, Rect, Shape, Text
+from ._scene import STYLES, Circle, Line, Rect, Scene, Shape, Text
 
 LETTER = 0.56  # the usual width of a letter, as a share of its size
 # The sizes of the texts, as shares of `em`. With a tag at ferrule's 8 points, they are its 8, 7 and 6.
 BIG, MID, SMALL = 1.0, 0.875, 0.75
+PAD = 0.5  # beside a text in a table, as a share of `em`
 BRACKET = "[x]"  # stands for the sign of an end bracket in a table
 
 
@@ -42,6 +43,16 @@ class Paper:
         sides = [(tip[0] + x + s * y / 5, tip[1] + y + s * x / 5) for s in (-1, 1)]
         name = "low-arrow" if style == "low" else "arrow"
         self.out.append(Line(name, (sides[0], tip, sides[1])))
+
+    def alone(self) -> Scene:
+        """The shapes on a sheet of their own, with 0,0 near its top left corner."""
+        em, (right, low) = self.em, self.extent()
+        paper = Rect("paper", -em, -1.5 * em, right + 2 * em, low + 2.5 * em)
+        return Scene(paper.x, paper.y, paper.width, paper.height, (paper, *self.out), em)
+
+    def wide_of(self, lists: list[tuple[str, list[Row]]]) -> float:
+        """The width of the tables, and of the lines above and below them."""
+        return max([34 * self.em, *(sum(self.column_widths(rows)) for _, rows in lists)])
 
     def extent(self) -> tuple[float, float]:
         """How far the shapes reach to the right and down."""
@@ -86,9 +97,10 @@ class Paper:
         return end, y + 1.2 * size * (len(lines) - 1)
 
     def lines(
-        self, name: str, style: str, texts: list[str], x: float, y: float, wide: float, size: float
+        self, name: str, style: str, texts: list[str], x: float, y: float, wide: float
     ) -> float:
-        self.out.append(Text(style, x, y, name, 1.15 * size, "start"))
+        size = MID * self.em
+        self.out.append(Text(style, x, y, name, BIG * self.em, "start"))
         y += 1.6 * size
         for text in texts:
             self.out.append(Text("text", x, y, "-", size, "start"))
@@ -98,33 +110,35 @@ class Paper:
             y += 0.25 * size
         return y + 1.1 * size
 
-    def table(
-        self,
-        name: str,
-        rows: list[Row],
-        columns: list[float],
-        x: float,
-        y: float,
-        wide: float,
-        size: float,
-    ) -> float:
-        self.out.append(Text("head", x, y, name, 1.15 * size, "start"))
-        y += 1.7 * size
+    def table(self, name: str, rows: list[Row], x: float, y: float) -> float:
+        """A table in a grid, with its name above it. The first row is the head. Return where what is
+        below it starts.
+        """
+        em, columns = self.em, self.column_widths(rows)
+        high, wide = 1.7 * em, sum(columns)
+        self.out.append(Text("head", x, y, name, BIG * em, "start"))
+        y += em
         for i, row in enumerate(rows):
-            at = x
+            at, middle = x, y + (i + 0.5) * high
+            self.out.append(Rect("grid", x, y + i * high, wide, high))
             for value, width in zip(row, columns, strict=True):
                 if value == BRACKET:
-                    box = (at, y - 0.45 * size, 2 * size, 0.9 * size)
-                    self.crossed(*box)
+                    self.crossed(at + PAD * em, middle - 0.4 * em, 1.8 * em, 0.8 * em)
                 elif value != "":
-                    style = "text" if i else "detail"
-                    self.out.append(Text(style, at, y, str(value), size, "start"))
+                    text, size = (str(value), MID) if i else (str(value).upper(), SMALL)
+                    self.out.append(Text("text", at + PAD * em, middle, text, size * em, "start"))
                 at += width
-            y += 0.75 * size
-            if i == 0:
-                self.out.append(Line("rule", ((x, y), (x + wide, y))))
-            y += 0.75 * size
-        return y + 1.2 * size
+        end = y + len(rows) * high
+        for i in range(1, len(columns)):
+            at = x + sum(columns[:i])
+            self.out.append(Line("grid", ((at, y), (at, end))))
+        return end + 2.2 * em
+
+    def column_widths(self, rows: list[Row]) -> list[float]:
+        head, *others = rows
+        cells = [[long(str(v).upper()) * SMALL for v in head]]
+        cells += [[1.8 if v == BRACKET else long(str(v)) * MID for v in row] for row in others]
+        return [(max(column) + 2 * PAD) * self.em for column in zip(*cells, strict=True)]
 
 
 def long(text: str, bold: bool = False) -> float:
@@ -153,11 +167,6 @@ def spread(ordinates: Iterable[tuple[float, str]], step: float) -> list[tuple[fl
         spot = max(at, out[-1][1] + step) if out else at
         out.append((at, spot, text))
     return out
-
-
-def column_widths(rows: list[Row], size: float) -> list[float]:
-    longest = [max(len(str(v)) for v in column) for column in zip(*rows, strict=True)]
-    return [(n * 0.62 + 1.4) * size for n in longest]
 
 
 def wrap_bold(text: str, wide: float) -> list[str]:

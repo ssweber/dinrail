@@ -264,7 +264,7 @@ def words(layout):
 def test_the_sheet_gives_the_center_and_the_size_of_each_cutout():
     layout = door_with(HMI1=("CM5-T4W", (10, 4.5)), PB1=("GCX1100", (3.25, 4.5)))
     found = words(layout)
-    at = found.index("Cutout")
+    at = found.index("CUTOUT")
     assert found[at + 1 : at + 9] == [
         *("HMI1", "10", "4 1/2", "102.1 x 70.1 mm"),
         *("PB1", "3 1/4", "4 1/2", "22.5 mm round"),
@@ -285,7 +285,7 @@ def test_the_sheet_says_what_a_device_hits():
     layout = door_with(panel_with("C0-10DD2E-D"), 6, TC1=("SL4848-RR-D", (3, 5)))
     found = words(layout)
     assert "DO NOT CUT. 1 error, listed at the right." in found
-    at = found.index("Recommended")
+    at = found.index("RECOMMENDED")
     assert found[at + 1 : at + 6] == ["TC1", "3.15 in", "D0", "hits by 0.63 in", "2.00 in"]
     assert [s for s in shapes_of(layout) if isinstance(s, Rect) and s.mark == "error"]
 

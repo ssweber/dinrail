@@ -27,7 +27,6 @@ from ._paper import (
     MID,
     SMALL,
     Paper,
-    column_widths,
     long,
     spread,
     stepped,
@@ -59,6 +58,15 @@ End = Literal["start", "end", "middle"]
 def scene_of(layout: Layout, tables: bool = True) -> Scene:
     """The whole sheet, or without `tables` only the panel and its dimensions."""
     return _Sheet(layout).draw(tables)
+
+
+def table_of(layout: Layout) -> Scene:
+    """What the sheet has beside the panel, with texts of the same size as on the panel."""
+    sheet = _Sheet(layout)
+    sheet.draw(tables=True)  # finds the labels that have no room on the panel
+    sheet.out.clear()
+    sheet.tables(0.0, 0.0)
+    return sheet.alone()
 
 
 def notes_of(layout: Layout) -> tuple[str, ...]:
@@ -869,10 +877,8 @@ class _Sheet(Paper):
             text = f"CHECK WITH THE DESIGNER FIRST. {text}"
         return style, text
 
-    def column(self, x: float) -> tuple[float, float]:
-        """The title block, the findings, the lists and the notes. Return its width and its end."""
-        panel, em = self.layout.panel, self.em
-        small = SMALL * em
+    def lists(self) -> list[tuple[str, list[Row]]]:
+        """The tables, each with its name."""
         lists: list[tuple[str, list[Row]]] = [("Parts", self.part_rows())]
         if self.fits:
             lists.append(("Cut list", self.cut_rows()))
@@ -880,10 +886,14 @@ class _Sheet(Paper):
                 lists.append(("Holes to mark. Choose the drill for your screws", drilled))
         if len(crowded := self.low_rows()) > 1:
             lists.insert(0, (LESS, crowded))
-        tables = [(name, rows, column_widths(rows, small)) for name, rows in lists]
-        wide = max(34 * em, *(sum(columns) for _, _, columns in tables))
-        y = 0.0
-        y = self.title(panel.title or "Subpanel", x, y, wide)
+        return lists
+
+    def column(self, x: float) -> tuple[float, float]:
+        """The title block, the findings, the tables and the notes. Return its width and its end."""
+        panel, em = self.layout.panel, self.em
+        small = SMALL * em
+        wide = self.wide_of(self.lists())
+        y = self.title(panel.title or "Subpanel", x, 0.0, wide)
         size = f"{self.size(panel.width)} x {self.size(panel.height)} {panel.units}"
         about = [("Panel", f"{panel.name}, {size}" if panel.name else size)]
         about.append(("Sizes", "inches" if panel.units == "in" else "mm"))
@@ -896,17 +906,22 @@ class _Sheet(Paper):
             self.out.append(Text("head", x, y, name, small, "start"))
             self.out.append(Text("text", x + 6 * em, y, value, small, "start"))
             y += 1.4 * small
-        y += 0.6 * em
+        return wide, self.tables(x, y + 1.4 * em)
+
+    def tables(self, x: float, y: float) -> float:
+        """The findings, the tables and the notes. Return where they end."""
+        lists = self.lists()
+        wide = self.wide_of(lists)
         for level, name in (("error", "Errors"), ("warning", "Warnings")):
             found = [f for f in self.findings(level) if level == "error" or not f.clearances]
             if found := [f.text for f in found]:
                 style = "error-text" if level == "error" else "low-size"
-                y = self.lines(name, style, found, x, y, wide, small)
-        for name, rows, columns in tables:
-            y = self.table(name, rows, columns, x, y, wide, small)
+                y = self.lines(name, style, found, x, y, wide)
+        for name, rows in lists:
+            y = self.table(name, rows, x, y)
         if notes := self.notes():
-            y = self.lines("Notes", "head", notes, x, y, wide, small)
-        return wide, y
+            y = self.lines("Notes", "head", notes, x, y, wide)
+        return y
 
     def low_rows(self) -> list[Row]:
         """Each clearance that is small, and devices with the same one together. An error says its
@@ -936,7 +951,7 @@ class _Sheet(Paper):
         for name, count, what, tags in parts(self.layout)[1:]:
             sign = BRACKET if name in brackets else ""
             rows.append((tags or sign, count, name or "not chosen yet", what))
-        return [("Tag", "Qty", "Part", ""), *rows]
+        return [("Tag", "Qty", "Part", "Description"), *rows]
 
     def marked_devices(self) -> list[Device]:
         return [p.item for p in self.layout.placed if isinstance(p.item, Device)]
@@ -954,14 +969,15 @@ class _Sheet(Paper):
         for rail, kind, cut, opening in sorted(count):
             name = f"{kind} mm rail" if rail else f"{kind} {self.layout.panel.units} duct"
             fits = self.size(opening) if opening else ""
-            rows.append((count[rail, kind, cut, opening], self.size(-cut), fits, name))
-        return [("Qty", "Cut to", "Fits in", ""), *rows]
+            rows.append((self.size(-cut), count[rail, kind, cut, opening], name, fits))
+        rows.insert(0, ("Cut to", "Qty", "From", "Fits in"))
+        return rows if any(row[3] for row in rows[1:]) else [row[:3] for row in rows]
 
     def hole_rows(self) -> list[Row]:
         """One hole of each part from the corner, and the others from that one, as its maker gives
         them. Two numbers that are each rounded to 1/16 don't give the space between two holes.
         """
-        rows: list[Row] = [("Tag", "First hole", "", "The others, from it", "Hole in the part")]
+        rows: list[Row] = [("Tag", "First hole", "The others, from it", "Hole in the part")]
         for p in self.layout.placed:
             holes = sorted(holes_of(p), key=lambda hole: (hole[1], hole[0]))
             if holes and isinstance(p.item, Device) and isinstance(p.item.part, ScrewedDown):
@@ -971,8 +987,8 @@ class _Sheet(Paper):
                     wide, high = (_own(part, mm) for mm in part.slot)
                     slot = f"{wide} round" if wide == high else f"{wide} wide, {high} high"
                 x, y = holes[0]
-                first = (f"{self.size(x)} from left", f"{self.size(y)} from top")
-                rows.append((p.item.tag, *first, _from_first(part, holes), slot))
+                first = f"{self.size(x)} from left, {self.size(y)} from top"
+                rows.append((p.item.tag, first, _from_first(part, holes), slot))
         return rows
 
     def own_notes(self) -> list[str]:
@@ -989,7 +1005,7 @@ class _Sheet(Paper):
 
     def notes(self) -> list[str]:
         layout, out = self.layout, self.own_notes()
-        if self.fits and any(row[2] for row in self.cut_rows()[1:]):
+        if self.fits and "Fits in" in self.cut_rows()[0]:
             out.append(
                 "What has a size under Fits in is cut shorter than its opening. Center it there."
             )

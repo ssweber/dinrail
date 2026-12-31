@@ -28,8 +28,9 @@ release is the user's, PR text) apply as written. This file adds dinrail's.
 - A bug fix comes with a regression test that fails on the base and passes on the branch.
 - The core has no runtime dependencies. `ezdxf` is only in the extra `dxf`, pinned to one version.
 - The same layout gives the same bytes in every format: no date, no path, no random id.
-- ferrule calls `picture()` on a panel or a door. The fields of `Picture`, in `_picture.py`, are a
-  promise to it. Add a field if you need one, but don't change what one means.
+- ferrule calls `picture()` on a panel, a door or the `table` of one. The fields of `Picture`,
+  in `_picture.py`, are a promise to it. Add a field if you need one, but don't change what one
+  means.
 
 ## Private material (put in every brief)
 

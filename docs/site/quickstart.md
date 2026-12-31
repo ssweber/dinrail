@@ -55,6 +55,8 @@ pip install "dinrail[dxf]"
 
 `panel.save("pump.svg", tables=False)` leaves out the tables, to put the drawing in a manual or in another drawing set.
 
+In [ferrule](https://pyrung.com/ferrule/), after 0.1.0, a sheet can show the panel and its lists beside the schematic: `Sheet("Panel layout", show=[panel, panel.table])`.
+
 Or leave out the lines that save, and run this:
 
 ```bash

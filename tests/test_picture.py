@@ -117,12 +117,35 @@ def test_what_the_tables_would_have_said_is_handed_over():
     picture = made.picture()
     assert picture.notes[0] == "Ground the door."
     assert "R4: Conveyor 4 run" in picture.notes
-    (left,) = [f.text for f in picture.findings if "leaves out" in f.text]
+    (left,) = [f.text for f in picture.findings if "Only the tables" in f.text]
     assert "Ground the door; " in left
     assert "R4: Conveyor 4 run" in left
+
+
+@pytest.mark.parametrize("make", [panel, door])
+def test_the_tables_are_a_drawing_of_their_own(make):
+    made = make()
+    drawing, table = made.picture(), made.table.picture()
+    assert "Parts" in said(table)
+    assert "0,0" not in said(table)
+    # The texts have the sizes that they have beside the panel, so one scale fits both.
+    sizes = [set(re.findall(r"font-size: ([\d.]+)px", p.svg)) for p in (drawing, table)]
+    assert sizes[1] <= sizes[0]
+    # ferrule knows an object by its identity, and reports the same finding only once.
+    assert made.table is made.table
+    assert table.findings == made.layout().findings
+
+
+def test_the_tables_say_what_the_drawing_leaves_out():
+    with Subpanel(width=16, height=20, notes="Ground the door.") as made, dinrail():
+        device("X1", part="NOPE")
+        device("PS1", part="PSR-24-120-3")
+    texts = said(made.table.picture())
+    assert {"Errors", "Parts", "Cut list", "Notes", "Ground the door."} <= set(texts)
+    assert made.table.picture().notes == ()
 
 
 def test_a_drawing_that_leaves_nothing_out_says_nothing():
     picture = panel().picture()
     assert picture.notes == ()
-    assert not [f for f in picture.findings if "leaves out" in f.text]
+    assert not [f for f in picture.findings if "Only the tables" in f.text]
