@@ -527,9 +527,10 @@ class _Solver:
         )
 
     def _measure(self) -> None:
-        """The real distance from each device on a rail to what faces it. The first of two rails took
-        the gap between them, but the pin of the second may have shrunk it since. And a part that is
-        screwed down counts its own gaps, but not what its neighbor needs.
+        """The real distance from each device on a rail to what faces it: a device, a duct or the
+        edge. The space that its rail got is only a share of that, and a pin or an empty row can make
+        it wrong. And a part that is screwed down counts its own gaps, but not what its neighbor
+        needs.
         """
         owner = {d: p.item for p in self.placed if isinstance(p.item, Rail) for d in p.item.devices}
         known = {(c.device, c.side): i for i, c in enumerate(self.clearances)}
@@ -550,8 +551,23 @@ class _Solver:
             facing = self._facing(placed, axis, end)
             if across:
                 facing = [(free, q) for free, q in facing if owner.get(q.item) is not rail]
+            at = known.get((device, side))
             if not facing or isinstance(facing[0][1].item, Duct):
-                return  # The gap to a duct is right already.
+                if not across:
+                    return
+                (low, high), margin = _along(placed, axis), self.panel.margin
+                far = (self.panel.width, self.panel.height)[axis] - margin - high
+                free = facing[0][0] if facing else (low - margin, far)[end]
+                real = self._clearance(rail, device, side, free, ("duct" if facing else "edge",))
+                if at is not None and facing and free < low - high:
+                    gone.add(
+                        at
+                    )  # The whole device is over it, so how far it reaches means nothing.
+                elif at is not None:
+                    self.clearances[at] = real
+                elif -NEAR < free < max(real.asked, real.need) - NEAR:
+                    self.clearances.append(real)  # Nothing else says it.
+                return
             its_rail = owner.get(facing[0][1].item)
             if its_rail is rail:
                 return
@@ -559,7 +575,6 @@ class _Solver:
                 facing = facing[:1]
             else:
                 facing = [(free, q) for free, q in facing if owner.get(q.item) is its_rail]
-            at = known.get((device, side))
             if facing[0][0] < -NEAR:
                 if at is not None and across and its_rail:
                     gone.add(at)  # They lie over each other, which is a finding of its own.
@@ -574,7 +589,7 @@ class _Solver:
             if at is not None:
                 said = self.clearances[at]
                 if (
-                    (across and its_rail and real.free < said.free - NEAR)
+                    (across and (its_rail or real.free > said.free))
                     or (useless and said.free >= said.need - NEAR)
                     or (short and said.free >= said.asked - NEAR)
                 ):

@@ -1099,3 +1099,41 @@ def test_what_a_part_needs_next_to_one_that_is_screwed_down_is_an_error():
     assert errors_of(panel) == [
         "B has 0.20 in free above it, and its plug can't do with less than 1.00 in."
     ]
+
+
+def test_a_device_with_nothing_across_from_it_has_no_gap_to_the_next_rail():
+    # A ends at 4.5 + 1.5 = 6. B starts at 9 - 3 = 6, but far to the right of A.
+    needs = Needs(below=1, why="its clip")
+    with BackPanel(width=24, height=30) as panel:
+        with dinrail(at=4.5):
+            device("A", part=Relay(**TWO, needs=needs))
+        with dinrail(at=9):
+            spacer(12)
+            device("B", part=Relay(width=1, height=6, center=3))
+    assert not [f.text for f in panel.layout().findings if f.level != "info"]
+
+
+def test_an_empty_row_does_not_hide_the_duct_after_it():
+    # A ends where the duct starts, and asks for 2.
+    with BackPanel(width=24, height=30) as panel:
+        with dinrail():
+            device("A", part=Relay(**TWO))
+        with row():
+            spacer()
+        duct("1x3")
+    assert warnings_of(panel) == [
+        "A has 0.00 in free below it. By the maker's gap, it should have 2.00 in."
+    ]
+
+
+def test_a_duct_after_a_pin_that_is_out_of_order_is_as_far_as_it_is():
+    # A ends at 9.9 + 1.5 = 11.4. The duct is pinned at 12, by its start or by its middle.
+    with BackPanel(width=20, height=30) as panel:
+        duct("1x3", at=12)
+        with column(), dinrail(at=9.9):
+            device("A", part=Relay(**TWO, needs=Needs(below=1, why="its clip")))
+    layout = panel.layout()
+    (a,) = (q for q in layout.placed if getattr(q.item, "tag", "") == "A")
+    (d,) = (q for q in layout.placed if type(q.item).__name__ == "Duct")
+    real = (d.y - a.y - a.height) / 25.4
+    assert any(f"A has {real:.2f} in free below it" in text for text in errors_of(panel))
