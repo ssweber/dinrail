@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from . import _helvetica
 from ._helvetica import runs, width
-from ._scene import HALO, MARKS, STYLES, Circle, Line, Rect, Scene, Shape, Style, Text
+from ._scene import MARKS, NARROW, STYLES, Circle, Line, Rect, Scene, Shape, Style, Text
 
 PAGES = {"in": (1224.0, 792.0), "mm": (1190.55, 841.89)}  # in points, lying down
 POINT = 72 / 25.4  # points in a mm
@@ -142,6 +142,8 @@ def _rounded(x: float, y: float, wide: float, high: float, r: float) -> str:
 
 def _text(t: Text, style: Style) -> str:
     back = {"start": 0.0, "middle": 0.5, "end": 1.0}[t.anchor] * width(t.text, style.bold) * t.size
+    if style.narrow:
+        back *= NARROW
     down = MIDDLE * t.size
     # The page is turned over, so the letters are turned over once more.
     turn, x, y = (
@@ -153,11 +155,8 @@ def _text(t: Text, style: Style) -> str:
         for symbol, letters in runs(t.text)
     )
     shown = " ".join([f"{turn} {_n(x)} {_n(y)} Tm", *pieces])
-    out = ["q BT"]
-    if t.halo:
-        # As in the SVG: wide enough to hide a line behind the spaces too, and round.
-        out.append(f"{_color(STYLES[t.over].fill)} RG {_n(HALO * t.size)} w 1 j 1 Tr {shown} 0 Tr")
-    return " ".join([*out, f"{_color(style.fill)} rg", shown, "ET Q"])
+    narrow = [f"{_n(100 * NARROW)} Tz"] if style.narrow else []
+    return " ".join(["q BT", *narrow, f"{_color(style.fill)} rg", shown, "ET Q"])
 
 
 def _escaped(letters: bytes) -> str:

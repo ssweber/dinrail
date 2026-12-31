@@ -2,25 +2,20 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable, Iterable
-from itertools import combinations
-from typing import TypeVar
+from collections.abc import Iterable
 
 from ._helvetica import width as width_of
 from ._lists import Row
-from ._scene import STYLES, Circle, Line, Rect, Scene, Shape, Text
+from ._scene import NARROW, STYLES, Circle, Line, Rect, Scene, Shape, Text
 
 LETTER = 0.56  # the usual width of a letter, as a share of its size
-# The sizes of the texts, as shares of `em`. With a tag at 11 points, they are 11, 10 and 9.
+# The sizes of the texts, as shares of `em`. With `em` at 11 points, they are 11, 10 and 9.
 BIG, MID, SMALL = 1.0, 10 / 11, 9 / 11
 PAD = 0.5  # beside a text in a table, as a share of `em`
 BRACKET = "[x]"  # stands for the sign of an end bracket in a table
-MOST = 3.0  # how much larger than usual the texts get at the most
-TOUCH = 0.3  # mm that a text may be on the edge of a device or a duct
-SPACE = 0.6  # between two texts on one line, as a share of their size
+CROWDED = 3.0  # how far a flat number may be from its line, as a share of `em`
 
 Box = tuple[float, float, float, float]  # left, top, right, bottom
-P = TypeVar("P", bound="Paper")
 
 
 class Paper:
@@ -51,6 +46,57 @@ class Paper:
         sides = [(tip[0] + x + s * y / 5, tip[1] + y + s * x / 5) for s in (-1, 1)]
         name = "low-arrow" if style == "low" else "arrow"
         self.out.append(Line(name, (sides[0], tip, sides[1])))
+
+    def masked(self, *texts: Text, fill: str = "mask", inside: Box | None = None) -> None:
+        """Texts on one plain rectangle, which hides the lines behind them. It stays off the outline of
+        the box that it is `inside`.
+        """
+        boxes = [_letters(t, 0.1 * self.em) for t in texts]
+        left, top = (min(box[i] for box in boxes) for i in (0, 1))
+        right, low = (max(box[i] for box in boxes) for i in (2, 3))
+        if inside:
+            pen = 0.09 * self.em
+            left, top = max(left, inside[0] + pen), max(top, inside[1] + pen)
+            right, low = min(right, inside[2] - pen), min(low, inside[3] - pen)
+        if left < right and top < low:
+            self.out.append(Rect(fill, left, top, right - left, low - top))
+        self.out += texts
+
+    def ordered(self) -> list[Shape]:
+        """The shapes with every text on top, and the holes to drill or cut right below them, so that no
+        rectangle hides one. The tags of what is behind a door stay behind it.
+        """
+
+        def level(shape: Shape) -> int:
+            if isinstance(shape, Text) and shape.style != "behind-tag":
+                return 2
+            return 1 if shape.style in ("hole", "cutout", "cutout-center") else 0
+
+        return sorted(self.out, key=level)
+
+    def flat_numbers(self, found: Iterable[tuple[float, str, str]], edge: float, way: int) -> float:
+        """Numbers above (-1) or below (1) an edge, each with its place along it and with the words
+        for a line of their own. Return how far they reach, or 0 if they are too crowded to lie flat.
+        """
+        em = self.em
+        spots: list[tuple[float, float, str, str]] = []
+        end = float("-inf")
+        for at, number, what in sorted(found):
+            half = max(long(number) * MID, long(what) * SMALL) * em / 2 + 0.25 * em
+            spot = max(at, end + half)
+            if spot - at > CROWDED * em:
+                return 0.0
+            spots.append((at, spot, number, what))
+            end = spot + half
+        jog, rows = 1.6 * em, 1 + any(what for *_, what in spots)
+        for at, spot, number, what in spots:
+            points = ((at, edge), (at, edge + way * jog / 2), (spot, edge + way * jog))
+            self.out.append(Line("dim", points))
+            lines = [("size", number, MID), *([("detail", what, SMALL)] if what else [])]
+            for i, (style, text, size) in enumerate(lines if way > 0 else reversed(lines)):
+                y = edge + way * (jog + (0.65 + 0.95 * i) * em)
+                self.out.append(Text(style, spot, y, text, size * em))
+        return jog + (0.3 + 0.95 * rows) * em
 
     def draw(self, tables: bool) -> Scene:
         raise NotImplementedError
@@ -156,92 +202,14 @@ class Paper:
         return [(max(column) + 2 * PAD) * self.em for column in zip(*cells, strict=True)]
 
 
-def fitted(make: Callable[[float | None], P], asked: float | None) -> tuple[P, Scene]:
-    """The sheet with the largest text up to `asked` mm that breaks nothing, and its drawing without
-    the tables. Its text is never smaller than usual, unless `asked` is, and at most `MOST` times as
-    large.
-
-    A drawing is broken if texts clash on it, if one of them is smaller than usual, or if the notes
-    have to say what the drawing says at the usual size.
-    """
-    usual = make(None)
-    drawing = usual.draw(tables=False)
-    if asked is None:
-        return usual, drawing
-    if asked <= usual.em:
-        sheet = make(asked)
-        return sheet, sheet.draw(tables=False)
-    if clashes(drawing.shapes):
-        return usual, drawing
-    noted, sizes = set(usual.own_notes()), sizes_in(drawing.shapes)
-    em = min(asked, MOST * usual.em)
-    while em > usual.em:
-        sheet = make(em)
-        larger = sheet.draw(tables=False)
-        now = sizes_in(larger.shapes)
-        shrunk = any(now.get(word, size) < size - 0.01 for word, size in sizes.items())
-        if not shrunk and set(sheet.own_notes()) <= noted and not clashes(larger.shapes):
-            return sheet, larger
-        em *= 0.95
-    return usual, drawing
-
-
-def sizes_in(shapes: Iterable[Shape]) -> dict[str, float]:
-    """The size of each word, or the smallest one if a word is there more than once. A label can wrap
-    in another way when it is larger, so its lines can't be compared.
-    """
-    out: dict[str, float] = {}
-    for s in shapes:
-        if isinstance(s, Text) and s.style != "behind-tag":
-            for word in s.text.split():
-                out[word] = min(s.size, out.get(word, s.size))
-    return out
-
-
-def clashes(shapes: Iterable[Shape]) -> list[tuple[str, str]]:
-    """Each text that is on another text, or on a duct or a device that isn't its own, with what it is
-    on. It reads what the files get, so it knows nothing of how a text found its place.
-
-    `Text.over` names the kind of shape that a text belongs on. The text's own one is the shape of that
-    kind under the middle of the text. Texts that belong on the paper need a space between them, or they read as one. The gray tags
-    of what is behind a door are left out, because the door is drawn over them.
-    """
-    texts: list[Text] = []
-    bodies: list[tuple[str, Box]] = []
-    for s in shapes:
-        if isinstance(s, Text) and s.style != "behind-tag":
-            texts.append(s)
-        elif isinstance(s, Rect) and s.style in ("duct", "device"):
-            bodies.append((s.style, (s.x, s.y, s.x + s.width, s.y + s.height)))
-        elif isinstance(s, Circle) and s.style == "device":
-            r = s.radius
-            bodies.append((s.style, (s.x - r, s.y - r, s.x + r, s.y + r)))
-    found: list[tuple[str, str]] = []
-    boxes: list[tuple[str, Box]] = []
-    for text in texts:
-        box = left, top, right, bottom = text_box(text)
-        x, y = (left + right) / 2, (top + bottom) / 2
-        for style, body in bodies:
-            on = body[0] <= x <= body[2] and body[1] <= y <= body[3]
-            if not (on and text.over == style) and overlap(box, body, TOUCH):
-                found.append((text.text, style))
-        space = SPACE * text.size / 2 if text.over == "paper" else 0.0
-        if text.turned:
-            box = left, top - space, right, bottom + space
-        else:
-            box = left - space, top, right + space, bottom
-        boxes.append((text.text, box))
-    return found + [(s, t) for (s, a), (t, b) in combinations(boxes, 2) if overlap(a, b)]
-
-
 def overlap(a: Box, b: Box, by: float = 0.0) -> bool:
     """Whether two boxes share more than `by` mm in both directions."""
     return min(a[2], b[2]) - max(a[0], b[0]) > by and min(a[3], b[3]) - max(a[1], b[1]) > by
 
 
-def long(text: str, bold: bool = False) -> float:
+def long(text: str, bold: bool = False, narrow: bool = False) -> float:
     """The width of a line, as a share of its size, with a little more for a font that isn't Arial."""
-    return 1.05 * width_of(text, bold)
+    return 1.05 * width_of(text, bold) * (NARROW if narrow else 1)
 
 
 def stepped(most: float, em: float) -> float:
@@ -251,11 +219,21 @@ def stepped(most: float, em: float) -> float:
 
 def text_box(t: Text) -> Box:
     """The space that a text takes, about."""
-    wide, high = long(t.text, STYLES[t.style].bold) * t.size, t.size
+    style = STYLES[t.style]
+    wide, high = long(t.text, style.bold, style.narrow) * t.size, t.size
     before = {"start": 0.0, "middle": wide / 2, "end": wide}[t.anchor]
     if t.turned:
         return t.x - high / 2, t.y - wide + before, t.x + high / 2, t.y + before
     return t.x - before, t.y - high / 2, t.x - before + wide, t.y + high / 2
+
+
+def _letters(t: Text, room: float) -> Box:
+    """The letters of a text alone, with a little room around them."""
+    left, top, right, low = text_box(t)
+    slack = 0.13 * t.size - room  # a capital letter is about 3/4 of the size
+    if t.turned:
+        return left + slack, top - room, right - slack, low + room
+    return left - room, top + slack, right + room, low - slack
 
 
 def spread(ordinates: Iterable[tuple[float, str]], step: float) -> list[tuple[float, float, str]]:

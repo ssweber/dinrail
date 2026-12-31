@@ -29,7 +29,10 @@
 .dinrail-7 .outside { fill: #f6b8b8; opacity: 0.5 }
 .dinrail-7 .error-banner { fill: #c00000 }
 .dinrail-7 .warning-banner { fill: #b45000 }
-.dinrail-7 .tag { fill: #000; font-weight: bold }
+.dinrail-7 .mask { fill: #fff }
+.dinrail-7 .mask-duct { fill: #ececec }
+.dinrail-7 .tag { fill: #000 }
+.dinrail-7 .narrow { fill: #000 }
 .dinrail-7 .size { fill: #000 }
 .dinrail-7 .detail { fill: #000 }
 .dinrail-7 .text { fill: #000 }

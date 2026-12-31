@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from html import escape
 
-from ._scene import HALO, MARKS, STYLES, Circle, Line, Rect, Scene, Shape, Style, Text
+from ._scene import MARKS, NARROW, STYLES, Circle, Line, Rect, Scene, Shape, Style, Text
 
 # What an XML file can't hold, not even escaped.
 FONT = "Arial, Helvetica, sans-serif"
@@ -72,28 +72,21 @@ def _look(style: Style) -> str:
 def _inline(shape: Shape, em: float) -> str:
     style = STYLES[shape.style].at(em)
     pen = MARKS[shape.mark].at(em) if isinstance(shape, Rect) and shape.mark else style
-    stroke, wide, join = pen.stroke, pen.width, "miter"
-    if isinstance(shape, Text):
-        halo = shape.halo
-        stroke, wide, join = (
-            (STYLES[shape.over].fill, HALO * shape.size, "round") if halo else ("", 0, join)
-        )
     look = {
         "fill": style.fill or "none",
-        "stroke": stroke or "none",
-        "stroke-width": _n(wide),
+        "stroke": pen.stroke or "none",
+        "stroke-width": _n(pen.width),
         "stroke-dasharray": " ".join(_n(d) for d in style.dash) or "none",
         "stroke-dashoffset": "0",
         "stroke-opacity": "1",
         "fill-opacity": "1",
         "stroke-linecap": "butt",
-        "stroke-linejoin": join,
+        "stroke-linejoin": "miter",
         "stroke-miterlimit": "4",
         "opacity": "0.5" if style.see_through else "1",
     }
     if isinstance(shape, Text):
         look |= {
-            "paint-order": "stroke",
             "font-family": FONT,
             "font-size": f"{_n(shape.size)}px",
             "font-weight": "bold" if style.bold else "normal",
@@ -133,12 +126,11 @@ def _text(t: Text, name: str, inline: bool) -> str:
         more = f' font-size="{_n(t.size)}"'
         if t.anchor != "middle":
             more += f' style="text-anchor: {t.anchor}"'
-    if t.halo and not inline:
-        # Wide enough to hide a line behind the spaces too.
-        # Round, or else the corners of the letters have spikes that cut what is near them.
-        more += f' stroke="{STYLES[t.over].fill}" stroke-width="{_n(HALO * t.size)}" stroke-linejoin="round"'
-        more += ' paint-order="stroke"'
-    if t.turned:
+    if STYLES[t.style].narrow:
+        turn = " rotate(-90)" if t.turned else ""
+        more += f' transform="translate({x} {y}){turn} scale({NARROW} 1)"'
+        x = y = "0"
+    elif t.turned:
         more += f' transform="rotate(-90 {x} {y})"'
     text = escape(_BAD.sub("\ufffd", t.text))
     return f'<text {name} x="{x}" y="{y}"{more}>{text}</text>'

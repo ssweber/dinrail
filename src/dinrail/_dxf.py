@@ -5,7 +5,7 @@ a DXF, so what is on the panel has a y below 0. Each kind of thing has a layer. 
 is cut.
 
 It is the drawing in lines. The fills are left out, so a rail shows through its devices. A line that
-the SVG hides behind a number has a gap there.
+the SVG hides behind a text has a gap there.
 """
 
 from __future__ import annotations
@@ -13,9 +13,8 @@ from __future__ import annotations
 import io
 from collections.abc import Iterable, Iterator
 
-from ._helvetica import width
 from ._parts import UNITS, LayoutError
-from ._scene import STYLES, Circle, Line, Point, Rect, Scene, Shape, Text
+from ._scene import NARROW, STYLES, Circle, Line, Point, Rect, Scene, Shape, Text
 
 UNIT_CODES = {"in": 1, "mm": 4}  # as in the $INSUNITS of a DXF
 WINDOW = 1.5  # the width of the window of a CAD program, as a share of its height
@@ -35,7 +34,7 @@ LAYERS: dict[str, tuple[int, tuple[str, ...]]] = {
     "KEEP_CLEAR": (8, ("keep", "latch")),
     "BEHIND": (9, ("behind", "behind-tag")),
     "DIMENSIONS": (BLUE, ("dim", "arrow", "size", "origin", "low", "low-arrow", "low-size")),
-    "TAGS": (7, ("tag", "detail")),
+    "TAGS": (7, ("tag", "detail", "narrow")),
     "SHEET": (
         7,
         (
@@ -44,6 +43,7 @@ LAYERS: dict[str, tuple[int, tuple[str, ...]]] = {
         ),
     ),
 }
+HIDDEN = ("paper", "mask", "mask-duct")  # these are fills alone
 RED, ORANGE = 1, 30
 COLORS = {
     **{"error-text": RED, "error-banner": RED, "banner-text": RED, "outside": RED},
@@ -90,7 +90,7 @@ def _written(scene: Scene, units: str) -> bytes:
 
     seen: set[object] = set()  # the outline of a device can be there twice
     for shape in _broken(scene.shapes):
-        if shape.style == "paper":
+        if shape.style in HIDDEN:
             continue
         layer: dict[str, str | int] = {"layer": _layer(shape)}
         if color := COLORS.get(shape.style):
@@ -119,7 +119,11 @@ def _written(scene: Scene, units: str) -> bytes:
                     shape.text,
                     height=CAPITAL * shape.size / unit,
                     rotation=90 if shape.turned else 0,
-                    dxfattribs={**layer, "style": font},
+                    dxfattribs={
+                        **layer,
+                        "style": font,
+                        "width": NARROW if STYLES[shape.style].narrow else 1,
+                    },
                 ).set_placement(at(shape.x, shape.y), align=align)
 
     # Without a view and a size, a CAD program can open the drawing as a dot.
@@ -139,9 +143,13 @@ def _written(scene: Scene, units: str) -> bytes:
 
 
 def _broken(shapes: Iterable[Shape]) -> Iterator[Shape]:
-    """The shapes, with a gap in each straight line where a text hides it."""
+    """The shapes, with a gap in each straight line where the plain rectangle of a text hides it."""
     shapes = tuple(shapes)
-    boxes = [(i, _around(s)) for i, s in enumerate(shapes) if isinstance(s, Text) and s.halo]
+    boxes = [
+        (i, (s.x, s.y, s.x + s.width, s.y + s.height))
+        for i, s in enumerate(shapes)
+        if isinstance(s, Rect) and s.style in HIDDEN[1:]
+    ]
     for i, shape in enumerate(shapes):
         if isinstance(shape, Line) and len(shape.points) == 2:
             pieces = [shape.points]
@@ -150,16 +158,6 @@ def _broken(shapes: Iterable[Shape]) -> Iterator[Shape]:
             yield from (Line(shape.style, piece) for piece in pieces)
         else:
             yield shape
-
-
-def _around(t: Text) -> tuple[float, float, float, float]:
-    """The left, top, right and bottom of a text, with a little room."""
-    long, room, half = width(t.text, STYLES[t.style].bold) * t.size, 0.3 * t.size, 0.5 * t.size
-    before = {"start": 0.0, "middle": 0.5, "end": 1.0}[t.anchor] * long
-    first, last = -before - room, long - before + room
-    if t.turned:  # it reads from the bottom up
-        return t.x - half, t.y - last, t.x + half, t.y - first
-    return t.x + first, t.y - half, t.x + last, t.y + half
 
 
 def _outside(

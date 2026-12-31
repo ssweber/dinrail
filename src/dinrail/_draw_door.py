@@ -7,14 +7,13 @@ the door is in light gray.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from functools import partial
 
 from ._check import show
 from ._door import DoorLayout, body, door_parts, front, name_of
 from ._layout import NEAR
 from ._lists import Row, on_tape
 from ._looks import LOOKS, moved
-from ._paper import BIG, MID, SMALL, Paper, fitted, long, spread, stepped, wrap
+from ._paper import BIG, MID, SMALL, Paper, long, spread, stepped, wrap
 from ._scene import Circle, Line, Rect, Scene, Shape, Text
 from ._tree import Device, DoorDevice
 
@@ -24,15 +23,14 @@ def scene_of_door(layout: DoorLayout, tables: bool = True) -> Scene:
     return _DoorSheet(layout).draw(tables)
 
 
-def alone_of_door(layout: DoorLayout, text: float | None = None) -> Scene:
-    """The door and its dimensions, with texts of up to `text` mm."""
-    return fitted(partial(_DoorSheet, layout), text)[1]
+def alone_of_door(layout: DoorLayout) -> Scene:
+    """The door and its dimensions."""
+    return scene_of_door(layout, tables=False)
 
 
-def table_of_door(layout: DoorLayout, text: float | None = None) -> Scene:
+def table_of_door(layout: DoorLayout) -> Scene:
     """What the sheet has beside the door, with texts of the same size as on the door."""
-    sheet, _ = fitted(partial(_DoorSheet, layout), text)
-    sheet.out.clear()
+    sheet = _DoorSheet(layout)
     sheet.tables(0.0, 0.0)
     return sheet.alone()
 
@@ -40,12 +38,11 @@ def table_of_door(layout: DoorLayout, text: float | None = None) -> Scene:
 @dataclass
 class _DoorSheet(Paper):
     layout: DoorLayout
-    text: float | None = None  # the size of the largest text in mm, or None to suit the door
     out: list[Shape] = field(default_factory=list)
 
     def __post_init__(self) -> None:
         self.door = self.layout.door
-        self.em = self.text or max(6.0, max(self.door.width, self.door.height) / 62)
+        self.em = max(6.0, max(self.door.width, self.door.height) / 62)
         self.errors = [f for f in self.layout.findings if f.level == "error"]
         self.warnings = [f for f in self.layout.findings if f.level == "warning"]
         self.wrong = {item for f in self.errors for item in f.items}
@@ -76,7 +73,7 @@ class _DoorSheet(Paper):
             right, low = self.extent()
         for level, found, words in (
             ("error", self.errors, "DO NOT CUT."),
-            ("warning", self.warnings, "CHECK WITH THE DESIGNER FIRST."),
+            ("warning", self.warnings, "DESIGNER CHECK:"),
         ):
             if count := len(found):
                 listed = ", listed at the right" if tables else ""
@@ -85,7 +82,7 @@ class _DoorSheet(Paper):
                 break
         width, height = right + em - left + em, low - top + em
         paper = Rect("paper", left - em, top, width, height)
-        return Scene(left - em, top, width, height, (paper, *self.out), em)
+        return Scene(left - em, top, width, height, (paper, *self.ordered()), em)
 
     def behind(self) -> None:
         """What is on the panel, under everything else."""
@@ -137,12 +134,12 @@ class _DoorSheet(Paper):
         """The tag and the label below the device, where they hide none of it."""
         em, x = self.em, device.at[0]
         y = front(device)[3] + em
-        self.out.append(Text("tag", x, y, device.tag, BIG * em, halo=True))
+        self.masked(Text("tag", x, y, device.tag, BIG * em))
         if device.label:
             room = max(device.part.width, 6 * em)
             for i, line in enumerate(wrap(device.label, room / (SMALL * em))):
                 at = y + (1.05 + 0.85 * i) * em
-                self.out.append(Text("detail", x, at, line, SMALL * em, halo=True))
+                self.masked(Text("detail", x, at, line, SMALL * em))
 
     def numbers(self, axis: int) -> float:
         """The numbers of the centers, at the top (0) or at the left (1). Return how far they reach."""
@@ -155,6 +152,10 @@ class _DoorSheet(Paper):
             found[at] = max(found.get(at, 0.0), device.at[1 - axis])
         if not found:
             return 0.0
+        flat = ((at, self.size(at), "") for at in found)
+        if axis == 0 and (reach := self.flat_numbers(flat, 0.0, -1)):
+            self.out += (Line("dim", ((at, 0.0), (at, far))) for at, far in found.items())
+            return reach
 
         def spot(along: float, out: float) -> tuple[float, float]:
             return (along, out) if axis == 0 else (out, along)
@@ -178,8 +179,8 @@ class _DoorSheet(Paper):
         for at in (0, door.height):
             self.out.append(Line("dim", ((door.width + 0.5 * em, at), (x + 0.5 * em, at))))
         wide, high = self.size(door.width), self.size(door.height)
-        self.out.append(Text("size", door.width / 2, y, wide, MID * em, halo=True))
-        self.out.append(Text("size", x, door.height / 2, high, MID * em, turned=True, halo=True))
+        self.masked(Text("size", door.width / 2, y, wide, MID * em))
+        self.masked(Text("size", x, door.height / 2, high, MID * em, turned=True))
         self.out.append(Circle("origin", 0, 0, 0.35 * em))
         self.out.append(Text("size", -0.5 * em, -0.8 * em, "0,0", SMALL * em, "end"))
 
