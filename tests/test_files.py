@@ -11,6 +11,7 @@ import pytest
 from dinrail import BackPanel, Door, LayoutError, device, dinrail, duct
 from dinrail._draw import scene_of
 from dinrail._dxf import LAYER_OF, as_dxf
+from dinrail._helvetica import width
 from dinrail._pdf import as_pdf
 from dinrail._scene import STYLES, Circle, Line, Rect, Scene, Text
 
@@ -42,9 +43,9 @@ def content(pdf: bytes) -> str:
 def test_each_object_of_a_pdf_is_where_its_table_says():
     pdf = as_pdf(scene_of(pump().layout()), "in")
     start = int(pdf.split(b"startxref\n")[1].split(b"\n")[0])
-    assert pdf[start:].startswith(b"xref\n0 7\n")
+    assert pdf[start:].startswith(b"xref\n0 8\n")
     places = [int(p) for p in re.findall(rb"(\d{10}) 00000 n ", pdf[start:])]
-    assert len(places) == 6
+    assert len(places) == 7
     for i, place in enumerate(places, 1):
         assert pdf[place:].startswith(b"%d 0 obj\n" % i)
     (length,) = re.findall(rb"/Length (\d+)", pdf)
@@ -90,7 +91,7 @@ def test_a_small_drawing_is_full_size():
 def test_a_text_is_placed_by_its_width():
     # In Helvetica-Bold, C is 722 wide, B is 722 and 1 is 556. That is 2.0 of the size.
     made = content(as_pdf(scene(Text("tag", 50, 20, "CB1", 10)), "in"))
-    assert "1 0 0 -1 40 23.5 Tm (CB1) Tj" in made
+    assert "1 0 0 -1 40 23.5 Tm /F2 10 Tf (CB1) Tj" in made
     made = content(as_pdf(scene(Text("tag", 50, 20, "CB1", 10, "end")), "in"))
     assert "1 0 0 -1 30 23.5 Tm" in made
     made = content(as_pdf(scene(Text("tag", 50, 20, "CB1", 10, turned=True)), "in"))
@@ -103,8 +104,25 @@ def test_signs_that_mean_something_in_a_pdf_are_escaped():
 
 
 def test_a_character_that_a_pdf_lacks_is_said(tmp_path, capsys):
-    pump(label="5 kΩ").save(tmp_path / "a.pdf")
-    assert 'info: A PDF lacks Ω, and has "?" there.' in capsys.readouterr().err
+    pump(label="5 kł").save(tmp_path / "a.pdf")
+    assert 'info: A PDF lacks ł, and has "?" there.' in capsys.readouterr().err
+
+
+def test_a_pdf_takes_other_signs_from_symbol(tmp_path, capsys):
+    # 243 (octal) and W are ≤ and Ω in the encoding of Symbol, which is F3.
+    text = Text("text", 0, 0, "R ≤ 5 kΩ", 10)
+    made = content(as_pdf(scene(text), "in"))
+    f1, f3 = "/F1 10 Tf", "/F3 10 Tf"
+    assert rf"{f1} (R ) Tj {f3} (\243) Tj {f1} ( 5 k) Tj {f3} (W) Tj" in made
+    pump(label="R ≤ 5 kΩ").save(tmp_path / "a.pdf")
+    assert "lacks" not in capsys.readouterr().err
+
+
+def test_the_width_of_a_text_counts_both_fonts():
+    # From the metrics: R is 722, a space 278 and ≤ 549.
+    assert width("R ≤", bold=False) == near(1.549)
+    # The ohm sign counts as a capital omega: 768.
+    assert width("\u2126", bold=True) == width("\u03a9", bold=True) == near(0.768)
 
 
 # ---- DXF ----

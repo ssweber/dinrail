@@ -634,4 +634,4 @@ def test_an_odd_title_is_drawn(title):
 def test_a_banner_stays_on_its_bar():
     for text in ("CHECK WITH THE DESIGNER FIRST. 1 warning.", "W" * 40):
         for line in wrap_bold(text, 12):
-            assert width(line.encode(), bold=True) <= 12
+            assert width(line, bold=True) <= 12

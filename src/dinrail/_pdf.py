@@ -1,13 +1,14 @@
 """Write a scene as a PDF of one page, to print: 11 x 17 in, or A3 for a panel in mm.
 
 The drawing is made to fit the page, and is never larger than full size. The texts are in Helvetica,
-which every reader has, so the file embeds no font. A character that isn't in Windows-1252 prints as
-"?". The file has no date and isn't compressed, so the same scene always gives the same bytes.
+which every reader has, so the file embeds no font. A character that isn't in Windows-1252, such as
+≤ or Ω, comes from Symbol, which every reader has too. One that neither has prints as "?". The file has no date and isn't compressed, so the same scene always gives the same bytes.
 """
 
 from __future__ import annotations
 
-from ._helvetica import width
+from . import _helvetica
+from ._helvetica import runs, width
 from ._scene import HALO, MARKS, STYLES, Circle, Line, Rect, Scene, Shape, Style, Text
 
 PAGES = {"in": (1224.0, 792.0), "mm": (1190.55, 841.89)}  # in points, lying down
@@ -19,7 +20,9 @@ MIDDLE = 0.35  # from the baseline up to the middle of the letters, as a share o
 
 FONT = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica{} /Encoding /WinAnsiEncoding >>"
 HALF = "/ExtGState << /Half << /ca 0.5 /CA 0.5 >> >>"
-RESOURCES = f"<< /Font << /F1 {FONT.format('')} /F2 {FONT.format('-Bold')} >> {HALF} >>"
+SYMBOL = "<< /Type /Font /Subtype /Type1 /BaseFont /Symbol >>"  # it has an encoding of its own
+FONTS = f"/F1 {FONT.format('')} /F2 {FONT.format('-Bold')} /F3 {SYMBOL}"
+RESOURCES = f"<< /Font << {FONTS} >> {HALF} >>"
 # What a PDF page starts with. Inside the page of another tool, its last values would apply.
 START = "0 J 0 j 10 M [] 0 d 0 Tc 0 Tw 100 Tz 0 Ts 0 Tr"
 
@@ -40,17 +43,18 @@ def as_pdf(scene: Scene, units: str) -> bytes:
         "<< /Type /Catalog /Pages 2 0 R >>",
         "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
         f"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 {_n(wide)} {_n(high)}] /Contents 4 0 R "
-        f"/Resources << /Font << /F1 5 0 R /F2 6 0 R >> {HALF} >> >>",
+        f"/Resources << /Font << /F1 5 0 R /F2 6 0 R /F3 7 0 R >> {HALF} >> >>",
         b"<< /Length %d >>\nstream\n%s\nendstream" % (len(content), content),
         FONT.format(""),
         FONT.format("-Bold"),
+        SYMBOL,
     )
 
 
 def missing(scene: Scene) -> list[str]:
     """The characters that the fonts of a PDF lack."""
-    letters = {c for shape in scene.shapes if isinstance(shape, Text) for c in shape.text}
-    return sorted(c for c in letters if c.encode("cp1252", "replace") == b"?" and c != "?")
+    texts = (shape.text for shape in scene.shapes if isinstance(shape, Text))
+    return sorted(set().union(*map(_helvetica.missing, texts)))
 
 
 def _fit(scene: Scene, long: float, short: float) -> tuple[float, float, float]:
@@ -135,16 +139,19 @@ def _rounded(x: float, y: float, wide: float, high: float, r: float) -> str:
 
 
 def _text(t: Text, style: Style) -> str:
-    letters = t.text.encode("cp1252", "replace")
-    back = {"start": 0.0, "middle": 0.5, "end": 1.0}[t.anchor] * width(letters, style.bold) * t.size
+    back = {"start": 0.0, "middle": 0.5, "end": 1.0}[t.anchor] * width(t.text, style.bold) * t.size
     down = MIDDLE * t.size
     # The page is turned over, so the letters are turned over once more.
     turn, x, y = (
         ("0 -1 -1 0", t.x + down, t.y + back) if t.turned else ("1 0 0 -1", t.x - back, t.y + down)
     )
-    font = f"/F{2 if style.bold else 1} {_n(t.size)} Tf"
-    shown = f"{turn} {_n(x)} {_n(y)} Tm ({_escaped(letters)}) Tj"
-    out = ["q BT", font]
+    plain = 2 if style.bold else 1
+    pieces = (
+        f"/F{3 if symbol else plain} {_n(t.size)} Tf ({_escaped(letters)}) Tj"
+        for symbol, letters in runs(t.text)
+    )
+    shown = " ".join([f"{turn} {_n(x)} {_n(y)} Tm", *pieces])
+    out = ["q BT"]
     if t.halo:
         # As in the SVG: wide enough to hide a line behind the spaces too, and round.
         out.append(f"{_color(STYLES[t.over].fill)} RG {_n(HALO * t.size)} w 1 j 1 Tr {shown} 0 Tr")

@@ -138,7 +138,7 @@ def wrap_bold(text: str, wide: float) -> list[str]:
     """
 
     def long(line: str) -> float:
-        return max(width_of(line.encode("cp1252", "replace"), bold=True), LETTER * len(line))
+        return max(width_of(line, bold=True), LETTER * len(line))
 
     out = [""]
     for word in text.split():

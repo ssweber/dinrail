@@ -65,7 +65,7 @@ def test_the_pdf_part_needs_only_its_own_resources():
     picture = panel().picture()
     assert picture.pdf.isascii()
     used = set(re.findall(r"/(\w+) (?:[\d.]+ Tf|gs)", picture.pdf))
-    assert used <= set(re.findall(r"/(F1|F2|Half) <<", picture.pdf_resources))
+    assert used <= set(re.findall(r"/(F1|F2|F3|Half) <<", picture.pdf_resources))
     assert not re.search(r"\d+ \d+ R\b", picture.pdf_resources)
     assert picture.pdf_resources.count("<<") == picture.pdf_resources.count(">>")
 
@@ -81,9 +81,9 @@ def test_an_error_is_in_the_drawing_and_in_the_findings():
 def test_a_character_that_the_pdf_lacks_is_a_finding():
     made = BackPanel(width=16, height=20)
     with made, dinrail():
-        device("R1", part="PSR-24-120-3", label="5 kΩ")
+        device("R1", part="PSR-24-120-3", label="5 kł")
     assert [f.text for f in made.picture().findings if "PDF" in f.text] == [
-        'A PDF lacks Ω, and has "?" there.'
+        'A PDF lacks ł, and has "?" there.'
     ]
 
 

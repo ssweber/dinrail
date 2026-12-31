@@ -142,8 +142,7 @@ def _broken(shapes: Iterable[Shape]) -> Iterator[Shape]:
 
 def _around(t: Text) -> tuple[float, float, float, float]:
     """The left, top, right and bottom of a text, with a little room."""
-    letters = t.text.encode("cp1252", "replace")
-    long, room, half = width(letters, STYLES[t.style].bold) * t.size, 0.3 * t.size, 0.5 * t.size
+    long, room, half = width(t.text, STYLES[t.style].bold) * t.size, 0.3 * t.size, 0.5 * t.size
     before = {"start": 0.0, "middle": 0.5, "end": 1.0}[t.anchor] * long
     first, last = -before - room, long - before + room
     if t.turned:  # it reads from the bottom up
