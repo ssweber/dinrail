@@ -33,13 +33,11 @@ def words(layout):
 def test_the_drawing_dimensions_each_centerline_from_the_corner(panel):
     texts = words(panel.layout())
     # Down and across. The line of each number runs to its duct or rail, so it needs no words.
-    pairs = set(zip(texts, texts[1:], strict=False))
     assert texts.count("1 3/4") == 2
     assert {"13 5/8", "26 1/4", "19 7/8", "8 1/4", "18 3/4", "23 1/8"} <= set(texts)
     # The length of each rail is along the rail, and the transformer is screwed on by its edges.
     assert {"12 3/4", "16 1/2", "25"} <= set(texts[: texts.index("Parts")])
-    assert ("15 3/8", "left of T1") in pairs
-    assert ("5", "top of T1") in pairs
+    assert {"15 3/8", "5"} <= set(texts)
 
 
 def test_the_cut_list_groups_equal_lengths(panel):
@@ -218,7 +216,7 @@ def test_a_layout_that_does_not_fit_says_so_and_has_nothing_to_build_from():
     assert "outside" in styles
 
 
-LOW_ONE = "CHECK WITH THE DESIGNER FIRST. 1 device has less space than recommended."
+LOW_ONE = "DESIGNER CHECK: 1 device has less space than recommended."
 
 
 def test_an_error_and_a_warning_have_a_banner():
@@ -360,14 +358,14 @@ def test_the_sheet_never_prints_a_folder():
 # ---- More than one column, and notes that say what to do ----
 
 
-def numbers(panel, left, right, *, turned=False):
-    """The ordinates in a band of the sheet, in inches: from the left, or from the top if turned."""
+def numbers(panel, left, right, *, down=False):
+    """The ordinates in a band of the sheet, in inches: from the left, or `down` from the top."""
     texts = [t for t in scene_of(panel.layout()).shapes if isinstance(t, Text)]
     return {
         t.text
         for t in texts
-        if t.style == "size" and t.turned == turned and t.text != "0,0"
-        if left * 25.4 < (t.y if turned else t.x) < right * 25.4
+        if t.style == "size" and not t.turned and t.text != "0,0"
+        if left * 25.4 < (t.y if down else t.x) < right * 25.4
     }
 
 
@@ -423,9 +421,9 @@ def test_ducts_in_a_lower_row_have_their_numbers_at_the_bottom():
                 duct("1x3")
             duct("1x3")
     # The margin, the spacer and half the duct.
-    assert "11 1/2" in numbers(panel, -20, 0, turned=True)
-    assert "21 1/2" in numbers(panel, 36, 45, turned=True)
-    assert "21 1/2" not in numbers(panel, -20, 0, turned=True)
+    assert "11 1/2" in numbers(panel, -20, 0, down=True)
+    assert "21 1/2" in numbers(panel, 36, 45, down=True)
+    assert "21 1/2" not in numbers(panel, -20, 0, down=True)
 
 
 def test_the_cut_list_of_the_sheet_says_what_a_piece_fits_in(panel):
@@ -501,9 +499,9 @@ def test_parts_in_a_row_share_the_number_of_their_top():
     with Subpanel(width=40, height=20) as panel, row():
         for i in range(1, 4):
             device(f"DRV{i}", part=drive)
-    texts = words(panel.layout())
-    assert texts.count("top of DRV1 to DRV3") == 1
-    assert {"left of DRV1", "left of DRV2", "left of DRV3"} <= set(texts)
+    # Three left edges, above the panel, and one top edge for all of them, at its side.
+    assert len(numbers(panel, -20, 0, down=True)) == 3
+    assert len(numbers(panel, -20, 0)) == 1
 
 
 def test_the_length_of_a_rail_is_below_its_devices():
@@ -586,19 +584,34 @@ def test_a_rail_as_long_as_its_opening_is_a_warning(options, count):
     assert len(found) == count
 
 
-def test_the_white_around_a_tag_never_cuts_an_outline():
+def test_the_white_behind_a_name_never_cuts_an_outline():
     with Subpanel(width=20, height=20) as panel, dinrail():
         device("K1", part=Relay(width=2, height=3, center=1.5, look=""))
         device("TB1", part="KN-T12GRY", count=6)
     layout = panel.layout()
     shapes = scene_of(layout).shapes
-    tags = {t.text: t for t in shapes if isinstance(t, Text) and t.style == "tag"}
-    assert not tags["K1"].halo  # nothing is behind it
-    # The lines between the terminals are, so the outline goes on top.
-    assert tags["TB1 (6)"].halo
-    outline = next(s for s in shapes if isinstance(s, Rect) and s.style == "outline")
-    assert shapes.index(outline) > shapes.index(tags["TB1 (6)"])
-    assert 'stroke-linejoin="round"' in as_svg(scene_of(layout))
+    spots = {p.item.tag: p for p in layout.placed if isinstance(p.item, Device)}
+    masks = [s for s in shapes if isinstance(s, Rect) and s.style == "mask"]
+
+    def on(tag):
+        p = spots[tag]
+        return [m for m in masks if p.y < m.y < p.y + p.height and p.x < m.x < p.x + p.width]
+
+    assert not on("K1")  # nothing is behind it
+    (mask,) = on("TB1")  # the lines between the terminals are
+    assert mask.x + mask.width < spots["TB1"].x + spots["TB1"].width
+
+
+def test_a_marked_outline_is_whole_beside_other_parts():
+    with Subpanel(width=20, height=20) as panel:
+        duct("1x3")
+        with dinrail(at=5):  # too near to the duct
+            device("PWS1", part="PSR-24-120-3")
+            device("CB1", part="GMCB-3D-1")
+    shapes = scene_of(panel.layout(), tables=False).shapes
+    last = max(i for i, s in enumerate(shapes) if isinstance(s, Rect) and s.style == "device")
+    marked = [i for i, s in enumerate(shapes) if isinstance(s, Rect) and s.style == "outline"]
+    assert marked and min(marked) > last
 
 
 def test_without_tables_only_the_panel_and_its_dimensions_are_left(panel):
@@ -662,8 +675,9 @@ def test_the_pens_and_the_texts_have_one_size_on_paper(inches):
     scene = scene_of(panel.layout(), tables=False)
     em = inches * 25.4 / 62
     assert STYLES["dim"].at(scene.em).width == pytest.approx(0.06 * em)
-    sizes = {round(t.size / em, 3) for t in scene.shapes if isinstance(t, Text)}
-    assert sizes == {1, 0.909, 0.818}
+    texts = [t for t in scene.shapes if isinstance(t, Text)]
+    assert {round(t.size / em, 3) for t in texts if t.style != "tag"} == {1, 0.909, 0.818}
+    assert all(0.6 * em < t.size <= 1.8 * em + 1e-6 for t in texts)
 
 
 def test_only_what_is_wrong_has_a_color(panel):
@@ -705,6 +719,6 @@ def test_an_odd_title_is_drawn(title):
 
 
 def test_a_banner_stays_on_its_bar():
-    for text in ("CHECK WITH THE DESIGNER FIRST. 1 warning.", "W" * 40):
+    for text in ("DESIGNER CHECK: 1 warning.", "W" * 40):
         for line in wrap_bold(text, 12):
             assert width(line, bold=True) <= 12

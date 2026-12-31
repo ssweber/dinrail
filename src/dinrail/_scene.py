@@ -6,6 +6,7 @@ from dataclasses import dataclass, replace
 from typing import Literal
 
 Point = tuple[float, float]
+NARROW = 0.82  # the width of a narrow letter, as a share of the usual one
 
 
 @dataclass(frozen=True)
@@ -19,6 +20,7 @@ class Style:
     fill: str = ""
     dash: tuple[float, ...] = ()
     bold: bool = False
+    narrow: bool = False  # each letter has `NARROW` of its usual width
     see_through: bool = False  # half of what is behind it shows
 
     def at(self, em: float) -> Style:
@@ -30,6 +32,7 @@ class Style:
 # They grow with the text, as in larger print.
 THICK, LINE, THIN, HAIR = 0.135, 0.09, 0.06, 0.045
 BLACK, GRAY, FAINT, WHITE = "#000", "#8a8a8a", "#c8c8c8", "#fff"
+DUCT = "#ececec"
 RED, ORANGE = "#c00000", "#b45000"  # only for what is wrong
 
 STYLES = {
@@ -37,7 +40,7 @@ STYLES = {
     "panel": Style(BLACK, THICK),
     "margin": Style(GRAY, HAIR, dash=(0.5, 0.35)),
     "bolt": Style(BLACK, THIN, WHITE),
-    "duct": Style(BLACK, THIN, "#ececec"),
+    "duct": Style(BLACK, THIN, DUCT),
     "rail": Style(BLACK, THIN, WHITE),
     "bend": Style(BLACK, HAIR),
     "device": Style(BLACK, LINE, WHITE),
@@ -63,7 +66,10 @@ STYLES = {
     "outside": Style(fill="#f6b8b8", see_through=True),
     "error-banner": Style(fill=RED),
     "warning-banner": Style(fill=ORANGE),
-    "tag": Style(fill=BLACK, bold=True),
+    "mask": Style(fill=WHITE),  # hides the lines behind a text
+    "mask-duct": Style(fill=DUCT),
+    "tag": Style(fill=BLACK, narrow=True),
+    "narrow": Style(fill=BLACK, narrow=True),  # a detail with little room
     "size": Style(fill=BLACK),
     "detail": Style(fill=BLACK),
     "text": Style(fill=BLACK),
@@ -112,11 +118,7 @@ class Text:
     size: float
     anchor: Literal["start", "middle", "end"] = "middle"
     turned: bool = False  # a quarter turn, to read from the bottom up
-    halo: bool = False  # hides the lines around the letters
-    over: str = "paper"  # the style of what it belongs on, whose fill the halo has
 
-
-HALO = 0.62  # the width of the line around the letters, as a share of their size
 
 Shape = Rect | Line | Circle | Text
 

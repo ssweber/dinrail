@@ -340,7 +340,7 @@ def test_a_panel_that_is_larger_than_the_door_has_a_warning():
 def test_a_warning_is_on_the_drawing_of_the_door(tables):
     layout = door_with(panel_with(width=20), depth=7, width=16)
     said = [s.text for s in scene_of_door(layout, tables).shapes if isinstance(s, Text)]
-    assert "CHECK WITH THE DESIGNER FIRST. 1 warning" in " ".join(said)
+    assert "DESIGNER CHECK: 1 warning" in " ".join(said)
     assert ("Warnings" in said) is tables
 
 

@@ -29,7 +29,10 @@
 .dinrail-10-652 .outside { fill: #f6b8b8; opacity: 0.5 }
 .dinrail-10-652 .error-banner { fill: #c00000 }
 .dinrail-10-652 .warning-banner { fill: #b45000 }
-.dinrail-10-652 .tag { fill: #000; font-weight: bold }
+.dinrail-10-652 .mask { fill: #fff }
+.dinrail-10-652 .mask-duct { fill: #ececec }
+.dinrail-10-652 .tag { fill: #000 }
+.dinrail-10-652 .narrow { fill: #000 }
 .dinrail-10-652 .size { fill: #000 }
 .dinrail-10-652 .detail { fill: #000 }
 .dinrail-10-652 .text { fill: #000 }
@@ -62,8 +65,6 @@
 <line class="dim" x1="0" y1="469.9" x2="25.4" y2="469.9"/>
 <line class="dim" x1="0" y1="606.425" x2="25.4" y2="606.425"/>
 <rect class="keep" x="50.8" y="387.4" width="53.5" height="38.1"/>
-<text class="detail" x="77.55" y="401.221" font-size="8.715">keep free:</text>
-<text class="detail" x="77.55" y="411.679" font-size="8.715">battery door</text>
 <rect class="device" x="25.4" y="189.95" width="8" height="45.1"/>
 <rect class="device" x="25.4" y="189.95" width="8" height="45.1"/>
 <line class="unit" x1="25.4" y1="189.95" x2="33.4" y2="235.05"/>
@@ -152,48 +153,36 @@
 <rect class="device" x="373" y="450.3" width="8" height="45.1"/>
 <line class="unit" x1="373" y1="450.3" x2="381" y2="495.4"/>
 <line class="unit" x1="373" y1="495.4" x2="381" y2="450.3"/>
-<text class="detail" x="203.2" y="44.45" font-size="9.683" stroke="#ececec" stroke-width="6.004" stroke-linejoin="round" paint-order="stroke">1.5x3 x 14</text>
-<text class="detail" x="203.2" y="330.2" font-size="9.683" stroke="#ececec" stroke-width="6.004" stroke-linejoin="round" paint-order="stroke">1.5x3 x 14</text>
-<text class="detail" x="203.2" y="606.425" font-size="9.683" stroke="#ececec" stroke-width="6.004" stroke-linejoin="round" paint-order="stroke">1.5x3 x 14</text>
-<text class="tag" x="60.6" y="208.85" font-size="10.652" stroke="#fff" stroke-width="6.604" stroke-linejoin="round" paint-order="stroke">CB1</text>
-<text class="detail" x="60.6" y="220.034" font-size="8.715" stroke="#fff" stroke-width="5.403" stroke-linejoin="round" paint-order="stroke">Main</text>
-<rect class="outline" x="33.4" y="168.35" width="54.4" height="81"/>
-<text class="tag" x="114.8" y="208.05" font-size="10.652" stroke="#fff" stroke-width="6.604" stroke-linejoin="round" paint-order="stroke">PS1</text>
-<text class="detail" x="114.8" y="219.234" font-size="8.715" stroke="#fff" stroke-width="5.403" stroke-linejoin="round" paint-order="stroke">24 VDC</text>
-<rect class="outline" x="95.8" y="146.05" width="38" height="124"/>
-<text class="tag" x="77.55" y="468" font-size="10.652" stroke="#fff" stroke-width="6.604" stroke-linejoin="round" paint-order="stroke">PLC1</text>
-<rect class="outline" x="50.8" y="425.5" width="53.5" height="85"/>
-<text class="tag" x="342.35" y="471.2" font-size="10.652" stroke="#fff" stroke-width="6.604" stroke-linejoin="round" paint-order="stroke">TB1 (12)</text>
-<text class="detail" x="342.35" y="482.384" font-size="8.715" stroke="#fff" stroke-width="5.403" stroke-linejoin="round" paint-order="stroke">Field</text>
-<rect class="outline" x="311.7" y="449.1" width="61.3" height="44.2"/>
+<rect class="mask-duct" x="178.679" y="39.802" width="49.043" height="9.296"/>
+<rect class="mask-duct" x="178.679" y="325.552" width="49.043" height="9.296"/>
+<rect class="mask-duct" x="178.679" y="601.777" width="49.043" height="9.296"/>
+<rect class="mask" x="43.481" y="195.185" width="34.238" height="26.741"/>
+<rect class="mask" x="97.717" y="195.185" width="34.167" height="26.741"/>
+<rect class="mask" x="55.842" y="453.629" width="43.417" height="16.318"/>
+<rect class="mask" x="326.147" y="453.629" width="32.406" height="36.154"/>
 <rect class="panel" x="0" y="0" width="406.4" height="660.4"/>
 <polyline class="dim" points="0,44.45 -8.521,44.45 -17.043,44.45"/>
-<text class="size" x="-20.238" y="44.45" font-size="9.683" style="text-anchor: end">1 3/4</text>
 <polyline class="dim" points="0,209.55 -8.521,209.55 -17.043,209.55"/>
-<text class="size" x="-20.238" y="209.55" font-size="9.683" style="text-anchor: end">8 1/4</text>
 <polyline class="dim" points="0,330.2 -8.521,330.2 -17.043,330.2"/>
-<text class="size" x="-20.238" y="330.2" font-size="9.683" style="text-anchor: end">13</text>
 <polyline class="dim" points="0,469.9 -8.521,469.9 -17.043,469.9"/>
-<text class="size" x="-20.238" y="469.9" font-size="9.683" style="text-anchor: end">18 1/2</text>
 <polyline class="dim" points="0,606.425 -8.521,606.425 -17.043,606.425"/>
-<text class="size" x="-20.238" y="606.425" font-size="9.683" style="text-anchor: end">23 7/8</text>
 <line class="dim" x1="311.7" y1="449.1" x2="311.7" y2="438.583"/>
 <line class="dim" x1="104.3" y1="442.844" x2="311.7" y2="442.844"/>
 <polyline class="arrow" points="110.691,441.566 104.3,442.844 110.691,444.122"/>
 <polyline class="arrow" points="305.309,444.122 311.7,442.844 305.309,441.566"/>
-<text class="size" x="208" y="442.844" font-size="9.683" stroke="#fff" stroke-width="6.004" stroke-linejoin="round" paint-order="stroke">8 3/16</text>
+<rect class="mask" x="192.802" y="438.196" width="30.396" height="9.296"/>
 <line class="dim" x1="25.4" y1="227.05" x2="25.4" y2="282.832"/>
 <line class="dim" x1="381" y1="227.05" x2="381" y2="282.832"/>
 <line class="dim" x1="25.4" y1="278.571" x2="381" y2="278.571"/>
 <polyline class="arrow" points="31.791,277.293 25.4,278.571 31.791,279.849"/>
 <polyline class="arrow" points="374.609,279.849 381,278.571 374.609,277.293"/>
-<text class="size" x="203.2" y="278.571" font-size="9.683" stroke="#fff" stroke-width="6.004" stroke-linejoin="round" paint-order="stroke">14</text>
+<rect class="mask" x="196.482" y="273.923" width="13.437" height="9.296"/>
 <line class="dim" x1="25.4" y1="487.4" x2="25.4" y2="523.282"/>
 <line class="dim" x1="381" y1="487.4" x2="381" y2="523.282"/>
 <line class="dim" x1="25.4" y1="519.021" x2="381" y2="519.021"/>
 <polyline class="arrow" points="31.791,517.743 25.4,519.021 31.791,520.299"/>
 <polyline class="arrow" points="374.609,520.299 381,519.021 374.609,517.743"/>
-<text class="size" x="203.2" y="519.021" font-size="9.683" stroke="#fff" stroke-width="6.004" stroke-linejoin="round" paint-order="stroke">14</text>
+<rect class="mask" x="196.482" y="514.373" width="13.437" height="9.296"/>
 <line class="dim" x1="0" y1="685.964" x2="406.4" y2="685.964"/>
 <polyline class="arrow" points="6.391,684.686 0,685.964 6.391,687.242"/>
 <polyline class="arrow" points="400.009,687.242 406.4,685.964 400.009,684.686"/>
@@ -204,19 +193,60 @@
 <line class="dim" x1="406.4" y1="665.726" x2="406.4" y2="691.29"/>
 <line class="dim" x1="411.726" y1="0" x2="437.29" y2="0"/>
 <line class="dim" x1="411.726" y1="660.4" x2="437.29" y2="660.4"/>
-<text class="size" x="203.2" y="685.964" font-size="9.683" stroke="#fff" stroke-width="6.004" stroke-linejoin="round" paint-order="stroke">16</text>
-<text class="size" x="431.964" y="330.2" font-size="9.683" stroke="#fff" stroke-width="6.004" stroke-linejoin="round" paint-order="stroke" transform="rotate(-90 431.964 330.2)">26</text>
+<rect class="mask" x="196.482" y="681.316" width="13.437" height="9.296"/>
+<rect class="mask" x="427.316" y="323.482" width="9.296" height="13.437"/>
 <circle class="origin" cx="0" cy="0" r="3.728"/>
-<text class="size" x="-5.326" y="-8.521" font-size="8.715" style="text-anchor: end">0,0</text>
 <line class="dim" x1="203.2" y1="635" x2="203.2" y2="660.4"/>
 <polyline class="arrow" points="201.922,641.391 203.2,635 204.478,641.391"/>
 <polyline class="arrow" points="204.478,654.009 203.2,660.4 201.922,654.009"/>
-<text class="size" x="209.591" y="647.7" font-size="8.715" style="text-anchor: start">1</text>
 <rect class="bar" x="0" y="713.658" width="50.8" height="5.326"/>
 <rect class="bolt" x="50.8" y="713.658" width="50.8" height="5.326"/>
 <rect class="bar" x="101.6" y="713.658" width="50.8" height="5.326"/>
 <rect class="bolt" x="152.4" y="713.658" width="50.8" height="5.326"/>
 <rect class="bar" x="203.2" y="713.658" width="50.8" height="5.326"/>
+<rect class="grid" x="470.31" y="89.861" width="254.653" height="18.108"/>
+<rect class="grid" x="470.31" y="107.969" width="254.653" height="18.108"/>
+<rect class="grid" x="470.31" y="126.076" width="254.653" height="18.108"/>
+<rect class="grid" x="470.31" y="144.184" width="254.653" height="18.108"/>
+<rect class="device" x="475.635" y="148.977" width="19.173" height="8.521"/>
+<line class="unit" x1="475.635" y1="148.977" x2="494.808" y2="157.499"/>
+<line class="unit" x1="475.635" y1="157.499" x2="494.808" y2="148.977"/>
+<rect class="grid" x="470.31" y="162.292" width="254.653" height="18.108"/>
+<rect class="grid" x="470.31" y="180.4" width="254.653" height="18.108"/>
+<rect class="grid" x="470.31" y="198.507" width="254.653" height="18.108"/>
+<line class="grid" x1="506.39" y1="89.861" x2="506.39" y2="216.615"/>
+<line class="grid" x1="535.856" y1="89.861" x2="535.856" y2="216.615"/>
+<line class="grid" x1="612.036" y1="89.861" x2="612.036" y2="216.615"/>
+<rect class="grid" x="470.31" y="250.7" width="151.496" height="18.108"/>
+<rect class="grid" x="470.31" y="268.808" width="151.496" height="18.108"/>
+<rect class="grid" x="470.31" y="286.916" width="151.496" height="18.108"/>
+<line class="grid" x1="515.02" y1="250.7" x2="515.02" y2="305.023"/>
+<line class="grid" x1="544.486" y1="250.7" x2="544.486" y2="305.023"/>
+<text class="detail" x="77.55" y="401.221" font-size="8.715">keep free:</text>
+<text class="detail" x="77.55" y="411.679" font-size="8.715">battery door</text>
+<text class="detail" x="203.2" y="44.45" font-size="9.683">1.5x3 x 14</text>
+<text class="detail" x="203.2" y="330.2" font-size="9.683">1.5x3 x 14</text>
+<text class="detail" x="203.2" y="606.425" font-size="9.683">1.5x3 x 14</text>
+<text class="tag" x="0" y="0" font-size="19.173" transform="translate(60.6 203.344) scale(0.82 1)">CB1</text>
+<text class="detail" x="60.6" y="217.636" font-size="8.715">Main</text>
+<text class="tag" x="0" y="0" font-size="19.173" transform="translate(114.8 203.344) scale(0.82 1)">PS1</text>
+<text class="detail" x="114.8" y="217.636" font-size="8.715">24 VDC</text>
+<text class="tag" x="0" y="0" font-size="19.173" transform="translate(77.55 461.788) scale(0.82 1)">PLC1</text>
+<text class="tag" x="0" y="0" font-size="19.173" transform="translate(342.35 461.788) scale(0.82 1)">TB1</text>
+<text class="detail" x="342.35" y="476.08" font-size="8.715">(12)</text>
+<text class="detail" x="342.35" y="485.493" font-size="8.715">Field</text>
+<text class="size" x="-20.238" y="44.45" font-size="9.683" style="text-anchor: end">1 3/4</text>
+<text class="size" x="-20.238" y="209.55" font-size="9.683" style="text-anchor: end">8 1/4</text>
+<text class="size" x="-20.238" y="330.2" font-size="9.683" style="text-anchor: end">13</text>
+<text class="size" x="-20.238" y="469.9" font-size="9.683" style="text-anchor: end">18 1/2</text>
+<text class="size" x="-20.238" y="606.425" font-size="9.683" style="text-anchor: end">23 7/8</text>
+<text class="size" x="208" y="442.844" font-size="9.683">8 3/16</text>
+<text class="size" x="203.2" y="278.571" font-size="9.683">14</text>
+<text class="size" x="203.2" y="519.021" font-size="9.683">14</text>
+<text class="size" x="203.2" y="685.964" font-size="9.683">16</text>
+<text class="size" x="431.964" y="330.2" font-size="9.683" transform="rotate(-90 431.964 330.2)">26</text>
+<text class="size" x="-5.326" y="-8.521" font-size="8.715" style="text-anchor: end">0,0</text>
+<text class="size" x="209.591" y="647.7" font-size="8.715" style="text-anchor: start">1</text>
 <text class="detail" x="262.521" y="716.321" font-size="8.715" style="text-anchor: start">10 in</text>
 <text class="head" x="470.31" y="8.521" font-size="18.108" style="text-anchor: start">Pump panel</text>
 <text class="head" x="470.31" y="27.694" font-size="8.715" style="text-anchor: start">Panel</text>
@@ -226,60 +256,42 @@
 <text class="head" x="470.31" y="52.096" font-size="8.715" style="text-anchor: start">Spacing</text>
 <text class="text" x="534.219" y="52.096" font-size="8.715" style="text-anchor: start">normal</text>
 <text class="head" x="470.31" y="79.209" font-size="10.652" style="text-anchor: start">Parts</text>
-<rect class="grid" x="470.31" y="89.861" width="254.653" height="18.108"/>
 <text class="text" x="475.635" y="98.915" font-size="8.715" style="text-anchor: start">TAG</text>
 <text class="text" x="511.716" y="98.915" font-size="8.715" style="text-anchor: start">QTY</text>
 <text class="text" x="541.181" y="98.915" font-size="8.715" style="text-anchor: start">PART</text>
 <text class="text" x="617.362" y="98.915" font-size="8.715" style="text-anchor: start">DESCRIPTION</text>
-<rect class="grid" x="470.31" y="107.969" width="254.653" height="18.108"/>
 <text class="text" x="475.635" y="117.022" font-size="9.683" style="text-anchor: start">PLC1</text>
 <text class="text" x="511.716" y="117.022" font-size="9.683" style="text-anchor: start">1</text>
 <text class="text" x="541.181" y="117.022" font-size="9.683" style="text-anchor: start">C0-10DD2E-D</text>
 <text class="text" x="617.362" y="117.022" font-size="9.683" style="text-anchor: start">CLICK PLC</text>
-<rect class="grid" x="470.31" y="126.076" width="254.653" height="18.108"/>
 <text class="text" x="475.635" y="135.13" font-size="9.683" style="text-anchor: start">CB1</text>
 <text class="text" x="511.716" y="135.13" font-size="9.683" style="text-anchor: start">1</text>
 <text class="text" x="541.181" y="135.13" font-size="9.683" style="text-anchor: start">GMCB-3D-1</text>
 <text class="text" x="617.362" y="135.13" font-size="9.683" style="text-anchor: start">Circuit breaker, 3-pole</text>
-<rect class="grid" x="470.31" y="144.184" width="254.653" height="18.108"/>
-<rect class="device" x="475.635" y="148.977" width="19.173" height="8.521"/>
-<line class="unit" x1="475.635" y1="148.977" x2="494.808" y2="157.499"/>
-<line class="unit" x1="475.635" y1="157.499" x2="494.808" y2="148.977"/>
 <text class="text" x="511.716" y="153.238" font-size="9.683" style="text-anchor: start">7</text>
 <text class="text" x="541.181" y="153.238" font-size="9.683" style="text-anchor: start">KN-EB3</text>
 <text class="text" x="617.362" y="153.238" font-size="9.683" style="text-anchor: start">End bracket</text>
-<rect class="grid" x="470.31" y="162.292" width="254.653" height="18.108"/>
 <text class="text" x="511.716" y="171.346" font-size="9.683" style="text-anchor: start">1</text>
 <text class="text" x="541.181" y="171.346" font-size="9.683" style="text-anchor: start">KN-ECT6GRY</text>
 <text class="text" x="617.362" y="171.346" font-size="9.683" style="text-anchor: start">End cover</text>
-<rect class="grid" x="470.31" y="180.4" width="254.653" height="18.108"/>
 <text class="text" x="475.635" y="189.453" font-size="9.683" style="text-anchor: start">TB1</text>
 <text class="text" x="511.716" y="189.453" font-size="9.683" style="text-anchor: start">12</text>
 <text class="text" x="541.181" y="189.453" font-size="9.683" style="text-anchor: start">KN-T12GRY</text>
 <text class="text" x="617.362" y="189.453" font-size="9.683" style="text-anchor: start">Terminal block</text>
-<rect class="grid" x="470.31" y="198.507" width="254.653" height="18.108"/>
 <text class="text" x="475.635" y="207.561" font-size="9.683" style="text-anchor: start">PS1</text>
 <text class="text" x="511.716" y="207.561" font-size="9.683" style="text-anchor: start">1</text>
 <text class="text" x="541.181" y="207.561" font-size="9.683" style="text-anchor: start">PSR-24-120-3</text>
 <text class="text" x="617.362" y="207.561" font-size="9.683" style="text-anchor: start">Power supply, 24 VDC</text>
-<line class="grid" x1="506.39" y1="89.861" x2="506.39" y2="216.615"/>
-<line class="grid" x1="535.856" y1="89.861" x2="535.856" y2="216.615"/>
-<line class="grid" x1="612.036" y1="89.861" x2="612.036" y2="216.615"/>
 <text class="head" x="470.31" y="240.049" font-size="10.652" style="text-anchor: start">Cut list</text>
-<rect class="grid" x="470.31" y="250.7" width="151.496" height="18.108"/>
 <text class="text" x="475.635" y="259.754" font-size="8.715" style="text-anchor: start">CUT TO</text>
 <text class="text" x="520.346" y="259.754" font-size="8.715" style="text-anchor: start">QTY</text>
 <text class="text" x="549.811" y="259.754" font-size="8.715" style="text-anchor: start">FROM</text>
-<rect class="grid" x="470.31" y="268.808" width="151.496" height="18.108"/>
 <text class="text" x="475.635" y="277.862" font-size="9.683" style="text-anchor: start">14</text>
 <text class="text" x="520.346" y="277.862" font-size="9.683" style="text-anchor: start">3</text>
 <text class="text" x="549.811" y="277.862" font-size="9.683" style="text-anchor: start">1.5x3 in duct</text>
-<rect class="grid" x="470.31" y="286.916" width="151.496" height="18.108"/>
 <text class="text" x="475.635" y="295.97" font-size="9.683" style="text-anchor: start">14</text>
 <text class="text" x="520.346" y="295.97" font-size="9.683" style="text-anchor: start">2</text>
 <text class="text" x="549.811" y="295.97" font-size="9.683" style="text-anchor: start">35x7.5 mm rail</text>
-<line class="grid" x1="515.02" y1="250.7" x2="515.02" y2="305.023"/>
-<line class="grid" x1="544.486" y1="250.7" x2="544.486" y2="305.023"/>
 <text class="head" x="470.31" y="328.457" font-size="10.652" style="text-anchor: start">Notes</text>
 <text class="text" x="470.31" y="343.95" font-size="9.683" style="text-anchor: start">-</text>
 <text class="text" x="479.993" y="343.95" font-size="9.683" style="text-anchor: start">Mark the panel&#x27;s bolts first. This layout doesn&#x27;t know where they are.</text>

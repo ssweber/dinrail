@@ -27,7 +27,7 @@ A layout goes through these steps, and each one only reads what the steps before
 1. `_tree.py` collects the `with` blocks. A value with no meaning raises `LayoutError` here, and nothing after this step raises.
 2. `_arrange.py` works out the positions, with the gap rules of `_gaps.py`. It judges nothing.
 3. `_check.py` returns the findings. Each one names the items and the clearances that it is about. A layout with errors is still drawn, so that the user can see them.
-4. `_draw.py` turns the layout into the plain shapes of `_scene.py`, and `_svg.py`, `_pdf.py` or `_dxf.py` writes them. A new format is a new writer. `_looks.py` has the light lines that show what kind of part a box is. `_lists.py` makes the CSV files. `_picture.py` hands a drawing to another tool, such as ferrule, which relies on its fields.
+4. `_draw.py` turns the layout into the plain shapes of `_scene.py`, and `_svg.py`, `_pdf.py` or `_dxf.py` writes them. A new format is a new writer. `_looks.py` has the light lines that show what kind of part a box is. `_names.py` puts the name of each device in its box. `_lists.py` makes the CSV files. `_picture.py` hands a drawing to another tool, such as ferrule, which relies on its fields.
 
 A door goes the same way: `_door.py` has its places, the room behind each device and the findings, and `_draw_door.py` draws it. `_paper.py` has what both sheets share.
 

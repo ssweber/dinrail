@@ -578,7 +578,7 @@ def test_the_drawing_is_full_size_and_always_the_same(tumbler, tmp_path, capsys)
     width = float(root.attrib["width"].removesuffix("mm"))
     assert width == near(float(root.attrib["viewBox"].split()[2]))
     words = {t.text for t in root.iter("{http://www.w3.org/2000/svg}text")}
-    assert {"CB1", "PLC1", "TB3 (6)", "R5-8"} <= words
+    assert {"CB1", "PLC1", "TB3", "(6)", "R5-8"} <= words
 
 
 # ---- End brackets, end covers and room for a screwdriver ----
