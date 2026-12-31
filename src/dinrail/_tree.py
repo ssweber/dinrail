@@ -25,7 +25,7 @@ from .hardware import END_BRACKET, PARTS
 if TYPE_CHECKING:
     from ._door import DoorLayout
     from ._layout import Finding, Layout
-    from ._picture import Picture, Table, View
+    from ._picture import BlockView, Picture, Table
     from ._scene import Scene
 
 AnyLayout = TypeVar("AnyLayout", "Layout", "DoorLayout")
@@ -287,17 +287,17 @@ class Subpanel(_Block):
         layout = arrange(self)
         return replace(layout, findings=check(layout))
 
-    def __call__(self, *, warnings: bool = True) -> Subpanel | View:
+    def __call__(self, *, warnings: bool = True) -> Subpanel | BlockView:
         """The panel to show in another tool: in a sheet of ferrule, `show=[panel(warnings=False)]` leaves
         out its warnings and the notes on small gaps. An error is always shown.
         """
         return self if warnings else self._quiet
 
     @cached_property
-    def _quiet(self) -> View:
-        from ._picture import View
+    def _quiet(self) -> BlockView:
+        from ._picture import BlockView
 
-        return View(lambda: self.picture(warnings=False), self.table.quiet)
+        return BlockView(lambda: self.picture(warnings=False), self.table.quiet)
 
     def save(self, path: str | Path, *, tables: bool = True, warnings: bool = True) -> Layout:
         """Write the drawing, print the findings, and return the layout. The end of the name picks the
@@ -419,23 +419,22 @@ class Door(_Block):
 
         return arrange_door(self)
 
-    def __call__(self, *, warnings: bool = True) -> Door | View:
+    def __call__(self, *, warnings: bool = True) -> Door | BlockView:
         """The door to show in another tool: in a sheet of ferrule, `show=[door(warnings=False)]` leaves
         out its warnings and the notes on small gaps. An error is always shown.
         """
         return self if warnings else self._quiet
 
     @cached_property
-    def _quiet(self) -> View:
-        from ._picture import View
+    def _quiet(self) -> BlockView:
+        from ._picture import BlockView
 
-        return View(lambda: self.picture(warnings=False), self.table.quiet)
+        return BlockView(lambda: self.picture(warnings=False), self.table.quiet)
 
     def save(self, path: str | Path, *, tables: bool = True, warnings: bool = True) -> DoorLayout:
         """Write the drawing as .svg, .pdf or .dxf, print the findings, and return the layout.
         `tables=False` writes only the door and its dimensions, to put in another document.
-        `warnings=False` leaves out the warnings and the notes on small gaps, but
-        never an error.
+        `warnings=False` leaves out the warnings and the notes on small gaps, but never an error.
         """
         from ._draw_door import scene_of_door
         from ._files import write

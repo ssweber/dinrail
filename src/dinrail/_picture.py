@@ -29,11 +29,21 @@ class Picture:
 
 
 class View:
-    """A panel, a door or a table without its warnings. Another tool places its `picture()`."""
+    """A table without its warnings. Another tool places its `picture()`."""
 
-    def __init__(self, picture: Callable[[], Picture], table: View | None = None) -> None:
-        self.picture = picture
-        self.table = table  # of a panel or a door, without its warnings too
+    def __init__(self, picture: Callable[[], Picture]) -> None:
+        self._picture = picture
+
+    def picture(self) -> Picture:
+        return self._picture()
+
+
+class BlockView(View):
+    """A panel or a door without its warnings, and its `table` without them."""
+
+    def __init__(self, picture: Callable[[], Picture], table: View) -> None:
+        super().__init__(picture)
+        self.table = table
 
 
 class Table:

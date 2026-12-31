@@ -2,6 +2,8 @@
 
 import re
 from collections import Counter
+from collections.abc import Sequence
+from typing import Any, Protocol
 from xml.etree import ElementTree
 
 import pytest
@@ -381,6 +383,24 @@ def test_a_door_without_its_warnings_has_no_banner():
     assert not orange(quiet) and "PB1" in said(quiet)
     assert "Warnings" in said(made.table.picture())
     assert "Warnings" not in said(made.table(warnings=False).picture())
+
+
+class HasPicture(Protocol):
+    """What ferrule asks of an object in `show=`."""
+
+    def picture(self) -> Any: ...
+
+
+def sheet(show: Sequence[HasPicture]) -> list[Any]:
+    return [item.picture() for item in show]
+
+
+@pytest.mark.parametrize("made", [crowded(), shallow()])
+def test_ferrule_takes_each_of_them(made: Subpanel | Door):
+    # `make lint` checks the types of these lines too.
+    assert all(sheet([made, made.table]))
+    assert all(sheet([made(warnings=False), made.table(warnings=False)]))
+    assert all(sheet([made(warnings=False).table]))
 
 
 @pytest.mark.parametrize("make", [crowded, shallow])
