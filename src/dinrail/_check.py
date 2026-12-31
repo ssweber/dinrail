@@ -161,7 +161,7 @@ def _one_side(panel: BackPanel, c: Clearance) -> Iterator[Finding]:
             f"and {why} can't do with less than {show(panel, c.need + c.outside)}."
         )
     elif c.free < c.asked - SLACK and c.side not in ENDS:
-        whose = "maker" if c.spacing.makers and c.maker > c.asked - 1e-6 else "shop"
+        whose = "shop" if c.whose == "the shop" else "maker"
         level = "warning"
         text = (
             f"{device.called} has {free} free {where}. "
@@ -275,8 +275,9 @@ def lengths(layout: Layout) -> Iterator[Finding]:
         if isinstance(item, Rail | Duct) and cut_of(layout, placed) <= 0:
             what = "row" if placed.vertical else "column"
             text = (
-                f"{_named(item, layout.panel)} has no length, because nothing gives its {what} a "
-                f"size. Use {what}(grow=1) to give it the space that is left."
+                f"{_named(item, layout.panel)} has no length. Its {what} is only as "
+                f"{'high' if placed.vertical else 'wide'} as what else is in it, or takes a share of "
+                f"the space that is left with {what}(grow=1)."
             )
             yield Finding("error", text, item.site, (item,))
 

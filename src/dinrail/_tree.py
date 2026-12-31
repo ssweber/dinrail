@@ -506,7 +506,7 @@ def device(
             raise LayoutError(f"{tag} {why}. A door takes parts such as Hmi and PushButton.")
         if count != 1:
             raise LayoutError(f"{tag}: in a door, each device has a tag and a place of its own.")
-        if at is None or not hasattr(at, "__len__") or len(at) != 2:
+        if isinstance(at, str | dict | set) or not hasattr(at, "__len__") or len(at) != 2:
             raise LayoutError(f"{tag} needs a place in the door, such as at=(12, 6).")
         unit = UNITS[door.units]
         spot = (_not_negative("at", at[0]) * unit, _not_negative("at", at[1]) * unit)

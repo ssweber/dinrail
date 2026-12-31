@@ -72,13 +72,17 @@ def number_of(name: str, value: float) -> float:
     return float(value)
 
 
+def _size(name: str, value: float) -> float:
+    if (number := number_of(name, value)) < 0:
+        raise LayoutError(f"{name} can't be negative, not {value!r}.")
+    return number
+
+
 def _in_mm(part: _Part, sizes: Gaps | Needs) -> dict[str, float]:
     out: dict[str, float] = {}
     for name, value in vars(sizes).items():
         if name not in TEXTS and value is not None:
-            out[name] = number_of(f"{part}: {name}", value) * part.unit
-            if out[name] < 0:
-                raise LayoutError(f"{part}: {name} can't be negative, not {value!r}.")
+            out[name] = _size(f"{part}: {name}", value) * part.unit
     return out
 
 
@@ -229,9 +233,13 @@ class OnRail(_Part):
             self.locks = locks
         needs = needs or Needs()
         self.needs = replace(needs, **_in_mm(self, needs))
-        self.cover = replace(cover, width=cover.width * self.unit) if cover else None
+        self.cover = (
+            replace(cover, width=_size(f"{self}: the width of its cover", cover.width) * self.unit)
+            if cover
+            else None
+        )
         self.socket = socket
-        self.clip, self.center_from = clip * self.unit, center_from
+        self.clip, self.center_from = _size(f"{self}: clip", clip) * self.unit, center_from
 
 
 class ScrewedDown(_Part):

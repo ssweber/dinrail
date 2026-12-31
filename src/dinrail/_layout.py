@@ -47,7 +47,15 @@ class Clearance:
     full: float  # by the spacing, on a panel that is large enough
     maker: float  # what the maker recommends, or 0
     spacing: Spacing  # what `asked` goes by
+    other_maker: float = 0.0  # what the maker of the neighbor recommends
     outside: float = 0.0  # the margin of the panel, which is free too, if nothing else is there
+
+    @property
+    def whose(self) -> Literal["its maker", "its neighbor's maker", "the shop"]:
+        """Who asks for `asked`."""
+        if self.spacing.makers and self.maker > self.asked - 1e-6:
+            return "its maker"
+        return "its neighbor's maker" if self.other_maker > self.asked - 1e-6 else "the shop"
 
     @property
     def where(self) -> str:

@@ -19,7 +19,7 @@ from dinrail import (
     row,
     spacer,
 )
-from dinrail.hardware.generic import Breaker, Gaps, Needs, Relay
+from dinrail.hardware.generic import Breaker, Drive, Gaps, Needs, Relay
 
 EXAMPLE = Path(__file__).parent.parent / "examples" / "tumbler.py"
 STARTER = "SC-E04P-24VAC+SZ-A11T+TK26E"
@@ -1053,3 +1053,49 @@ def test_a_pin_above_an_earlier_rail_has_a_real_distance_too():
             device("B", part=Relay(**TWO))
     said = [f.text for f in panel.layout().findings if f.level != "info"]
     assert any("has 1.00 in free" in text for text in said)
+
+
+def test_end_brackets_have_no_gap_of_their_own_between_two_rails():
+    # A ends at 4 + 1.5 = 5.5, and B starts at 7.6 - 1.5 = 6.1: 0.6, and both ask for 0.5. C asks for
+    # 2 and starts at 7.1, but nothing is above it.
+    def part(height, gap):
+        gaps = Gaps(above=gap, below=gap)
+        return Relay(width=1, height=height, center=height / 2, gaps=gaps)
+
+    with BackPanel(width=20, height=30) as panel:
+        with dinrail(at=4):
+            device("A", part=part(3, 0.5))
+        with dinrail(at=7.6):
+            device("B", part=part(3, 0.5))
+            spacer(8)
+            device("C", part=part(1, 2))
+    assert not [f.text for f in panel.layout().findings if f.level != "info"]
+
+
+def test_the_gap_of_the_other_maker_is_not_the_shops():
+    # A ends at 4 + 1.5 = 5.5, and B starts at 8 - 1.5 = 6.5. Only B asks for something: 4 above it.
+    quiet = Relay(width=1, height=3, center=1.5, gaps=Gaps(above=0, below=0))
+    loud = Relay(width=1, height=3, center=1.5, gaps=Gaps(above=4))
+    with BackPanel(width=20, height=30) as panel:
+        with dinrail(at=4):
+            device("A", part=quiet)
+        with dinrail(at=8):
+            device("B", part=loud)
+    assert warnings_of(panel) == [
+        "A has 1.00 in free below it. By the maker's gap, it should have 4.00 in."
+    ]
+
+
+def test_what_a_part_needs_next_to_one_that_is_screwed_down_is_an_error():
+    # DRV is 2 from the edge of the panel, so it ends at 2 + 6 = 8. B starts at 9.7 - 1.5 = 8.2.
+    drive = Drive(width=4, height=6, holes=((1, 1),), hole=0.2, gaps=Gaps(above=2, below=2))
+    needs = Needs(above=1, why="its plug")
+    with BackPanel(width=20, height=30) as panel:
+        device("DRV", part=drive)
+        with dinrail(at=9.7):
+            spacer()
+            device("B", part=Relay(width=1, height=3, center=1.5, needs=needs))
+            spacer()
+    assert errors_of(panel) == [
+        "B has 0.20 in free above it, and its plug can't do with less than 1.00 in."
+    ]

@@ -118,6 +118,9 @@ def _written(scene: Scene, units: str) -> bytes:
                     dxfattribs={**layer, "style": font},
                 ).set_placement(at(shape.x, shape.y), align=align)
 
+    # ezdxf adds these from a set, and the order of a set changes from run to run.
+    for name in sorted(doc.entitydb.dxf_types_in_use()):
+        doc.classes.add_class(name)
     out = io.StringIO()
     doc.write(out)
     return out.getvalue().encode("utf-8")

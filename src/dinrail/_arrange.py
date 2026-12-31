@@ -142,8 +142,7 @@ class _Solver:
         edges: tuple[Neighbors, Neighbors] = (("edge",), ("edge",))
         self._place(panel.body, (m, m), size, (edges, edges))
         self._around_screwed()
-        self.largest = max((c.asked for c in self.clearances), default=0.0)
-        self._between_rails()
+        self._measure()
         for bolt in panel.bolts:
             self.placed = [_clear(p, bolt, self._up) for p in self.placed]
         return Layout(
@@ -491,7 +490,15 @@ class _Solver:
     ) -> None:
         if not others:
             return  # The neighbor counts this gap.
-        self.clearances.append(self._clearance(rail, device, side, free, others))
+        clearance = self._clearance(rail, device, side, free, others)
+        self.largest = max(self.largest, clearance.asked)
+        if device.bracket:
+            # It asks for nothing, so the devices on the two rails say what is between them.
+            others = tuple(o for o in others if not isinstance(o, Face))
+            if not others:
+                return
+            clearance = self._clearance(rail, device, side, free, others)
+        self.clearances.append(clearance)
 
     def _clearance(
         self, rail: Rail | None, device: Device, side: Side, free: float, others: Neighbors
@@ -499,6 +506,12 @@ class _Solver:
         part, along = device.part, rail.along if rail else X
         rules = self.rules[along if side in ENDS else 1 - along]
         spacing = rail.spacing if rail else self.panel.spacing
+        here = Face(part, side, spacing)
+        theirs = [
+            rules.maker(o.part, o.side, here) or 0.0
+            for o in others
+            if isinstance(o, Face) and o.spacing.makers
+        ]
         return Clearance(
             rail,
             device,
@@ -509,63 +522,89 @@ class _Solver:
             full=GapRules(rules.margin).between(part, side, spacing, others),
             maker=max((rules.maker(part, side, o) or 0.0) for o in others),
             spacing=spacing,
+            other_maker=max(theirs, default=0.0),
             outside=self.panel.margin if all(o == "edge" for o in others) else 0.0,
         )
 
-    def _between_rails(self) -> None:
-        """The distance between two devices that face each other from two rails. The first rail took
-        the gap, but the pin of the second may have shrunk it since.
+    def _measure(self) -> None:
+        """The real distance from each device on a rail to what faces it. The first of two rails took
+        the gap between them, but the pin of the second may have shrunk it since. And a part that is
+        screwed down counts its own gaps, but not what its neighbor needs.
         """
         owner = {d: p.item for p in self.placed if isinstance(p.item, Rail) for d in p.item.devices}
-        solid = [
-            p
-            for p in self.placed
-            if isinstance(p.item, Duct) or (isinstance(p.item, Device) and not p.item.bracket)
-        ]
         known = {(c.device, c.side): i for i, c in enumerate(self.clearances)}
         gone: set[int] = set()
-        for placed in solid:
-            device = placed.item
-            rail = owner.get(device) if isinstance(device, Device) else None
+
+        def faced(q: Placed, axis: int, end: int) -> Face:
+            """The side that a device turns to what is before (1) or after it (0)."""
+            assert isinstance(q.item, Device)
+            rail = owner.get(q.item)
             if rail is None:
-                continue
-            assert isinstance(device, Device)
-            axis = 1 - rail.along
-            low, high = _along(placed, axis)
-            for end, side in enumerate(sides_across(rail)):
-                facing: list[tuple[float, Placed]] = []
-                for q in solid:
-                    if owner.get(q.item) is rail or not _overlap(
-                        _along(q, 1 - axis), _along(placed, 1 - axis)
-                    ):
-                        continue
-                    a, b = _along(q, axis)
-                    if (a + b > low + high) if end else (a + b < low + high):
-                        facing.append((a - high if end else low - b, q))
-                if not facing:
-                    continue
-                free, nearest = min(facing, key=lambda one: one[0])
-                other, its_rail = nearest.item, owner.get(nearest.item)
-                if its_rail is None:
-                    continue  # A duct or a part that is screwed down: that gap is measured already.
-                assert isinstance(other, Device)
-                at = known.get((device, side))
-                if free < -NEAR:
-                    if at is not None:
-                        gone.add(at)  # They lie over each other, which is a finding of its own.
-                    continue
-                its_sides = ENDS if its_rail.along == axis else sides_across(its_rail)
-                its_side = its_sides[1 - end]
-                face = Face(other.part, its_side, its_rail.spacing)
-                real = self._clearance(rail, device, side, free, (face,))
-                if at is not None:
-                    said = self.clearances[at]
-                    hidden = said.free >= said.asked - NEAR and free < real.asked - NEAR
-                    if free < said.free - NEAR or hidden:
-                        self.clearances[at] = real
-                elif free < real.need - NEAR or (its_side in ENDS and free < real.asked - NEAR):
-                    self.clearances.append(real)  # The other one can't say this about its own gap.
+                return Face(q.item.part, (ENDS, UPRIGHT)[axis][1 - end], self.panel.spacing)
+            sides = ENDS if rail.along == axis else sides_across(rail)
+            return Face(q.item.part, sides[1 - end], rail.spacing)
+
+        def measured(placed: Placed, device: Device, rail: Rail, axis: int, end: int) -> None:
+            across = axis != rail.along
+            side = (sides_across(rail) if across else ENDS)[end]
+            facing = self._facing(placed, axis, end)
+            if across:
+                facing = [(free, q) for free, q in facing if owner.get(q.item) is not rail]
+            if not facing or isinstance(facing[0][1].item, Duct):
+                return  # The gap to a duct is right already.
+            its_rail = owner.get(facing[0][1].item)
+            if its_rail is rail:
+                return
+            if its_rail is None:
+                facing = facing[:1]
+            else:
+                facing = [(free, q) for free, q in facing if owner.get(q.item) is its_rail]
+            at = known.get((device, side))
+            if facing[0][0] < -NEAR:
+                if at is not None and across and its_rail:
+                    gone.add(at)  # They lie over each other, which is a finding of its own.
+                return
+            each = [
+                self._clearance(rail, device, side, free, (faced(q, axis, end),))
+                for free, q in facing
+            ]
+            real = min(each, key=lambda c: c.free - max(c.asked, c.need))
+            useless = real.free < real.need - NEAR
+            short = across and its_rail is not None and real.free < real.asked - NEAR
+            if at is not None:
+                said = self.clearances[at]
+                if (
+                    (across and its_rail and real.free < said.free - NEAR)
+                    or (useless and said.free >= said.need - NEAR)
+                    or (short and said.free >= said.asked - NEAR)
+                ):
+                    self.clearances[at] = real
+            elif useless or (short and its_rail and its_rail.along == axis):
+                self.clearances.append(real)  # The other one can't say this about its own gap.
+
+        for placed in self.placed:
+            device = placed.item
+            if isinstance(device, Device) and not device.bracket and (rail := owner.get(device)):
+                for axis in (X, Y):
+                    for end in (0, 1):
+                        measured(placed, device, rail, axis, end)
         self.clearances = [c for i, c in enumerate(self.clearances) if i not in gone]
+
+    def _facing(self, placed: Placed, axis: int, end: int) -> list[tuple[float, Placed]]:
+        """The ducts and devices before (0) or after (1) an item along an axis, and how far away they
+        are. The nearest is first.
+        """
+        low, high = _along(placed, axis)
+        out: list[tuple[float, Placed]] = []
+        for q in self.placed:
+            if q is placed or isinstance(q.item, Rail):
+                continue
+            if not _overlap(_along(q, 1 - axis), _along(placed, 1 - axis)):
+                continue
+            a, b = _along(q, axis)
+            if (a + b > low + high) if end else (a + b < low + high):
+                out.append((a - high if end else low - b, q))
+        return sorted(out, key=lambda one: one[0])
 
     def _around_screwed(self) -> None:
         """The free space around the parts that are screwed to the panel. It goes to the nearest item

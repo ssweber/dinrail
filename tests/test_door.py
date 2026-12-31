@@ -342,3 +342,9 @@ def test_a_warning_is_on_the_drawing_of_the_door(tables):
     said = [s.text for s in scene_of_door(layout, tables).shapes if isinstance(s, Text)]
     assert "CHECK WITH THE DESIGNER FIRST. 1 warning" in " ".join(said)
     assert ("Warnings" in said) is tables
+
+
+@pytest.mark.parametrize("at", [{1, 2}, {1: 2, 3: 4}, "12", 5, (1, 2, 3)])
+def test_a_place_in_the_door_is_a_pair(at):
+    with pytest.raises(LayoutError, match="needs a place in the door"):
+        door_with(PB1=("GCX1100", at))

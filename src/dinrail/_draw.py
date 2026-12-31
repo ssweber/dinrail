@@ -888,11 +888,9 @@ class _Sheet(Paper):
             has, should = (
                 show(self.layout.panel, mm) for mm in (c.free + c.outside, self.should(c))
             )
-            shop = c.free < c.asked - NEAR and not (c.spacing.makers and c.maker > c.asked - 1e-6)
+            by = c.whose if c.free < c.asked - NEAR else "its maker"
             side = c.where.removeprefix("to the ").removesuffix(" of")
-            rows.setdefault((side, has, should, "the shop" if shop else "its maker"), []).append(
-                c.device.tag
-            )
+            rows.setdefault((side, has, should, by), []).append(c.device.tag)
         head: Row = ("Tag", "Side", "Has", "Recommended", "By")
         return [head, *((" ".join(tags), *row) for row, tags in rows.items())]
 

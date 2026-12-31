@@ -9,8 +9,9 @@ import pytest
 
 from dinrail import BackPanel, LayoutError, column, device, dinrail, duct, row, spacer
 from dinrail._draw import scene_of, sizes_of
+from dinrail._helvetica import width
 from dinrail._lists import cuts, holes, number, parts
-from dinrail._paper import text_box
+from dinrail._paper import text_box, wrap_bold
 from dinrail._scene import Line, Rect, Text
 from dinrail._svg import as_svg
 from dinrail._tree import Device
@@ -619,3 +620,18 @@ def test_a_long_title_stays_on_the_sheet():
     lines = [s for s in scene.shapes if isinstance(s, Text) and s.style == "head" and s.size > 10]
     assert len(lines) > 1
     assert all(text_box(t)[2] <= scene.x + scene.width for t in lines)
+
+
+@pytest.mark.parametrize("title", ["\n", "\t", "X" * 90])
+def test_an_odd_title_is_drawn(title):
+    with BackPanel(width=9, height=9, title=title) as panel:
+        pass
+    scene = scene_of(panel.layout())
+    ends = [text_box(t)[2] for t in scene.shapes if isinstance(t, Text) and t.style == "head"]
+    assert max(ends) <= scene.x + scene.width
+
+
+def test_a_banner_stays_on_its_bar():
+    for text in ("CHECK WITH THE DESIGNER FIRST. 1 warning.", "W" * 40):
+        for line in wrap_bold(text, 12):
+            assert width(line.encode(), bold=True) <= 12
