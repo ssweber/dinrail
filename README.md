@@ -21,4 +21,4 @@ panel.save("panel.svg")
 
 **[Read the docs](https://pyrung.com/dinrail/)**: a quickstart, layouts, and how to add your own parts.
 
-Early: the drawing (SVG, PDF and DXF) and the lists (CSV) work. So does [the door](https://pyrung.com/dinrail/door/). The link to ferrule comes later. See [the plan](docs/prd.md).
+Beta: it draws the back panel and [the door](https://pyrung.com/dinrail/door/) as SVG, PDF and DXF, and writes the lists as CSV. Check a drawing before you cut metal from it. The link to ferrule comes later. See [the plan](docs/prd.md).

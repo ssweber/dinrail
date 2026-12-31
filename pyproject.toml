@@ -19,7 +19,7 @@ keywords = ["control panel", "panel layout", "din rail", "wire duct", "enclosure
 
 # https://pypi.org/classifiers/
 classifiers = [
-    "Development Status :: 1 - Planning",
+    "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",
     "Intended Audience :: Manufacturing",
     "Operating System :: OS Independent",
